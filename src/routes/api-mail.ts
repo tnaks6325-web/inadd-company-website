@@ -150,9 +150,13 @@ function inquiryBasics(data: Record<string, unknown>, receivedAt = Date.now()): 
   const hint = named ? '' : mailCompanyHint(data.email)
   const services = readableValue(data.services, 200, true)
   // 문의 내용 앞부분(첫 글줄 60자) — 메일에서도 무슨 문의인지 보이게(사용자 결정 2026-12-01). 전문·연락처는 인트라넷에서.
-  // 견적 조합 문의는 조합 내역 뒤 「[문의 내용]」 아래가 손님이 쓴 글이다
+  // 견적 조합 문의만: 서버가 앞에 붙인 조합 내역을 떼고 처음 나오는 「[문의 내용]」 아래(손님 글)부터 본다.
+  // 일반 문의에 손님이 [문의 내용] 을 적어도 건너뛰지 않는다(첫 줄 원칙 유지).
   const msgText = String(data.message ?? '')
-  const firstLine = (msgText.includes('[문의 내용]\n') ? msgText.split('[문의 내용]\n').pop()! : msgText).split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).find(Boolean) || ''
+  const mark = '\n\n[문의 내용]\n'
+  const isEstimate = data.formType === 'estimate' && msgText.startsWith('[견적 조합')
+  const own = isEstimate ? (msgText.includes(mark) ? msgText.slice(msgText.indexOf(mark) + mark.length) : '') : msgText
+  const firstLine = own.split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).find(Boolean) || ''
   const excerpt = firstLine.length > 60 ? firstLine.slice(0, 60).trimEnd() + '…' : firstLine
   const short = firstLine.length > 20 ? `“${firstLine.slice(0, 20).trimEnd()}…”` : firstLine ? `“${firstLine}”` : ''
   const budget = data.budget === 'custom' ? readableValue(data.budgetCustom) : readableValue(data.budget || data.budgetCustom, 200, true)
