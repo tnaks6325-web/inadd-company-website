@@ -63,7 +63,7 @@ function visibleText(html) {
 }
 
 function notification(mail, expected, sent = contact) {
-  assert.equal(mail.subject, `[공식 문의] ${expected.companyBrand} · 홈페이지`)
+  assert.equal(mail.subject, `[공식 문의] ${expected.subjectName || expected.companyBrand} · 홈페이지`)
   assert.match(mail.htmlContent, /<a\s+href="https:\/\/inadd-system\.pages\.dev\/\?tab=homepage_inquiries"[^>]*>\s*인트라넷 공식 문의 바로가기\s*<\/a>/)
   assert.equal((mail.htmlContent.match(/<a\s/g) || []).length, 1)
   const text = visibleText(mail.htmlContent)
@@ -71,17 +71,18 @@ function notification(mail, expected, sent = contact) {
   assert.ok(received, 'receipt time in KST')
   assert.equal(text,
     `새 문의가 접수되었습니다 회사·브랜드 ${expected.companyBrand} 유입경로 홈페이지 관심 서비스 ${expected.services} ` +
-    `예상 예산 ${expected.budget} 접수 시각 ${received[1]} (한국시간) ` +
-    '문의 내용과 연락처는 인트라넷에서 확인해 주세요. 광고 문의는 담당자를 배정하고, 협업 제안은 별도로 처리해 주세요. 인트라넷 공식 문의 바로가기')
+    `예상 예산 ${expected.budget} 문의 앞부분 ${expected.excerpt ?? (sent.message ? sent.message.split('\n')[0] : '미기재')} 접수 시각 ${received[1]} (한국시간) ` +
+    '문의 전문과 연락처는 인트라넷에서 확인해 주세요. 광고 문의는 담당자를 배정하고, 협업 제안은 별도로 처리해 주세요. 인트라넷 공식 문의 바로가기')
   for (const key of PRIVATE_KEYS) {
-    if (!sent[key]) continue
+    if (!sent[key] || key === 'message') continue   // 문의는 첫 글줄 앞부분만 싣는다(2026-12-01) — 둘째 줄부터는 아래에서 확인
     assert.ok(!(mail.subject + mail.htmlContent).includes(sent[key]), `private field leaked: ${key}`)
   }
   assert.doesNotMatch(mail.htmlContent, /<script>|<b>/)
+  for (const line of String(sent.message || '').split('\n').slice(1).filter(l => l.trim().length > 3)) assert.ok(!visibleText(mail.htmlContent).includes(line), 'only the first line of the inquiry: ' + line)
 }
 
-const contactExpected = { companyBrand: 'FAKE_COMPANY_782 · FAKE_BRAND_782', services: 'FAKE SERVICE 782', budget: 'FAKE_BUDGET_782' }
-const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 180만 원(부가세 별도, 견적 조합)' }
+const contactExpected = { companyBrand: 'FAKE_COMPANY_782 · FAKE_BRAND_782', services: 'FAKE SERVICE 782', budget: 'FAKE_BUDGET_782', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
+const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 180만 원(부가세 별도, 견적 조합)', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
 
 test('contact handler shares only basic info with staff while preserving backup and forwarding', async t => {
   const { response, mails, leads, forwarded } = await submit(t, 'contact', contact)
@@ -141,7 +142,7 @@ for (const source of ['home', 'subscription']) {
 }
 
 test('missing basic info is shown as 미기재, duplicate brand is collapsed and markup is escaped', async t => {
-  const minimal = { email: 'minimal@example.test' }
+  const minimal = { email: 'not-an-email' }
   const first = await submit(t, 'contact', minimal)
   assert.deepEqual(await first.response.json(), { ok: true })
   notification(first.mails[0], { companyBrand: '미기재', services: '미기재', budget: '미기재' }, minimal)
@@ -201,4 +202,36 @@ test('brochure acknowledgement remains customer-only and keeps its backup', asyn
   assert.equal(leads[0].type, 'brochure')
   assert.deepEqual(leads[0].data, { email: contact.email })
   assert.equal(forwarded.length, 0)
+})
+
+// 회사명이 없으면 메일 주소 뒤쪽으로 회사 이름을 짐작하고(개인 메일이면 '개인메일'), 제목에 관심 서비스도 붙인다(사용자 결정 2026-12-01).
+// 메일 주소 전체·이름·문의 내용은 여전히 넣지 않는다.
+test('no company: subject and company row use the mail company hint or 개인메일, never the address itself', async t => {
+  const corp = { email: 'ceo782@mail.gajja-beauty.co.kr', name: 'FAKE_NAME_782', message: 'FAKE_MESSAGE_782', services: '바이럴_마케팅' }
+  const a = await submit(t, 'contact', corp)
+  notification(a.mails[0], { companyBrand: 'gajja-beauty (메일 주소로 추정)', subjectName: 'gajja-beauty · 바이럴 마케팅', services: '바이럴 마케팅', budget: '미기재', excerpt: 'FAKE_MESSAGE_782' }, corp)
+  assert.ok(!JSON.stringify(a.mails[0]).includes('ceo782'))
+  const personal = { email: 'fake782@gmail.com', name: 'FAKE_NAME_782', message: '\n  다이어트 보조제 메타 광고 문의드립니다 예산은 월 200 정도입니다  \nFAKE_SECOND_LINE_782' }
+  const b = await submit(t, 'contact', personal)
+  notification(b.mails[0], { companyBrand: '미기재 (개인메일)', subjectName: '개인메일 · “다이어트 보조제 메타 광고 문의드립니…”', services: '미기재', budget: '미기재', excerpt: '다이어트 보조제 메타 광고 문의드립니다 예산은 월 200 정도입니다' }, personal)
+  assert.ok(!JSON.stringify(b.mails[0]).includes('FAKE_SECOND_LINE_782'))
+  assert.ok(!JSON.stringify(b.mails[0]).includes('fake782'))
+  const filler = { company: '문의', email: 'fake782@naver.com', services: '체험단' }
+  const c = await submit(t, 'contact', filler)
+  notification(c.mails[0], { companyBrand: '미기재 (개인메일)', subjectName: '개인메일 · 체험단', services: '체험단', budget: '미기재', excerpt: '미기재' }, filler)
+  // 견적 조합 문의: 조합 내역이 아니라 손님이 쓴 글의 첫 줄
+  const est = await submit(t, 'estimate', { company: '가짜상사', name: 'FAKE_NAME_782', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '릴스 위주로 하고 싶어요\n둘째 줄782', items: ['performance'], privacy: true, source: 'home' })
+  const staffMail = est.mails.find(m => m.subject.startsWith('[공식 문의]'))
+  assert.ok(visibleText(staffMail.htmlContent).includes('문의 앞부분 릴스 위주로 하고 싶어요 접수 시각'))
+  assert.ok(!staffMail.htmlContent.includes('둘째 줄782'))
+  // 일반 문의에 손님이 [문의 내용] 을 적어도 첫 줄만(뒤쪽 연락처가 앞부분으로 오지 않게)
+  const tricky = { email: 't782@gmail.com', message: '광고 상담 부탁드립니다\n[문의 내용]\n담당자 연락처 010-9999-0782' }
+  const tr = await submit(t, 'contact', tricky)
+  assert.ok(visibleText(tr.mails[0].htmlContent).includes('문의 앞부분 광고 상담 부탁드립니다 접수 시각'))
+  assert.ok(!JSON.stringify(tr.mails[0]).includes('010-9999-0782'))
+  // 견적 손님 글 안의 또 다른 [문의 내용] 은 그대로 손님 글(첫 표시만 뗀다)
+  const est2 = await submit(t, 'estimate', { company: '가짜상사', name: 'N', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '첫 줄 손님 글\n[문의 내용]\n010-8888-0782', items: ['performance'], privacy: true, source: 'home' })
+  const sm2 = est2.mails.find(m => m.subject.startsWith('[공식 문의]'))
+  assert.ok(visibleText(sm2.htmlContent).includes('문의 앞부분 첫 줄 손님 글 접수 시각'))
+  assert.ok(!sm2.htmlContent.includes('010-8888-0782'))
 })

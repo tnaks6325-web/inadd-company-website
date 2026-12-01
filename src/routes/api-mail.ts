@@ -119,8 +119,24 @@ function escapeHtml(value: unknown): string {
 }
 
 // 직원 알림 메일에는 기본정보(회사·브랜드, 유입경로, 관심 서비스, 예상 예산, 접수 시각)만 싣는다(사용자 결정 2026-11-25).
-// 이름·직함·연락처·URL·문의 내용·견적 항목은 넣지 않는다 — 인증된 인트라넷에서 확인하고 담당자를 배정한다.
-type InquiryBasics = { companyBrand: string; services: string; budget: string; received: string }
+// 2026-12-01 사용자 결정으로 문의 내용 앞부분(첫 글줄 60자)과 메일 주소 뒤쪽 회사 이름(추정)을 더한다.
+// 이름·직함·연락처·메일 주소·URL·문의 전문·견적 항목은 넣지 않는다 — 인증된 인트라넷에서 확인하고 담당자를 배정한다.
+type InquiryBasics = { companyBrand: string; services: string; budget: string; received: string; subjectName: string; excerpt: string }
+
+// 회사명이 없을 때 메일 주소 뒤쪽으로 회사 이름을 짐작한다(ptkorea.co.kr → ptkorea). 개인 메일이면 '개인메일'.
+// 메일 주소 전체·이름·문의 내용은 계속 넣지 않는다(사용자 결정 2026-12-01). 인트라넷 알림(inquiryNotifText)과 같은 규칙.
+const PERSONAL_MAIL = ['gmail.com', 'googlemail.com', 'naver.com', 'daum.net', 'hanmail.net', 'nate.com', 'kakao.com', 'hotmail.com', 'outlook.com', 'outlook.kr', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'yahoo.com', 'yahoo.co.kr', 'korea.com', 'empas.com', 'paran.com', 'hanmir.com', 'dreamwiz.com', 'chol.com', 'freechal.com', 'lycos.co.kr', 'hitel.net', 'proton.me', 'protonmail.com']
+// 회사명 칸에 회사가 아닌 말만 적은 경우 — 없는 것으로 본다
+const FILLER_COMPANY = ['문의', '문의드립니다', '미기재', '없음', '무', '개인', '-', '.', 'x', 'na', 'n/a', 'none']
+export function mailCompanyHint(email: unknown): string {
+  const m = String(email ?? '').trim().toLowerCase().match(/@([a-z0-9.-]+\.[a-z]{2,})$/)
+  if (!m) return ''
+  const domain = m[1].replace(/^www\./, '')
+  if (PERSONAL_MAIL.includes(domain)) return '개인메일'
+  const parts = domain.split('.')
+  const kr2 = parts.length >= 3 && parts[parts.length - 1] === 'kr' && ['co', 'or', 'ne', 'ac', 'go', 're', 'pe', 'ms', 'hs', 'es', 'sc', 'kg'].includes(parts[parts.length - 2])
+  return parts[parts.length - (kr2 ? 3 : 2)] || ''
+}
 
 function readableValue(value: unknown, max = 200, codeLabel = false): string {
   const raw = String(value ?? '')
@@ -129,23 +145,39 @@ function readableValue(value: unknown, max = 200, codeLabel = false): string {
 }
 
 function inquiryBasics(data: Record<string, unknown>, receivedAt = Date.now()): InquiryBasics {
-  const names = [readableValue(data.company, 100), readableValue(data.brand, 100)].filter(Boolean)
+  const names = [readableValue(data.company, 100), readableValue(data.brand, 100)].filter(v => v && !FILLER_COMPANY.includes(v.toLowerCase()))
+  const named = [...new Set(names)].join(' · ')
+  const hint = named ? '' : mailCompanyHint(data.email)
+  const services = readableValue(data.services, 200, true)
+  // 문의 내용 앞부분(첫 글줄 60자) — 메일에서도 무슨 문의인지 보이게(사용자 결정 2026-12-01). 전문·연락처는 인트라넷에서.
+  // 견적 조합 문의만: 서버가 앞에 붙인 조합 내역을 떼고 처음 나오는 「[문의 내용]」 아래(손님 글)부터 본다.
+  // 일반 문의에 손님이 [문의 내용] 을 적어도 건너뛰지 않는다(첫 줄 원칙 유지).
+  const msgText = String(data.message ?? '')
+  const mark = '\n\n[문의 내용]\n'
+  const isEstimate = data.formType === 'estimate' && msgText.startsWith('[견적 조합')
+  const own = isEstimate ? (msgText.includes(mark) ? msgText.slice(msgText.indexOf(mark) + mark.length) : '') : msgText
+  const firstLine = own.split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).find(Boolean) || ''
+  const excerpt = firstLine.length > 60 ? firstLine.slice(0, 60).trimEnd() + '…' : firstLine
+  const short = firstLine.length > 20 ? `“${firstLine.slice(0, 20).trimEnd()}…”` : firstLine ? `“${firstLine}”` : ''
   const budget = data.budget === 'custom' ? readableValue(data.budgetCustom) : readableValue(data.budget || data.budgetCustom, 200, true)
   const k = new Date(receivedAt + 9 * 60 * 60 * 1000).toISOString()
   return {
-    companyBrand: [...new Set(names)].join(' · ') || '미기재',
-    services: readableValue(data.services, 200, true) || '미기재',
+    companyBrand: named || (hint === '개인메일' ? '미기재 (개인메일)' : hint ? `${hint} (메일 주소로 추정)` : '미기재'),
+    // 회사명이 없으면 제목에 관심 서비스(없으면 문의 앞부분)도 붙여 메일함에서 구분되게 한다
+    subjectName: named || [hint || '미기재', services.slice(0, 30) || short].filter(Boolean).join(' · '),
+    excerpt: excerpt || '미기재',
+    services: services || '미기재',
     budget: budget || '미기재',
     received: `${k.slice(0, 4)}.${k.slice(5, 7)}.${k.slice(8, 10)} ${k.slice(11, 16)} (한국시간)`,
   }
 }
 
 function inquiryNotificationSubject(b: InquiryBasics): string {
-  return `[공식 문의] ${b.companyBrand} · 홈페이지`.replace(/[\r\n]+/g, ' ').slice(0, 200)
+  return `[공식 문의] ${b.subjectName} · 홈페이지`.replace(/[\r\n]+/g, ' ').slice(0, 200)
 }
 
 function inquiryNotificationTemplate(b: InquiryBasics): string {
-  const rows = [['회사·브랜드', b.companyBrand], ['유입경로', '홈페이지'], ['관심 서비스', b.services], ['예상 예산', b.budget], ['접수 시각', b.received]]
+  const rows = [['회사·브랜드', b.companyBrand], ['유입경로', '홈페이지'], ['관심 서비스', b.services], ['예상 예산', b.budget], ['문의 앞부분', b.excerpt], ['접수 시각', b.received]]
     .map(([label, value]) => `<tr><td style="width:90px;padding:10px 12px 10px 0;border-bottom:1px solid #e8e8ed;vertical-align:top;color:#666;font-size:13px;line-height:1.6;">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e8e8ed;color:#222;font-size:14px;line-height:1.6;overflow-wrap:anywhere;word-break:break-word;">${escapeHtml(value)}</td></tr>`)
     .join('')
   return `<!DOCTYPE html>
@@ -158,7 +190,7 @@ function inquiryNotificationTemplate(b: InquiryBasics): string {
         <tr><td style="padding:32px;">
           <h1 style="margin:0 0 20px;font-size:22px;color:#212529;">새 문의가 접수되었습니다</h1>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;border-top:1px solid #e8e8ed;table-layout:fixed;">${rows}</table>
-          <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#555;">문의 내용과 연락처는 인트라넷에서 확인해 주세요.<br>광고 문의는 담당자를 배정하고, 협업 제안은 별도로 처리해 주세요.</p>
+          <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#555;">문의 전문과 연락처는 인트라넷에서 확인해 주세요.<br>광고 문의는 담당자를 배정하고, 협업 제안은 별도로 처리해 주세요.</p>
           <a href="https://inadd-system.pages.dev/?tab=homepage_inquiries" style="display:inline-block;padding:14px 24px;background:#21306f;color:#fff;font-size:15px;font-weight:700;text-decoration:none;border-radius:6px;">인트라넷 공식 문의 바로가기</a>
         </td></tr>
       </table>
