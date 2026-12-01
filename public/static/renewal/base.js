@@ -216,6 +216,10 @@
     $('[data-hd]').classList.add('fc-on');
     setTimeout(() => el.classList.add('on'), $('[data-loader]') ? 2000 : 300);
     if (est) ScrollTrigger.create({ trigger: est, start: 'top 75%', end: 'bottom 25%', onToggle: s => el.classList.toggle('off', s.isActive) });
+    // 서비스 첫 화면의 '문의하기' 버튼이 화면에 보이는 동안은 떠 있는 버튼을 숨김(휴대폰만 — base.css .fcta.hero-off).
+    // 휴대폰 첫 화면에서 떠 있는 버튼이 숫자 줄('2쌍' 등)을 덮던 문제(2026-12-01). 같은 버튼이 두 개 보일 이유도 없음
+    const heroBtn = $('.sv-act a.btn[href="/contact"]');
+    if (heroBtn && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => el.classList.toggle('hero-off', e.isIntersecting)).observe(heroBtn);
     // ( 08 ) 문의 구역에 닿으면 떠 있던 버튼이 그 자리에 내려앉아 구역과 함께 올라감(2026-11-06 대표: 문의 구역의 원래 버튼 대신)
     // 자리(dock)는 떠 있을 때와 같은 가로 위치에 두고, 자리의 아래 끝이 버튼의 아래 끝 높이에 오는 순간 바꿔 끼워 끊김 없이 보이게 함
     if (dock) {

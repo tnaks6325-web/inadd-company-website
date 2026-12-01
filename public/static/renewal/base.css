@@ -227,6 +227,7 @@ img,video{display:block;max-width:100%}
   .hd .mbtn{display:block}
   .fcta{right:12vw;bottom:calc(28px + env(safe-area-inset-bottom));padding:15px 22px}.fcta .fc-t{font-size:15px}
   .fcta-dock{margin-right:calc(12vw - 20px)}
+  .fcta.on.hero-off:not(.docked){opacity:0;transform:translateY(24px);pointer-events:none} /* 첫 화면 문의하기 버튼이 보이는 동안(base.js floatCta) */
   /* 떠 있는 문의 버튼(아래 28px·높이 약 48px)이 첫 화면 맨 아래 줄(ANSAN·SCROLL·BRANDS 등)을 덮지 않게 그 줄을 버튼 위로 올림(2026-11-23 평가 1번) */
   body[data-float-cta] .hero-meta,body[data-float-cta] .ab-foot,body[data-float-cta] .ih-meta{bottom:calc(88px + env(safe-area-inset-bottom))}
   body[data-float-cta] .wk-hero-in{bottom:calc(84px + env(safe-area-inset-bottom))}
