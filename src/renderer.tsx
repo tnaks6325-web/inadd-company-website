@@ -382,7 +382,7 @@ fbq('track', 'PageView');
                     <p><strong>수집 항목</strong> — (필수) 이메일, 문의 내용 / (선택) 회사/브랜드명, 이름, 연락처, 관심 서비스</p>
                     <p><strong>수집 목적</strong> — 마케팅 상담 회신 및 회사소개서 발송</p>
                     <p><strong>보유 기간</strong> — 동의일로부터 1년 보관 후 파기</p>
-                    <p>동의를 거부할 수 있으며, 거부 시 문의 접수가 제한될 수 있습니다.</p>
+                    <p>동의를 거부할 수 있으며, 거부 시 문의 접수가 제한될 수 있습니다. <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침 전문</a></p>
                   </div>
                 </div>
               </div>

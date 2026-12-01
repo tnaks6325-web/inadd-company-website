@@ -170,6 +170,7 @@ img,video{display:block;max-width:100%}
 .qc-prv > div{overflow:hidden;font-size:13px;line-height:1.7;color:rgba(11,12,16,.82)}
 .qc-prv.open > div{padding:10px 0 4px}
 .qc-prv b{color:var(--ink);margin-right:6px}
+.qc-prv a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .qc-send{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px;background:var(--ink);color:var(--white);border:0;border-radius:2px;padding:20px;font:700 17px var(--sans);letter-spacing:-.02em;cursor:pointer;transition:background .3s}
 .qc-send:hover{background:var(--navy)}
 .qc-send svg{width:18px;height:18px}
