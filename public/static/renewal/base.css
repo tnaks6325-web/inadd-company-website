@@ -219,7 +219,10 @@ img,video{display:block;max-width:100%}
 
 @media (max-width:860px){
   .wrap{padding-left:20px!important;padding-right:20px!important}
-  .hd{padding:16px 20px;grid-template-columns:1fr auto}
+  .hd{padding:16px 20px;grid-template-columns:1fr auto;transition:background-color .3s,color .3s}
+  /* 휴대폰: 맨 위에서 내려오면 머리 메뉴에 지금 구역 바탕색을 깔아, 'IN AD COMPANY'·'메뉴' 글자가 지나가는 본문 글자와 겹쳐 읽기 어렵던 문제(2026-12-01).
+     색은 구역 바탕색 전환(base.js backgrounds)이 body 에 넣는 --pg/--fg 그대로 — 겹쳐 보이는 색(difference)과 같은 색이라 모양은 그대로, 비침만 없앰 */
+  .hd.is-solid{mix-blend-mode:normal;background-color:var(--pg);color:var(--fg)}
   .hd nav,.hd .cta{display:none}
   .hd .mbtn{display:block}
   .fcta{right:12vw;bottom:calc(28px + env(safe-area-inset-bottom));padding:15px 22px}.fcta .fc-t{font-size:15px}

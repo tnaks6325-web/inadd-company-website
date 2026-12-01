@@ -157,6 +157,10 @@
       const hide = scroll > 160 && direction === 1;
       if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { yPercent: hide ? -110 : 0, duration: .5, ease: 'power3.out', overwrite: true }); }
     });
+    // 맨 위가 아니면 머리 메뉴 바탕을 칠함(휴대폰에서만 보임 — base.css .hd.is-solid). 맨 위 첫 화면은 예전처럼 투명
+    const hdSolid = () => hd.classList.toggle('is-solid', scrollY > 8);
+    addEventListener('scroll', hdSolid, { passive: true });
+    hdSolid();
     // 휴대폰 전체 메뉴
     const mnav = $('[data-mnav]');
     function mopen() { lenis.stop(); gsap.set(mnav, { visibility: 'visible' }); gsap.to(mnav, { clipPath: 'inset(0 0 0% 0)', duration: .6, ease: 'power3.inOut', overwrite: true }); gsap.fromTo('.mnav-list > div, .mnav-go', { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .06, duration: .6, ease: 'power3.out', delay: .25 }); }

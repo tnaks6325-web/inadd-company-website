@@ -105,7 +105,8 @@ const between = (html: string, a: string, b: string, inner: string) => {
 // 서비스 페이지 → 인사이트 글 연결이 0개라(글 → 서비스만 있었음) 검색로봇·AI 검색이 서비스와 근거 글을 함께 못 읽던 문제.
 // 고르는 순서: 글 분류(subCategory)가 같은 글 → 제목에 서비스 말이 든 글 → 단계·대행사 고르기 같은 공통 안내 글. 같은 점수면 최신 글. 3편.
 // 퍼포먼스·구독은 글 분류가 없어 제목 말로만 고른다. 자리 표식은 public/static/renewal/svc-fill.js 의 <!--reads-block-->.
-const READS_RULE: Record<string, { sub?: string; re: RegExp }> = {
+// general: false 면 '뭐부터·대행사 고르기' 같은 공통 안내 글로 빈자리를 채우지 않는다(맞는 글이 없으면 칸을 통째로 뺌)
+const READS_RULE: Record<string, { sub?: string; re: RegExp; general?: false }> = {
   performance: { re: /파워링크|메타 광고|광고비|ROAS|퍼포먼스|광고 소재/ },
   subscription: { re: /구독|마케터 채용/ },
   viral: { sub: 'viral', re: /바이럴|카페/ },
@@ -114,7 +115,8 @@ const READS_RULE: Record<string, { sub?: string; re: RegExp }> = {
   review: { sub: 'review', re: /리뷰|상세페이지/ },
   oliveyoung: { sub: 'oliveyoung', re: /올리브영|화장품|상세페이지/ },
   ppl: { sub: 'ppl', re: /PPL|협찬|뒷광고/ },
-  product: { re: /상세페이지|제품 사진|제품 촬영|3D/ },
+  // 제품 콘텐츠 제작: '상세페이지'는 문구·금지 표현 글까지 걸려 주제가 어긋나(2026-12-01 대표 확인) 뺌. 제품 사진·연출·3D 글이 생기면 그때 자동으로 뜸
+  product: { re: /제품 사진|제품 촬영|제품 연출|연출컷|누끼|제품 이미지|3D/, general: false },
 }
 const READS_GENERAL = /뭐부터|광고대행사 고르/
 const READS_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
@@ -124,7 +126,7 @@ function pickReads(posts: InsightPost[], svc: string, n = 3): InsightPost[] {
   if (!r) return []
   const score = (p: InsightPost) => {
     const t = p.title || ''
-    return (r.sub && p.subCategory === r.sub ? 4 : 0) + (r.re.test(t) ? 2 : 0) + (READS_GENERAL.test(t) ? 1 : 0)
+    return (r.sub && p.subCategory === r.sub ? 4 : 0) + (r.re.test(t) ? 2 : 0) + (r.general !== false && READS_GENERAL.test(t) ? 1 : 0)
   }
   return posts
     .map(p => ({ p, s: score(p) }))
@@ -145,7 +147,15 @@ function fillReads(html: string, svc: string, posts: InsightPost[]): string {
   const picks = pickReads(posts, svc)
   if (!picks.length) {
     const i = html.indexOf('<!--reads-block-->'), j = html.indexOf('<!--/reads-block-->')
-    return i < 0 || j < 0 ? html : html.slice(0, i) + html.slice(j + '<!--/reads-block-->'.length)
+    if (i < 0 || j < 0) return html
+    // 뺀 칸의 구역 번호( 05 ) 뒤 번호를 하나씩 당겨 '( 04 ) → ( 06 )'처럼 번호가 건너뛰지 않게
+    const m = html.slice(i, j).match(/\( (\d{2}) \) READ MORE/)
+    let tail = html.slice(j + '<!--/reads-block-->'.length)
+    if (m) {
+      const n = Number(m[1])
+      tail = tail.replace(/\( (\d{2}) \) (?=[A-Z])/g, (s, d) => Number(d) > n ? `( ${String(Number(d) - 1).padStart(2, '0')} ) ` : s)
+    }
+    return html.slice(0, i) + tail
   }
   return between(html, `data-svc-reads="${svc}"><!--reads-->`, '<!--/reads-->', picks.map(readCard).join(''))
 }
