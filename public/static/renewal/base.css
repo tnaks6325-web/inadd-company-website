@@ -219,11 +219,15 @@ img,video{display:block;max-width:100%}
 
 @media (max-width:860px){
   .wrap{padding-left:20px!important;padding-right:20px!important}
-  .hd{padding:16px 20px;grid-template-columns:1fr auto}
+  .hd{padding:16px 20px;grid-template-columns:1fr auto;transition:background-color .3s,color .3s}
+  /* 휴대폰: 맨 위에서 내려오면 머리 메뉴에 지금 구역 바탕색을 깔아, 'IN AD COMPANY'·'메뉴' 글자가 지나가는 본문 글자와 겹쳐 읽기 어렵던 문제(2026-12-01).
+     색은 구역 바탕색 전환(base.js backgrounds)이 body 에 넣는 --pg/--fg 그대로 — 겹쳐 보이는 색(difference)과 같은 색이라 모양은 그대로, 비침만 없앰 */
+  .hd.is-solid{mix-blend-mode:normal;background-color:var(--pg);color:var(--fg)}
   .hd nav,.hd .cta{display:none}
   .hd .mbtn{display:block}
   .fcta{right:12vw;bottom:calc(28px + env(safe-area-inset-bottom));padding:15px 22px}.fcta .fc-t{font-size:15px}
   .fcta-dock{margin-right:calc(12vw - 20px)}
+  .fcta.on.hero-off:not(.docked){opacity:0;transform:translateY(24px);pointer-events:none} /* 첫 화면 문의하기 버튼이 보이는 동안(base.js floatCta) */
   /* 떠 있는 문의 버튼(아래 28px·높이 약 48px)이 첫 화면 맨 아래 줄(ANSAN·SCROLL·BRANDS 등)을 덮지 않게 그 줄을 버튼 위로 올림(2026-11-23 평가 1번) */
   body[data-float-cta] .hero-meta,body[data-float-cta] .ab-foot,body[data-float-cta] .ih-meta{bottom:calc(88px + env(safe-area-inset-bottom))}
   body[data-float-cta] .wk-hero-in{bottom:calc(84px + env(safe-area-inset-bottom))}

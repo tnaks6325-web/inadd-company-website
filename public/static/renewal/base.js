@@ -157,6 +157,10 @@
       const hide = scroll > 160 && direction === 1;
       if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { yPercent: hide ? -110 : 0, duration: .5, ease: 'power3.out', overwrite: true }); }
     });
+    // 맨 위가 아니면 머리 메뉴 바탕을 칠함(휴대폰에서만 보임 — base.css .hd.is-solid). 맨 위 첫 화면은 예전처럼 투명
+    const hdSolid = () => hd.classList.toggle('is-solid', scrollY > 8);
+    addEventListener('scroll', hdSolid, { passive: true });
+    hdSolid();
     // 휴대폰 전체 메뉴
     const mnav = $('[data-mnav]');
     function mopen() { lenis.stop(); gsap.set(mnav, { visibility: 'visible' }); gsap.to(mnav, { clipPath: 'inset(0 0 0% 0)', duration: .6, ease: 'power3.inOut', overwrite: true }); gsap.fromTo('.mnav-list > div, .mnav-go', { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .06, duration: .6, ease: 'power3.out', delay: .25 }); }
@@ -212,6 +216,10 @@
     $('[data-hd]').classList.add('fc-on');
     setTimeout(() => el.classList.add('on'), $('[data-loader]') ? 2000 : 300);
     if (est) ScrollTrigger.create({ trigger: est, start: 'top 75%', end: 'bottom 25%', onToggle: s => el.classList.toggle('off', s.isActive) });
+    // 서비스 첫 화면의 '문의하기' 버튼이 화면에 보이는 동안은 떠 있는 버튼을 숨김(휴대폰만 — base.css .fcta.hero-off).
+    // 휴대폰 첫 화면에서 떠 있는 버튼이 숫자 줄('2쌍' 등)을 덮던 문제(2026-12-01). 같은 버튼이 두 개 보일 이유도 없음
+    const heroBtn = $('.sv-act a.btn[href="/contact"]');
+    if (heroBtn && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => el.classList.toggle('hero-off', e.isIntersecting)).observe(heroBtn);
     // ( 08 ) 문의 구역에 닿으면 떠 있던 버튼이 그 자리에 내려앉아 구역과 함께 올라감(2026-11-06 대표: 문의 구역의 원래 버튼 대신)
     // 자리(dock)는 떠 있을 때와 같은 가로 위치에 두고, 자리의 아래 끝이 버튼의 아래 끝 높이에 오는 순간 바꿔 끼워 끊김 없이 보이게 함
     if (dock) {
