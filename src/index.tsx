@@ -21,6 +21,7 @@ import { SvcSubscriptionPage } from './routes/svc-subscription'
 import { SvcPerformancePage } from './routes/svc-performance'
 import { admin } from './admin/api'
 import { MailRouter } from './routes/api-mail'
+import { privacyHTML } from './routes/privacy'
 
 const app = new Hono<{ Bindings: { SITE_ENV?: string } }>()
 
@@ -108,6 +109,7 @@ app.get('/sitemap.xml', (c) => {
     { loc: `${base}/marketing/ppl`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${base}/marketing/product`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${base}/development`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${base}/privacy`, priority: '0.3', changefreq: 'yearly' },
     /* /contact 제외 — 팝업 단일화로 페이지 폐쇄(/#contact 로 301, 홈에서 간편 문의 창) */
   ]
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -404,6 +406,9 @@ app.get('/development', (c) => {
     (직접 주소 입력·검색 유입만 이 경로를 탄다)
     2026-11-09 대표: 개편 때도 문의 페이지는 되살리지 않음 — 홈(/)이 아니라 /#contact 로 보내 홈에서 간편 문의 창이 바로 열리게 함
     (public/static/renewal/base.js quick(): 주소 끝이 #contact 이면 열림). 쿼리(utm 등)는 그대로 넘김. */}
+// 개인정보처리방침 전문 — 메타 앱 공개(광고 소재 만들기)에 필요한 공개 주소 겸 홈페이지 처리방침(2026-12-01 대표 결정)
+app.get('/privacy', (c) => c.html(privacyHTML()))
+
 app.get('/contact', (c) => {
   const q = new URL(c.req.url).search
   return c.redirect('/' + q + '#contact', 301)
