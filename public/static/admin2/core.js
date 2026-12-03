@@ -54,7 +54,8 @@ export function ask({ title, body = '', warn = '', ok = '확인', cancel = '취�
 
 // 날짜 표시
 export const when = iso => { const d = new Date(iso); const p = n => String(n).padStart(2, '0'); return `${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-export const day = iso => (iso || '').slice(0, 10).replace(/-/g, '.');
+// 한국 시간 기준 날짜(저장값은 UTC 시각 — src/lib/kst-date.ts 와 같은 규칙)
+export const day = iso => { const s = String(iso || ''); const t = /T\d{2}:\d{2}/.test(s) ? Date.parse(s) : NaN; return (Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 9 * 3600e3).toISOString().slice(0, 10)).replace(/-/g, '.'); };
 
 // 지금 화면의 '저장 안 한 변경' — 다른 메뉴로 가거나 창을 닫을 때 물어봄
 let dirtyFn = () => false;

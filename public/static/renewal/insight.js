@@ -101,7 +101,9 @@ SITE.boot(ctx => {
   lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) lbShow(li + (dx < 0 ? 1 : -1)); x0 = null; });
   fetch('/api/admin/public/gallery').then(r => r.json()).then(d => {
-    G = (d.items || []).map(x => ({ caption: x.caption || '', tag: x.tag || '', date: (x.createdAt || '').slice(0, 10), images: (x.images || []).map(m => m.url).filter(Boolean) })).filter(g => g.images.length);
+    // 날짜는 한국 시간 기준(저장값은 UTC 시각 — 앞 10글자만 자르면 0~9시에 올린 사진이 하루 전으로 보임, src/lib/kst-date.ts 와 같은 규칙)
+    const kst = s => { s = String(s || ''); const t = /T\d{2}:\d{2}/.test(s) ? Date.parse(s) : NaN; return Number.isNaN(t) ? s.slice(0, 10) : new Date(t + 9 * 3600e3).toISOString().slice(0, 10); };
+    G = (d.items || []).map(x => ({ caption: x.caption || '', tag: x.tag || '', date: kst(x.createdAt), images: (x.images || []).map(m => m.url).filter(Boolean) })).filter(g => g.images.length);
     if (!G.length) return;
     galEl.innerHTML = G.map((g, i) => `<button type="button" class="gc" data-g="${i}"><span class="ph"><img src="${esc(g.images[0])}" alt="" loading="lazy" />${g.images.length > 1 ? `<span class="mono n">${g.images.length}장</span>` : ''}</span><span class="mono d">${esc(g.date.replace(/-/g, '.'))}${g.tag ? ` · ${esc(g.tag)}` : ''}</span><b>${esc(g.caption)}</b></button>`).join('');
     flat = G.flatMap(g => g.images.map(src => ({ src, g })));
