@@ -11,6 +11,7 @@ import {
   getPosts, realId, postPath, absoluteUrl, plainText, xmlEscape,
   SITE_URL, type InsightPost,
 } from './lib/insight-posts'
+import { kstDay } from './lib/kst-date'
 
 // ─────────────────────────────────────────────
 //  진입점. 인사이트(블로그) 관련 경로만 여기서 처리하고
@@ -139,7 +140,7 @@ const readCard = (p: InsightPost) => {
   const title = htmlEscape((p.title || '').split(' — ')[0].trim())
   const sum = htmlEscape(plainText(p.summary || p.metaDescription || p.content, 120))
   const tag = (p.subCategory && READS_SUB[p.subCategory]) || '인사이트'
-  const d = String(p.createdAt || '').slice(0, 10).replace(/-/g, '.')
+  const d = kstDay(p.createdAt).replace(/-/g, '.')
   return `<a href="${postPath(p)}"><span class="mono">${tag}${d ? ` · ${d}` : ''}</span><b>${title}</b>${sum ? `<p>${sum}</p>` : ''}<span class="more">글 읽기 ${READS_ARROW}</span></a>`
 }
 function fillReads(html: string, svc: string, posts: InsightPost[]): string {

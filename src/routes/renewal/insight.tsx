@@ -6,8 +6,9 @@ import { raw } from 'hono/html'
 import listBody from './insight-body.gen.html?raw'
 import detailBody from './insight-detail-body.gen.html?raw'
 import { postPath, plainText, type InsightPost } from '../../lib/insight-posts'
+import { kstDay } from '../../lib/kst-date'
 
-const V = '20261202a'
+const V = '20261204a'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -17,7 +18,7 @@ export const SUB: Record<string, string> = { viral: '바이럴 마케팅', influ
 
 // 제목의 ' — ' 뒤는 부제로
 const split = (t: string) => { const [a, ...b] = (t || '').split(' — '); return [a.trim(), b.join(' — ').trim()] as const }
-const day = (p: InsightPost) => (p.createdAt || '').slice(0, 10)
+const day = (p: InsightPost) => kstDay(p.createdAt) // 한국 날짜(src/lib/kst-date.ts)
 const dot = (d: string) => d.replace(/-/g, '.')
 const Arrow = ({ cls }: { cls?: string }) => <svg class={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
 const Thumb = ({ p }: { p: InsightPost }) => (p.thumbnail ? <img src={p.thumbnail} alt="" loading="lazy" onerror="this.remove()" /> : '')
