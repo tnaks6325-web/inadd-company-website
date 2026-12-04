@@ -8,7 +8,7 @@ import detailBody from './insight-detail-body.gen.html?raw'
 import { postPath, plainText, type InsightPost } from '../../lib/insight-posts'
 import { kstDay } from '../../lib/kst-date'
 
-const V = '20261204a'
+const V = '20261204b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -21,7 +21,8 @@ const split = (t: string) => { const [a, ...b] = (t || '').split(' — '); retur
 const day = (p: InsightPost) => kstDay(p.createdAt) // 한국 날짜(src/lib/kst-date.ts)
 const dot = (d: string) => d.replace(/-/g, '.')
 const Arrow = ({ cls }: { cls?: string }) => <svg class={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
-const Thumb = ({ p }: { p: InsightPost }) => (p.thumbnail ? <img src={p.thumbnail} alt="" loading="lazy" onerror="this.remove()" /> : '')
+// 사진 설명(alt)은 글 제목 — 화면엔 안 보이고 검색엔진·화면읽기 프로그램만 읽는다. 사진이 깨지면 자리째 지워 설명 글도 안 보인다
+const Thumb = ({ p }: { p: InsightPost }) => (p.thumbnail ? <img src={p.thumbnail} alt={p.title} loading="lazy" onerror="this.remove()" /> : '')
 
 // ── 목록: 맨 위 글 하나 크게 ──
 export const InsightFeat = ({ post: p }: { post: InsightPost }) => {
@@ -30,7 +31,7 @@ export const InsightFeat = ({ post: p }: { post: InsightPost }) => {
     <>
       <div class="feat-h"><span class="mono">( 01 ) LATEST</span><span class="mono">{day(p)}</span></div>
       <a class="feat-a" href={postPath(p)} data-feat>
-        <div class="feat-pic" data-feat-pic>{p.thumbnail ? <img src={p.thumbnail} alt="" onerror="this.remove()" /> : ''}</div>
+        <div class="feat-pic" data-feat-pic>{p.thumbnail ? <img src={p.thumbnail} alt={p.title} onerror="this.remove()" /> : ''}</div>
         <div>
           <div class="feat-meta mono"><span>{CAT[p.mainCategory || ''] || '인사이트'}</span>{p.subCategory && SUB[p.subCategory] ? <span>{SUB[p.subCategory]}</span> : ''}</div>
           <h2 class="feat-t">{t}{s ? <small>{s}</small> : ''}</h2>
