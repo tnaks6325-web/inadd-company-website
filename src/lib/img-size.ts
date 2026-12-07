@@ -30,17 +30,40 @@ export function imageSize(b: Uint8Array): [number, number] | null {
     return null
   }
   if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
-    let i = 2
+    let i = 2, orientation = 1
     while (i + 9 < b.length) {
       if (b[i] !== 0xff) { i++; continue }
       const m = b[i + 1]
       if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7) || m === 0xff) { i += m === 0xff ? 1 : 2; continue }
-      // SOF0~SOF15 (DHT·JPG·DAC 제외)
-      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [u16be(b, i + 7), u16be(b, i + 5)]
+      if (m === 0xe1) orientation = exifOrientation(b, i + 4, i + 2 + u16be(b, i + 2)) || orientation
+      // SOF0~SOF15 (DHT·JPG·DAC 제외). EXIF 방향 5~8(옆으로 눕힘)이면 브라우저는 가로·세로를 바꿔 보여 준다
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        const w = u16be(b, i + 7), h = u16be(b, i + 5)
+        return orientation >= 5 && orientation <= 8 ? [h, w] : [w, h]
+      }
       i += 2 + u16be(b, i + 2)
     }
   }
   return null
+}
+
+// JPEG APP1(Exif) 안 첫 IFD 의 방향(0x0112) 값. 없거나 못 읽으면 0
+function exifOrientation(b: Uint8Array, start: number, end: number): number {
+  if (end > b.length || ascii(b, start, 6) !== 'Exif\0\0') return 0
+  const t = start + 6
+  const le = ascii(b, t, 2) === 'II'
+  if (!le && ascii(b, t, 2) !== 'MM') return 0
+  const r16 = (i: number) => (le ? u16le(b, i) : u16be(b, i))
+  const r32 = (i: number) => (le ? (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16)) + b[i + 3] * 16777216 : u32be(b, i))
+  const ifd = t + r32(t + 4)
+  if (ifd + 2 > end) return 0
+  const n = r16(ifd)
+  for (let k = 0; k < n; k++) {
+    const e = ifd + 2 + k * 12
+    if (e + 12 > end) return 0
+    if (r16(e) === 0x0112) return r16(e + 8)
+  }
+  return 0
 }
 
 // data URL 의 앞부분만 풀어 크기를 잰다(큰 움직이는 사진도 머리만 읽음). JPEG 는 EXIF 뒤에 크기가 있어 넉넉히

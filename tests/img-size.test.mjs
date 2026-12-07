@@ -28,6 +28,23 @@ test('움직이는 WebP(VP8X)·무손실 WebP(VP8L)·JPEG', () => {
   assert.equal(imageSize(new Uint8Array([1, 2, 3, 4])), null)
 })
 
+// EXIF(APP1) 방향 값을 넣은 JPEG: SOF 는 640×480
+const exifJpeg = (le, orientation) => {
+  const tiff = le
+    ? [0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, orientation, 0, 0, 0, 0, 0, 0, 0]
+    : [0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0]
+  const app1 = [...Buffer.from('Exif\0\0'), ...tiff]
+  return new Uint8Array([0xff, 0xd8, 0xff, 0xe1, (app1.length + 2) >> 8, (app1.length + 2) & 255, ...app1,
+    0xff, 0xc0, 0, 17, 8, 0x01, 0xe0, 0x02, 0x80, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+}
+
+test('JPEG 방향이 옆으로 눕힘(5~8)이면 브라우저처럼 가로·세로를 바꾼다', () => {
+  assert.deepEqual(imageSize(exifJpeg(false, 6)), [480, 640])
+  assert.deepEqual(imageSize(exifJpeg(true, 8)), [480, 640])
+  assert.deepEqual(imageSize(exifJpeg(true, 1)), [640, 480])
+  assert.deepEqual(imageSize(exifJpeg(false, 3)), [640, 480])
+})
+
 test('data URL 은 앞부분만 풀어도, 크기가 뒤에 있는 JPEG 도 찾는다', () => {
   assert.deepEqual(dataUrlSize(dataUrl(file('og-image.png'), 'image/png')), [1200, 630])
   const pad = new Array(20000).fill(0)   // 큰 EXIF 뒤에 SOF
