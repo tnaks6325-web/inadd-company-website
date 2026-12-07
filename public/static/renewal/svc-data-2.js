@@ -78,27 +78,32 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
     {
      "t": "네이버 블로그 · 일반 블로거",
      "d": "다양한 분야의 일반 블로거로 진행하는 가성비 중심 체험단입니다. 대량 배포로 검색 유입을 넓히고, 체험 기반 후기로 브랜드 신뢰를 쌓습니다.",
-     "img": "/static/seeding-images/blog-general-new.png"
+     "img": "/static/seeding-images/blog-general-new.png",
+     "alt": "네이버 블로그 체험단 — 건강·뷰티·취미·여행 분야별 일반 블로거 목록"
     },
     {
      "t": "네이버 블로그 · 특화 블로거",
      "d": "뷰티·식품·육아·여행처럼 카테고리가 뚜렷한 브랜드라면, 그 분야 글을 꾸준히 써 온 블로거가 쓸 때 더 믿고 읽습니다. 특화 블로거로 타깃을 더 정확히 맞춥니다.",
-     "img": "/static/seeding-images/blog-specialized-new.jpg"
+     "img": "/static/seeding-images/blog-specialized-new.jpg",
+     "alt": "네이버 블로그 특화 블로거 체험단 — 맛집 블로거가 올린 음식 사진"
     },
     {
      "t": "네이버 블로그 · 공략형 체험단",
      "d": "노릴 키워드를 먼저 정하고, 그 키워드로 글 구성과 올리는 날까지 맞춰 진행합니다. 경쟁이 센 키워드일수록 차이가 커집니다.",
-     "img": "/static/seeding-images/blog-ranking-new.jpg"
+     "img": "/static/seeding-images/blog-ranking-new.jpg",
+     "alt": "키워드 공략형 블로그 체험단 — 네이버에서 '비타민C 용량'을 검색하면 보이는 체험 후기 예시"
     },
     {
      "t": "네이버 블로그 · 네이버 인플루언서",
      "d": "네이버 공식 인증 인플루언서와 함께, 브랜드 메시지를 더 설득력 있게 전달합니다. 네이버가 인증한 인플루언서가 직접 써서 글의 무게가 다릅니다.",
-     "img": "/static/seeding-images/blog-influencer-new.jpg"
+     "img": "/static/seeding-images/blog-influencer-new.jpg",
+     "alt": "네이버 인플루언서 체험단 — 네이버 인플루언서 인증 표시"
     },
     {
      "t": "인스타그램 · 일반 피드 체험단",
      "d": "일반 계정 풀을 활용해 '브랜드가 보이는 빈도'를 먼저 만듭니다. 이미지/피드 톤을 맞춘 콘텐츠로 노출하고, 해시태그 유입까지 설계합니다.",
-     "img": "/static/seeding-images/insta-general-new.jpg"
+     "img": "/static/seeding-images/insta-general-new.jpg",
+     "alt": "인스타그램 체험단 — 음식·매장 사진이 올라온 일반 피드 예시"
     },
     {
      "t": "인스타그램 · 특화 타깃 체험단",
@@ -327,7 +332,8 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
     {
      "t": "검색 노출·블로그 리뷰",
      "d": "검색해서 들어온 고객과 쇼핑몰에서 들어온 고객이 같은 후기를 보게 합니다. 새로 나온 제품일수록 효과가 큽니다.",
-     "img": "/static/seo-images/review-planned.jpg"
+     "img": "/static/seo-images/review-planned.jpg",
+     "alt": "리뷰 마케팅 기획형 리뷰 예시 — 사진 10장과 사용 후기를 담은 구매 후기"
     },
     {
      "t": "평판 관리",
@@ -470,7 +476,8 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
     {
      "t": "리뷰 마케팅",
      "d": "올리브영에서 리뷰를 꾸준히 써 온 리뷰어가 직접 써 봅니다. 상위에 보이는 리뷰가 늘어납니다.",
-     "img": "/static/oy-images/oy-review.jpg"
+     "img": "/static/oy-images/oy-review.jpg",
+     "alt": "올리브영 리뷰 마케팅 — TOP 리뷰어가 쓴 별점 5점 재구매 리뷰 예시"
     },
     {
      "t": "카테고리 콘텐츠 강화",
@@ -479,7 +486,8 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
     {
      "t": "검색 노출",
      "d": "검색 순위가 수시로 바뀌는 만큼, 미리 정한 일정대로 꾸준히 올립니다.",
-     "img": "/static/oy-images/oy-ranking.jpg"
+     "img": "/static/oy-images/oy-ranking.jpg",
+     "alt": "올리브영 검색 노출 — 마스크팩 카테고리 랭킹 화면 예시"
     },
     {
      "t": "구매 전환",

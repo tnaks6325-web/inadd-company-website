@@ -1,4 +1,5 @@
 import { jsxRenderer } from 'hono/jsx-renderer'
+import { ogImageFor } from './lib/og-image'
 
 declare module 'hono' {
   interface ContextRenderer {
@@ -15,6 +16,7 @@ export const renderer = jsxRenderer(({ children, title, description, canonical, 
   const pageDesc = description || '채팅, 커뮤니티, SNS 중심의 실전형 바이럴 마케팅을 설계하는 인애드컴퍼니. 브랜드 인지도와 전환율을 동시에 높이는 퍼포먼스를 제공합니다.'
   const siteUrl = 'https://www.inadcompany.co.kr'
   const canonicalUrl = canonical || siteUrl
+  const ogImage = ogImageFor(canonicalUrl)   // 페이지별 공유 사진(없으면 회사 공통 사진)
   return (
     <html lang="ko">
       <head>
@@ -61,7 +63,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={`${siteUrl}/static/og-image.png`} />
+        <meta property="og:image" content={ogImage} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:locale" content="ko_KR" />
@@ -70,7 +72,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDesc} />
-        <meta name="twitter:image" content={`${siteUrl}/static/og-image.png`} />
+        <meta name="twitter:image" content={ogImage} />
 
         {/* ── 네이버 웹마스터 인증 ── */}
         <meta name="naver-site-verification" content="9d12802cf3021d63f7403fd275a35888ecc26ec0" />

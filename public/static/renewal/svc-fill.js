@@ -4,6 +4,9 @@
 // data-svc-kpi(맨 위 숫자)·data-svc-faq(자주 묻는 질문)는 관리자 화면 값으로 서버(src/main.tsx)가 바꿔 넣는다. 여기 글은 관리자 값이 없을 때의 기본값.
 (() => {
   const HERO_IMG = { subscription: '/static/subscription/hero-new-marketer.webp' }   // 운영 구독 페이지 첫 화면도 사진 한 장(신입 마케터)
+  const HERO_ALT = { subscription: '마케팅팀 구독 — 수첩을 끌어안고 웃는 신입 마케터' }
+  // 사진 설명(alt)은 화면에 안 보이고 검색엔진·화면읽기 프로그램만 읽는다. 사진이 깨지면 설명 글이 사진 자리에 드러나므로 사진째 숨긴다
+  const IMG_FAIL = ` onerror="this.style.visibility='hidden'"`
   // 첫 화면 영상(제품 콘텐츠 제작: 견본 3D 영상 — 바탕이 어두워 is-real(밝은 바탕) 을 쓰지 않음)
   const HERO_VID = { product: { src: '/static/renewal/assets/visuals/tapo-reel.mp4', poster: '/static/renewal/assets/visuals/tapo-reel.webp' } }
   const CASES = { performance: 1, subscription: 1 }
@@ -45,7 +48,7 @@
       ${H.kpi && H.kpi.length ? `<div class="kpis" data-hero-fade data-svc-kpi="${k}"><!--kpi-->${H.kpi.map(x => `<div><b>${x.num}</b><span>${x.label}</span></div>`).join('')}<!--/kpi--></div>` : ''}
     </div>
     <div class="sv-media${vid ? '' : ' is-real'}" data-hero-media>
-      ${vid ? `<video src="${vid.src}" poster="${vid.poster}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span>` : img ? `<img src="${img}" alt="" />` : '<!--svc-hero-->'}
+      ${vid ? `<video src="${vid.src}" poster="${vid.poster}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
       <span class="mono tag">${no(S.i)} — ${S.en}</span>
     </div>
   </section>`)
@@ -62,7 +65,7 @@
       const cols = (P.points.n3 || (!withImg && its.length % 3 === 0) ? ' n3' : '') + (P.points.tall ? ' tall' : '')
       sec('ink', `
     <div class="sec-h"><span class="mono">${label('POINT')}</span><div>${P.points.title ? `<h2 data-reveal>${P.points.title}</h2>` : ''}${P.points.lead ? `<p>${P.points.lead}</p>` : ''}</div></div>
-    <div class="pts${cols}">${its.map((x, i) => `<div class="pt">${x.img ? `<div class="ph" data-ph><img src="${x.img}" alt="${x.alt || ''}" loading="lazy" />${x.vid ? `<video data-src="${x.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}${x.tag ? `<span class="mono pt-tag">${x.tag}</span>` : ''}</div>` : ''}<span class="mono">${no(i)}</span><h3>${x.t}</h3><p>${x.d}</p>${x.href ? `<a class="lk pt-lk" href="${x.href}">${x.link || '견본 보기'}</a>` : ''}</div>`).join('')}</div>`)
+    <div class="pts${cols}">${its.map((x, i) => `<div class="pt">${x.img ? `<div class="ph" data-ph><img src="${x.img}" alt="${esc(x.alt || '')}"${x.alt ? IMG_FAIL : ''} loading="lazy" />${x.vid ? `<video data-src="${x.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}${x.tag ? `<span class="mono pt-tag">${x.tag}</span>` : ''}</div>` : ''}<span class="mono">${no(i)}</span><h3>${x.t}</h3><p>${x.d}</p>${x.href ? `<a class="lk pt-lk" href="${x.href}">${x.link || '견본 보기'}</a>` : ''}</div>`).join('')}</div>`)
     }
 
     // ── 3-1. 더 보기 묶음(운영 페이지의 세부 목록을 줄여 옮긴 것 — 인플루언서 섭외·콘텐츠 유형 등) ──
