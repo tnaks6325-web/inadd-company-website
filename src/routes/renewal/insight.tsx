@@ -8,8 +8,9 @@ import detailBody from './insight-detail-body.gen.html?raw'
 import { postPath, plainText, type InsightPost } from '../../lib/insight-posts'
 import { kstDay } from '../../lib/kst-date'
 import { guardImgs } from '../../lib/img-guard'
+import { addImgSizes, type ImgSizes } from '../../lib/img-size'
 
-const V = '20261204b'
+const V = '20261204c'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -65,7 +66,7 @@ export const InsightRows = ({ posts }: { posts: InsightPost[] }) => (
 )
 
 // ── 글: 첫 화면 + 본문 + 다른 인사이트 3개(같은 분류 먼저) ──
-export const RenewalInsightDetail = ({ post, posts }: { post: InsightPost | null; posts: InsightPost[] }) => {
+export const RenewalInsightDetail = ({ post, posts, imgSizes = {} }: { post: InsightPost | null; posts: InsightPost[]; imgSizes?: ImgSizes }) => {
   if (!post) {
     return (
       <section class="dh wrap" data-bg="ink">
@@ -99,7 +100,7 @@ export const RenewalInsightDetail = ({ post, posts }: { post: InsightPost | null
         <aside class="toc" data-toc><span class="mono">CONTENTS</span></aside>
         <article>
           {post.summary ? <p class="lead">{post.summary}</p> : ''}
-          <div class="art" data-art>{raw(guardImgs(post.content || '<p>본문이 없습니다.</p>'))}</div>
+          <div class="art" data-art>{raw(guardImgs(addImgSizes(post.content || '<p>본문이 없습니다.</p>', imgSizes)))}</div>
         </article>
         <div class="sp"></div>
       </section>
@@ -154,11 +155,11 @@ export const RenewalInsightPage = () => (
 )
 
 // 글 — 렌더러(bare)로 머리(검색 정보)를 받고, 본문은 이 페이지가 직접 그림
-export const RenewalInsightDetailPage = ({ post, posts }: { post: InsightPost | null; posts: InsightPost[] }) => {
+export const RenewalInsightDetailPage = ({ post, posts, imgSizes }: { post: InsightPost | null; posts: InsightPost[]; imgSizes?: ImgSizes }) => {
   const [before, after] = detailBody.split('<!--ins-detail-->')
   return (
     <>
-      {raw(before)}<RenewalInsightDetail post={post} posts={posts} />{raw(after)}
+      {raw(before)}<RenewalInsightDetail post={post} posts={posts} imgSizes={imgSizes} />{raw(after)}
       <script dangerouslySetInnerHTML={{ __html: 'window.INAD_LIVE = true;' }} />
       {libs}
       {js('insight-detail.js')}
