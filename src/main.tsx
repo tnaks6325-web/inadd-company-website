@@ -5,7 +5,8 @@ import { BlogRouter } from './routes/api-blog'
 import { RenewalInsightDetailPage, InsightFeat, InsightRows, renewalInsightHead, renewalInsightBody } from './routes/renewal/insight'
 import { visibleWorks, logoWorks, type WorkItem } from './routes/works'
 import { RenewalWorkCards, RenewalLogoCells } from './routes/renewal/works'
-import { kvGet } from './admin/store'
+import { kvGet, kvPut } from './admin/store'
+import { getImgSizes, insightImgKeys } from './lib/img-size'
 import { SVC_FAQ_DEFAULTS, VALID_SVC_NAMES, HERO_KPI_DEFAULTS, VALID_HERO_SVCS } from './admin/api'
 import {
   getPosts, realId, postPath, absoluteUrl, plainText, xmlEscape,
@@ -246,7 +247,10 @@ root.get('/insight/:id', renderer, async (c) => {
   const url = `${SITE_URL}${postPath(post)}`
   const description = post.metaDescription || post.summary || plainText(post.content)
   const image = absoluteUrl(post.thumbnail)
-  const res = await c.render(<RenewalInsightDetailPage post={post} posts={posts} />, {
+  // 본문 사진 크기(읽는 중 글 밀림 방지). 처음 보는 사진만 한 번 재서 모아 둔다
+  const kv = kvOf(c)
+  const imgSizes = await getImgSizes({ get: k => kvGet(kv, k), put: (k, v) => kvPut(kv, k, v) }, insightImgKeys(post.content || ''))
+  const res = await c.render(<RenewalInsightDetailPage post={post} posts={posts} imgSizes={imgSizes} />, {
     bare: true,
     head: renewalInsightHead,
     bodyAttrs: renewalInsightBody,

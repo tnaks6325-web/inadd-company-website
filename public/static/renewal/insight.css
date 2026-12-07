@@ -96,6 +96,8 @@
 .art li{margin:.35em 0;padding-left:.2em}
 .art ul li::marker{content:"— ";color:var(--navy)}
 .art figure{margin:2.2em 0}
+/* 본문 사진에 서버가 원본 가로·세로(width/height)를 붙인다(글 밀림 방지). 모양을 정하지 않은 사진이 원본 크기로 넘치지 않게 */
+.art img{max-width:100%;height:auto}
 .art figure img{width:100%;height:auto;border:1px solid var(--line-d)}
 .art figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.02em;line-height:1.6;opacity:.82;margin-top:10px}
 .art table{width:100%;border-collapse:collapse;margin:1.6em 0 2em;font-size:14px;line-height:1.6;display:block;overflow-x:auto}
