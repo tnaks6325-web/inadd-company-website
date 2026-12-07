@@ -7,6 +7,7 @@ import listBody from './insight-body.gen.html?raw'
 import detailBody from './insight-detail-body.gen.html?raw'
 import { postPath, plainText, type InsightPost } from '../../lib/insight-posts'
 import { kstDay } from '../../lib/kst-date'
+import { guardImgs } from '../../lib/img-guard'
 
 const V = '20261204b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
@@ -98,7 +99,7 @@ export const RenewalInsightDetail = ({ post, posts }: { post: InsightPost | null
         <aside class="toc" data-toc><span class="mono">CONTENTS</span></aside>
         <article>
           {post.summary ? <p class="lead">{post.summary}</p> : ''}
-          <div class="art" data-art>{raw(post.content || '<p>본문이 없습니다.</p>')}</div>
+          <div class="art" data-art>{raw(guardImgs(post.content || '<p>본문이 없습니다.</p>'))}</div>
         </article>
         <div class="sp"></div>
       </section>
