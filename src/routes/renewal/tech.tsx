@@ -6,15 +6,15 @@ import { raw } from 'hono/html'
 import body from './tech-body.gen.html?raw'
 import { TechHero } from '../tech-hero'
 
-const V = '20261208a'
+const V = '20261208b'
 const HERO_V = '20261123a' // 히어로 파일은 예전 페이지와 같은 것
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
 export const renewalTechHead = (
   <>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css" />
+    <link rel="stylesheet" href="/static/vendor/jetbrains-mono/jetbrains-mono.css" />
+    <link rel="stylesheet" href="/static/vendor/lenis-1.1.13/lenis.css" />
     {css('base.css')}
     <link rel="stylesheet" href={`/static/tech-hero.css?v=${HERO_V}`} />
     {css('tech.css')}
@@ -30,10 +30,10 @@ export const RenewalTechPage = () => {
       {raw(before)}<TechHero />{raw(after)}
       <script dangerouslySetInnerHTML={{ __html: 'window.INAD_LIVE = true;' }} />
       {js('data.js')}
-      <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+      <script src="/static/vendor/lenis-1.1.13/lenis.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/gsap.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/SplitText.min.js"></script>
       <script src={`/static/tech-hero.js?v=${HERO_V}`}></script>
       {js('base.js')}
       {js('tech.js')}

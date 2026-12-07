@@ -25,7 +25,7 @@ import { PplOnAir } from '../ppl-onair'
 export type SvcKey = 'subscription' | 'performance' | 'viral' | 'influencer' | 'seeding' | 'review' | 'oliveyoung' | 'ppl' | 'product'
 const BODY: Record<SvcKey, string> = { subscription, performance, viral, influencer, seeding, review, oliveyoung, ppl, product }
 
-const V = '20261208a'
+const V = '20261208b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -63,8 +63,8 @@ const TermsBody = ({ k }: { k: SvcKey }) => {
 
 export const renewalSvcHead = (k: SvcKey) => (
   <>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css" />
+    <link rel="stylesheet" href="/static/vendor/jetbrains-mono/jetbrains-mono.css" />
+    <link rel="stylesheet" href="/static/vendor/lenis-1.1.13/lenis.css" />
     {HERO[k] && <link rel="stylesheet" href={HERO[k]!.css} />}
     {css('base.css')}
     {k === 'subscription' && <>{css('estimate.css')}{css('estimate-receipt.css')}</>}
@@ -88,10 +88,10 @@ export const RenewalSvcPage = ({ k }: { k: SvcKey }) => {
       {parts.map(p => (SLOT[p] ? SLOT[p]() : raw(p)))}
       <script dangerouslySetInnerHTML={{ __html: 'window.INAD_LIVE = true;' }} />
       {js('data.js')}
-      <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+      <script src="/static/vendor/lenis-1.1.13/lenis.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/gsap.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js"></script>
+      <script src="/static/vendor/gsap-3.13.0/SplitText.min.js"></script>
       {k === 'subscription' && <>{js('estimate-core.js')}{js('estimate-receipt.js')}</>}
       {js('base.js')}
       {js('svc.js')}

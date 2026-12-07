@@ -5,14 +5,14 @@ import { raw } from 'hono/html'
 // 누적 캠페인 숫자는 /api/admin/public/home(관리자 기록). 시안 전용 편집 상자(guide.js)는 넣지 않는다.
 import body from './home-body.gen.html?raw' // 미리 채운 HTML(scripts/renewal-home-prerender.mjs 가 home-body.html 에서 만듦)
 
-const V = '20261208a'
+const V = '20261208b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
 export const renewalHomeHead = (
   <>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css" />
+    <link rel="stylesheet" href="/static/vendor/jetbrains-mono/jetbrains-mono.css" />
+    <link rel="stylesheet" href="/static/vendor/lenis-1.1.13/lenis.css" />
     {css('base.css')}
     {css('estimate.css')}
     {css('estimate-receipt.css')}
@@ -28,10 +28,10 @@ export const RenewalHomePage = () => (
     {raw(body)}
     <script dangerouslySetInnerHTML={{ __html: 'window.INAD_LIVE = true;' }} />
     {js('data.js')}
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script src="/static/vendor/lenis-1.1.13/lenis.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/gsap.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/SplitText.min.js"></script>
     {js('works-data.js')}
     {js('voices-data.js')}
     {js('kakao-card.js')}

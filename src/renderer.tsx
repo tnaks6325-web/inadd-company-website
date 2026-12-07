@@ -120,10 +120,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />
         )}
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-        {/* Pretendard — 전체 폰트 (한국어/영문 통일) */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+        {/* Pretendard — 전체 폰트 (한국어/영문 통일). 2026-12 자체 호스팅(public/static/vendor) — 외부 서버 연결을 기다리느라 첫 화면이 늦던 문제 */}
+        <link rel="stylesheet" href="/static/vendor/pretendard-1.3.9/pretendardvariable-dynamic-subset.min.css" />
         {!bare && <link href="/static/style.css?v=20261028a" rel="stylesheet" />}
         {head}
         {/* ── Meta Pixel Code ── */}
