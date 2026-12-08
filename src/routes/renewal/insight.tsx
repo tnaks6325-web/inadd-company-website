@@ -10,7 +10,7 @@ import { kstDay } from '../../lib/kst-date'
 import { guardImgs } from '../../lib/img-guard'
 import { addImgSizes, type ImgSizes } from '../../lib/img-size'
 
-const V = '20261208a'
+const V = '20261208b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -125,18 +125,18 @@ export const RenewalInsightDetail = ({ post, posts, imgSizes = {} }: { post: Ins
 const libs = (
   <>
     {js('data.js')}
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script src="/static/vendor/lenis-1.1.13/lenis.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/gsap.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js"></script>
+    <script src="/static/vendor/gsap-3.13.0/SplitText.min.js"></script>
     {js('base.js')}
   </>
 )
 
 export const renewalInsightHead = (
   <>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css" />
+    <link rel="stylesheet" href="/static/vendor/jetbrains-mono/jetbrains-mono.css" />
+    <link rel="stylesheet" href="/static/vendor/lenis-1.1.13/lenis.css" />
     {css('base.css')}
     {css('insight.css')}
   </>
