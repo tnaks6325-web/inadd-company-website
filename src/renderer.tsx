@@ -53,6 +53,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <meta name="author" content="인애드컴퍼니 (IN AD COMPANY)" />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={canonicalUrl} />
+        {/* 인사이트 새 글 알림(RSS) — 네이버·구글·RSS 리더가 페이지에서 바로 찾도록 */}
+        <link rel="alternate" type="application/rss+xml" title="마케팅 인사이트 | 인애드컴퍼니" href={`${siteUrl}/insight/rss.xml`} />
 
         {/* ── 파비콘 (네이버 서치어드바이저 마크업 가이드: 절대경로) ── */}
         <link rel="shortcut icon" href="https://www.inadcompany.co.kr/favicon.ico" />

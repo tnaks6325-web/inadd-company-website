@@ -301,7 +301,12 @@ root.get('/sitemap.xml', async (c) => {
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>`).join('\n')
-  return c.body(xml.replace('</urlset>', `${extra}\n</urlset>`), 200, { 'Content-Type': 'application/xml' })
+  // 인사이트 목록 페이지의 수정일 = 가장 최근에 올리거나 고친 글의 날짜(실제로 목록이 바뀐 날). 다른 페이지는 정확한 날짜를 몰라 넣지 않는다
+  const latest = posts.map(p => (p.updatedAt || p.createdAt || '').slice(0, 10)).filter(Boolean).sort().pop()
+  const withList = latest
+    ? xml.replace(`<loc>${SITE_URL}/insight</loc>`, `<loc>${SITE_URL}/insight</loc>\n    <lastmod>${latest}</lastmod>`)
+    : xml
+  return c.body(withList.replace('</urlset>', `${extra}\n</urlset>`), 200, { 'Content-Type': 'application/xml' })
 })
 
 // ── robots: 썸네일 이미지·공개 데이터 크롤링 허용 ──
