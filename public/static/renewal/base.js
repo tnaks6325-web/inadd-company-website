@@ -104,10 +104,16 @@
   function menus(lenis) {
     const hd = $('[data-hd]'), mega = $('[data-mega]'), mini = $('[data-mini]'), megaT = $('[data-mega-t]'), miniT = $('[data-mini-t]');
     // 펼침 판 오른쪽 장면(서비스란과 같은 세로 영상)
-    const mvids = D.services.map((s, i) => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none', poster: `/static/renewal/assets/svc-${i + 1}-v.webp`, src: `/static/renewal/assets/svc-${i + 1}-v.mp4` }); $('[data-mpic]').appendChild(v); return v; });
+    // 표지·영상 주소는 그 장면을 처음 보여 줄 때 넣는다 — 예전에는 모든 페이지가 열리자마자 닫힌 메뉴의 표지 9장(약 0.8MB)을 받았음(2026-12-09).
+    // 마우스가 머리 메뉴에 들어오면 처음 보여 줄 장면만 미리 받아 둠
+    const mvids = D.services.map(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); $('[data-mpic]').appendChild(v); return v; });
+    const marm = i => { const v = mvids[i]; if (!v.getAttribute('src')) { v.poster = `/static/renewal/assets/svc-${i + 1}-v.webp`; v.src = `/static/renewal/assets/svc-${i + 1}-v.mp4`; } return v; };
+    const mdef = () => { const cur = SVC[new URLSearchParams(location.search).get('k')]; return cur ? cur.i : SVC.subscription.i; };
+    if (matchMedia('(hover:hover)').matches) hd.addEventListener('mouseenter', () => marm(mdef()), { once: true });
     let mshown = -1;
     function mshow(i) {
       if (i === mshown) return;
+      marm(i);
       const prev = mshown; mshown = i;
       mvids.forEach((v, k) => v.classList.toggle('on', k === i));
       gsap.fromTo(mvids[i], { clipPath: prev < i ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: .7, ease: 'power3.inOut', overwrite: true,
@@ -131,8 +137,7 @@
       gsap.set(P.el, { visibility: 'visible' });
       gsap.to(P.el, { clipPath: 'inset(0 0 0% 0)', duration: name === 'mega' ? .7 : .45, ease: 'power3.inOut', overwrite: true });
       if (name === 'mega') {
-        const cur = SVC[new URLSearchParams(location.search).get('k')];
-        if (mshown < 0) mshow(cur ? cur.i : SVC.subscription.i); else mvids[mshown].play().catch(() => {});
+        if (mshown < 0) mshow(mdef()); else mvids[mshown].play().catch(() => {});
         gsap.fromTo('.mg .mono, .mg a, .mega-view, .mega-foot', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .03, ease: 'power3.out', delay: .2, overwrite: true });
       }
     }

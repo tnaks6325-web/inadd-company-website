@@ -142,20 +142,30 @@ SITE.boot(ctx => {
     const to = el.dataset.scr; let f = 0; clearInterval(el._t);
     el._t = setInterval(() => { el.textContent = to.split('').map((c, i) => i < f / 2 ? c : c === ' ' ? ' ' : SCR[Math.random() * SCR.length | 0]).join(''); if (++f > to.length * 2) clearInterval(el._t); }, 28);
   }
-  // 오른쪽 장면: 영상 8개를 미리 깔아 두고, 고른 것만 아래에서 열리며 재생
-  const vids = D.services.map((s, i) => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: `/static/renewal/assets/svc-${i + 1}-v.webp`, src: `/static/renewal/assets/svc-${i + 1}-v.mp4` }); pic.appendChild(v); return v; });
-  let shown = -1;
+  // 오른쪽 장면: 영상들을 깔아 두고, 고른 것만 아래에서 열리며 재생.
+  // 영상은 서비스 구역이 가까워졌을 때(1.5화면 앞) 만든다 — 페이지를 열자마자 9개를 받으면 첫 화면 영상·글꼴과 인터넷을 나눠 써서 느려짐(아이폰은 9개 전부 약 3.6MB).
+  // 휴대폰 폭(이 칸이 숨겨짐, home.css)에서는 만들지 않는다. 창을 넓혀 칸이 보이게 되면 그때 만든다(2026-12-09)
+  const view = $('.svc-view');
+  let vids = [], shown = -1, near = false;
   function show(i) {
     if (i === shown) return;
     const prev = shown; shown = i;
+    $('[data-cap-n]').textContent = `0${i + 1} / 0${D.services.length} — ${D.services[i].en}`;
+    $('[data-cap-t]').textContent = D.services[i].line;
+    if (!vids.length) return;
     vids.forEach((v, k) => v.classList.toggle('on', k === i));
     gsap.fromTo(vids[i], { clipPath: prev < i ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: 1.1 }, { clipPath: 'inset(0% 0 0% 0)', scale: 1, duration: .9, ease: 'power3.inOut', overwrite: true,
       onComplete: () => vids.forEach((v, k) => { if (k !== shown) { gsap.set(v, { clipPath: 'inset(100% 0 0 0)' }); v.pause(); } }) });
     vids[i].play().catch(() => {});
-    $('[data-cap-n]').textContent = `0${i + 1} / 0${D.services.length} — ${D.services[i].en}`;
-    $('[data-cap-t]').textContent = D.services[i].line;
+  }
+  function makeVids() {
+    if (vids.length || !near || getComputedStyle(view).display === 'none') return;
+    vids = D.services.map((s, i) => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: `/static/renewal/assets/svc-${i + 1}-v.webp`, src: `/static/renewal/assets/svc-${i + 1}-v.mp4` }); pic.appendChild(v); return v; });
+    const cur = shown; shown = -1; show(cur < 0 ? 0 : cur);
   }
   show(0);
+  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { near = true; io.disconnect(); makeVids(); } }, { rootMargin: '150% 0px' }).observe($('.s-svc'));
+  addEventListener('resize', makeVids);
   if (matchMedia('(hover:hover)').matches) {
     // 스크롤로 줄이 마우스 밑을 지날 때는 반응하지 않는다(스크롤은 마우스 이동 이벤트를 만들지 않음) — 마우스를 직접 움직였을 때만 줄이 차오르고 장면이 바뀜
     let act = -1;
@@ -232,6 +242,16 @@ SITE.boot(ctx => {
 
   // 채널 흐름: 열마다 다른 속도로 위아래로
   $$('[data-flow] > div').forEach((c, i) => gsap.fromTo(c, { yPercent: i % 2 ? -18 : 6 }, { yPercent: i % 2 ? 6 : -22, ease: 'none', scrollTrigger: { trigger: '.s-flow', scrub: true } }));
+
+  // 파트너 영상: 구역이 1.5화면 앞으로 다가오면 그때 받아 재생(페이지를 열자마자 받지 않게 — 2026-12-09). 그 전에는 표지 사진
+  (() => {
+    const v = $('[data-ptphoto] video[data-lazy-src]');
+    if (!v) return;
+    new IntersectionObserver((es, io) => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect(); v.src = v.dataset.lazySrc; v.removeAttribute('data-lazy-src'); v.play().catch(() => {});
+    }, { rootMargin: '150% 0px' }).observe(v);
+  })();
 
   // 파트너 사진: 아래에서 위로 열림 + 시차
   gsap.to('[data-ptphoto]', { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'power4.inOut', scrollTrigger: { trigger: '[data-ptphoto]', start: 'top 80%' } });
