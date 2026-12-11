@@ -10,7 +10,7 @@ import { kstDay } from '../../lib/kst-date'
 import { guardImgs } from '../../lib/img-guard'
 import { addImgSizes, type ImgSizes } from '../../lib/img-size'
 
-const V = '20261209a'
+const V = '20261211a'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 

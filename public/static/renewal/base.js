@@ -294,10 +294,15 @@
     // 접수 뒤 소개서 바로 보기 — 방문 기록(GA4) brochure_open 한 번씩
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-qc-bro]')) { try { if (typeof window.gtag === 'function') window.gtag('event', 'brochure_open', { source: 'contact_done' }); } catch (x) {} } });
     const qc = $('[data-qc]'), form = $('[data-qc-form]'), done = $('[data-qc-done]'), box = $('.qc-box', qc), email = $('#qc-email'), sug = $('[data-qc-sug]');
-    let isOpen = false, hideT;
+    let isOpen = false, hideT, openedAt = 0;
+    // 열자마자 들어온 누름은 무시(2026-12-11). 휴대폰에서 떠 있는 '문의하기' 자리에 창의 '보내기'가 그대로 겹쳐,
+    // 두 번 누르면 빈 창이 전송돼 칸마다 오류(GA4 form_error 3건)가 찍히거나, 0.5초 안이면 바깥 어두운 부분이 눌려 창이 바로 닫혔다.
+    // 창이 올라오는 0.6초 + 여유 = 1초 동안 '보내기'와 바깥 누름만 막는다(닫기 단추·Esc·글 입력은 그대로).
+    const OPEN_GUARD_MS = 1000;
+    const justOpened = () => performance.now() - openedAt < OPEN_GUARD_MS;
     function open() {
       clearTimeout(hideT);
-      if (isOpen) return; isOpen = true;
+      if (isOpen) return; isOpen = true; openedAt = performance.now();
       // 휴대폰 뒤로 키·아이폰 가장자리 밀기 = 창 닫기(2026-11-23). 열 때 같은 주소로 기록 한 칸을 쌓고, 뒤로 가면(popstate) 그 칸이 빠지며 창만 닫힘
       if (!(history.state && history.state.qc)) { try { history.pushState(Object.assign({}, history.state, { qc: 1 }), ''); } catch (x) {} }
       // 휴대폰 전체 메뉴에서 눌렀으면 메뉴를 닫고 열림(메뉴가 닫히며 스크롤을 다시 켜므로 잠시 뒤 한 번 더 멈춤)
@@ -317,7 +322,7 @@
         if (!done.hidden) { done.hidden = true; form.hidden = false; }
       }, 600);
     }
-    $$('[data-qc-x]', qc).forEach(b => b.addEventListener('click', close));
+    $$('[data-qc-x]', qc).forEach(b => b.addEventListener('click', () => { if (b.classList.contains('qc-dim') && justOpened()) return; close(); }));
     addEventListener('popstate', () => { if (isOpen && !(history.state && history.state.qc)) close(true); });
     // 창을 연 채 다른 페이지로 갔다가 새로 불러온 경우 남은 표시만 지움(창은 닫힌 채 시작)
     if (history.state && history.state.qc && !isOpen) { try { const st = Object.assign({}, history.state); delete st.qc; history.replaceState(st, ''); } catch (x) {} }
@@ -367,6 +372,8 @@
     // 운영: 문의 접수 + 회사소개서 발송을 같이 보내고, 문의 접수가 성공한 뒤에만 네이버 광고 전환을 센다(소개서 실패로 접수를 실패 처리하지 않음).
     // 연타로 같은 문의가 여러 번 가지 않게 접수 중에는 버튼을 막는다. 실패하면 적은 내용은 그대로 두고 버튼 위에 안내.
     const err = $('[data-qc-err]'), send = $('.qc-act .qc-send'), sendHTML = send.innerHTML; let busy = false;
+    // 열자마자 '보내기'에 닿은 누름은 전송·빈칸 검사로 넘기지 않음(위 OPEN_GUARD_MS 설명)
+    send.addEventListener('click', e => { if (justOpened()) e.preventDefault(); });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!LIVE) return showDone();
