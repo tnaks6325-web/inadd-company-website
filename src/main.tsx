@@ -13,6 +13,7 @@ import {
   SITE_URL, type InsightPost,
 } from './lib/insight-posts'
 import { kstDay } from './lib/kst-date'
+import { oldUrlTarget } from './lib/old-urls'
 
 // ─────────────────────────────────────────────
 //  진입점. 인사이트(블로그) 관련 경로만 여기서 처리하고
@@ -37,6 +38,14 @@ root.use('*', async (c, next) => {
   await next()
   // 2026-11-18: *.pages.dev 주소(배포별 주소·브랜치 주소·프로젝트 기본 주소)는 운영 사본이라도 검색에 안 잡히게 — 구글에 옛 배포가 색인돼 옛 숫자가 AI 답변에 섞이던 문제
   if ((c.env as any)?.SITE_ENV === 'preview' || isPagesDev(c.req.url)) c.res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+})
+
+// 옛 홈페이지 주소(/About-Us 등)는 지금 페이지로 301 — src/lib/old-urls.ts
+root.use('*', async (c, next) => {
+  const u = new URL(c.req.url)
+  const to = oldUrlTarget(u.pathname, u.search)
+  if (to) return c.redirect(to, 301)
+  await next()
 })
 
 root.route('/api/blog', BlogRouter)
