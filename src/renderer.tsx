@@ -126,21 +126,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <link rel="stylesheet" href="/static/vendor/pretendard-1.3.9/pretendardvariable-dynamic-subset.min.css" />
         {!bare && <link href="/static/style.css?v=20261028a" rel="stylesheet" />}
         {head}
-        {/* ── Meta Pixel Code ── */}
-        <script dangerouslySetInnerHTML={{ __html: `
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '27496919366666410');
-fbq('track', 'PageView');
-        ` }} />
-        <noscript dangerouslySetInnerHTML={{ __html: `<img alt="" height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=27496919366666410&ev=PageView&noscript=1" />` }} />
-        {/* ── End Meta Pixel Code ── */}
+        {/* 메타 픽셀은 GTM(GTM-T45WR778)에서만 로드 — 2026-12-14 직접 삽입 코드 제거(PageView 중복 전송 방지) */}
       </head>
       <body {...(bodyAttrs || {})}>
         {/* ── Google Tag Manager (noscript) ── */}
