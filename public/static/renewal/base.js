@@ -392,6 +392,8 @@
         return;
       }
       try { if (typeof window.trackNaverLead === 'function') window.trackNaverLead(); } catch (x) {}
+      // 메타 Lead·GA 전환용 — 접수 성공 뒤에만(2026-12-14). GTM 템플릿 태그가 generate_lead→Lead 로 변환
+      try { (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form_type: 'inquiry', form_location: location.pathname }); } catch (x) {}
       busy = false; send.disabled = false; send.innerHTML = sendHTML;
       showDone();
     });
