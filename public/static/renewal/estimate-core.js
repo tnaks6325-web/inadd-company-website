@@ -96,6 +96,8 @@
             const total = Number(j.total) || 0;
             try { if (typeof window.gtag === 'function') window.gtag('event', 'estimate_submit', { value: total * 10000, currency: 'KRW', item_count: payload.items.length, capped: total >= PACKAGE, source }); } catch (x) {}
             try { if (typeof window.trackNaverLead === 'function') window.trackNaverLead(); } catch (x) {}
+            // 전환 신호 — 접수 성공 뒤에만(2026-12-14). GTM이 generate_lead 로 메타 Lead·GA4_폼작성완료·구글애즈 전환을 보냄. gtm.element* 는 GTM 양식 변수(Form Classes 등)가 양식 제출 때처럼 읽게 하려고 넣음
+            try { (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form_type: 'estimate', form_location: 'home', 'gtm.element': f, 'gtm.elementId': f.id || '', 'gtm.elementClasses': f.className || '' }); } catch (x) {}
             const sent = f.querySelector('[data-ef-sent]');
             f.querySelector('[data-ef-pre]').textContent = text(e);
             f.querySelector('[data-ef-mail]').textContent = payload.email;
