@@ -48,7 +48,7 @@ test('퍼포먼스 자주 묻는 질문이 운영 원문(svc-performance.tsx PM_
   vm.createContext(ctx)
   vm.runInContext(readFileSync(new URL('../public/static/renewal/svc-data-1.js', import.meta.url), 'utf8'), ctx)
   const data = JSON.parse(JSON.stringify(ctx.window.SVC_PAGES.performance.faq.map(f => [f.q, f.a])))   // 다른 실행 공간(vm)의 배열이라 일반 배열로
-  assert.equal(live.length, 8)
+  assert.equal(live.length, 9)
   assert.deepEqual(data, live)
 })
 

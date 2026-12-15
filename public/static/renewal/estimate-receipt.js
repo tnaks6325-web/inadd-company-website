@@ -15,7 +15,7 @@
     return `
     <div class="e-top">
       <div><span class="mono">${label}</span><h2 data-split>${title}</h2></div>
-      <div class="e-tools"><button type="button" data-all>10가지 전부 담기</button><button type="button" data-clear>모두 빼기</button></div>
+      <div class="e-tools"><button type="button" data-all>${window.EST.COUNT}가지 전부 담기</button><button type="button" data-clear>모두 빼기</button></div>
     </div>
     <div class="e-grid">
       <div class="er-rows" data-rows></div>
@@ -24,7 +24,7 @@
         <div class="rc" data-rc>
           <div class="rc-hd"><span class="mono">IN AD COMPANY</span><b>마케팅팀 구독 견적서</b><span>예시 견적 · 부가세 별도</span></div>
           <ul class="rc-lines" data-lines></ul>
-          <div class="rc-sub"><span>단품가 합계</span><span class="p" data-list>0만 원</span><div class="stamp" data-stamp><span>TEAM PLAN</span><b>팀구독 적용</b><span>월 300만 원</span></div></div>
+          <div class="rc-sub"><span>단품가 합계</span><span class="p" data-list>0만 원</span><div class="stamp" data-stamp><span>TEAM PLAN</span><b>팀구독 적용</b><span>월 ${window.EST.PACKAGE}만 원</span></div></div>
           <div class="rc-tot"><span>예상 월</span><b><span data-tot>0</span><small>만 원</small></b></div>
           <p class="rc-vat">부가세 별도</p>
           <p class="rc-save" data-save></p>

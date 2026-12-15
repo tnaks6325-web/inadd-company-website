@@ -2,9 +2,11 @@
 # 모양은 첫 페이지 공유 사진(public/static/og-image.png)과 같다: 로고 + 큰 제목 + 아래 회색 띠(한 줄 설명·주소).
 # 글을 바꾸거나 페이지를 더하면 아래 PAGES 를 고치고 다시 실행:
 #   ~/.venvs/scrapling/bin/python scripts/og-images.py      (파이썬 playwright 필요, 글꼴은 Pretendard 를 인터넷에서 받음)
+#   ~/.venvs/scrapling/bin/python scripts/og-images.py subscription   (이름을 주면 그 사진만 다시 만든다)
 # 결과: public/static/og/<이름>.png  — 어느 페이지가 어느 사진을 쓰는지는 src/lib/og-image.ts
 import base64
 import pathlib
+import sys
 
 from playwright.sync_api import sync_playwright
 
@@ -15,7 +17,7 @@ PAGES = {
     'about': ('회사 소개', '시딩부터 PPL까지 한 팀에서 운영하는 풀퍼널 마케팅 에이전시'),
     'works': ('포트폴리오', '바이럴 · 광고 · 인플루언서 · 체험단 캠페인 사례'),
     'insight': ('마케팅 인사이트', '광고 · 바이럴 · 올리브영 실무 가이드'),
-    'subscription': ('마케팅팀 구독', '신입 마케터 1명 비용으로 전담 마케팅팀 · 월 300만 원(부가세 별도)'),
+    'subscription': ('마케팅팀 구독', '신입 마케터 1명 비용으로 전담 마케팅팀 · 월 200만 원(부가세 별도)'),
     'performance': ('퍼포먼스 마케팅', '네이버 · 구글 · 메타 · 카카오 광고 운영과 전환 측정'),
     'viral': ('바이럴 마케팅', '카페 · 커뮤니티 · SNS · 언론 바이럴'),
     'influencer': ('인플루언서 마케팅', '크리에이터 섭외부터 콘텐츠 제작까지'),
@@ -52,7 +54,10 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={'width': 1200, 'height': 630})
+        only = sys.argv[1:]
         for key, (title, sub) in PAGES.items():
+            if only and key not in only:
+                continue
             size = 80
             page.set_content(TEMPLATE.format(logo=logo, title=title, sub=sub, size=size))
             page.wait_for_load_state('networkidle')

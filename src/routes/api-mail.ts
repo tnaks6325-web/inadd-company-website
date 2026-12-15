@@ -11,7 +11,7 @@ import { sendBrevoEmail } from '../lib/brevo-mail.ts'
 import { kvGet } from '../admin/store'
 import { resolveRecipients } from './mail-recipients'
 import { forwardInquiryToIntranet } from './intranet-inquiry'
-import { computeEstimate, estimateText, ESTIMATE_ITEMS, PACKAGE_PRICE, type Estimate } from '../lib/subscription-estimate'
+import { computeEstimate, estimateText, ESTIMATE_ITEMS, ITEM_COUNT, PACKAGE_PRICE, type Estimate } from '../lib/subscription-estimate'
 
 type Bindings = {
   BREVO_API_KEY?: string
@@ -490,7 +490,7 @@ export function estimateReplyTemplate(est: Estimate, company: string, footerAddr
         <tr><td style="padding:18px 20px 4px;font-size:14px;color:#5B5F6B;">단품가로 따로 맡기면</td><td style="padding:18px 20px 4px;font-size:14px;color:#5B5F6B;text-align:right;text-decoration:line-through;">${won(est.listTotal)}</td></tr>
         <tr><td style="padding:4px 20px 18px;font-size:16px;font-weight:800;color:#21306F;">예상 월 금액</td><td style="padding:4px 20px 18px;font-size:22px;font-weight:900;color:#21306F;text-align:right;white-space:nowrap;">${won(est.total)} <span style="font-size:13px;font-weight:600;color:#5B5F6B;">부가세 별도</span></td></tr>
       </table>
-      ${est.capped ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:#111318;">단품가 합계가 ${won(PACKAGE_PRICE)} 이상이라 팀구독 ${won(PACKAGE_PRICE)}으로 계산했습니다.<br>같은 금액으로 10가지 항목을 모두 받으실 수 있습니다.</p>` : ''}
+      ${est.capped ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.7;color:#111318;">단품가 합계가 ${won(PACKAGE_PRICE)} 이상이라 팀구독 ${won(PACKAGE_PRICE)}으로 계산했습니다.<br>같은 금액으로 ${ITEM_COUNT}가지 항목을 모두 받으실 수 있습니다.</p>` : ''}
       <p style="margin:12px 0 0;font-size:13px;line-height:1.7;color:#5B5F6B;">홈페이지에서 계산한 예상 금액입니다. 최종 금액은 상담에서 브랜드 상황에 맞춰 확정됩니다.<br>광고비, 체험단 제품·배송비, 촬영 모델·장소 비용은 별도입니다.</p>
     </td></tr>
     <tr><td style="padding:28px 40px 36px;">

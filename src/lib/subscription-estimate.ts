@@ -3,7 +3,8 @@
  *
  * 규칙(대표 결정 2026-10-27):
  * - 손님은 항목을 켜고 끄기만 한다(횟수 조절 없음, 제공량은 구독 페이지 '포함 항목' 표 그대로).
- * - 고른 항목의 단품가를 더하고, 300만 원 이상이면 팀구독 300만 원(10가지 전부 포함)으로 계산한다.
+ * - 고른 항목의 단품가를 더하고, 200만 원 이상이면 팀구독 200만 원(8가지 전부 포함)으로 계산한다.
+ *   퍼포먼스 마케팅(광고 운영)은 구독 항목이 아니라 별도로 더하는 서비스다(운영 수수료 광고비의 15%, 대표 결정 2026-12-15).
  * - 초기진단·세팅(단품 30만 원)은 항상 무료로 들어가고, 브랜드 주간보고서도 항상 들어간다.
  *
  * 단품가·제공량을 바꾸면 구독 페이지 '포함 항목' 표(svc-subscription-body.ts)도 같이 고친다.
@@ -20,12 +21,10 @@ export type EstimateItem = {
   free?: boolean   // 항상 포함 + 무료(단품가는 줄 그어 보여 줌)
 }
 
-export const PACKAGE_PRICE = 300 // 만 원, 부가세 별도
+export const PACKAGE_PRICE = 200 // 만 원, 부가세 별도
 
 export const ESTIMATE_ITEMS: EstimateItem[] = [
   { id: 'diag', name: '초기진단·세팅', amount: '무료', price: 30, fixed: true, free: true },
-  { id: 'performance', name: '퍼포먼스 마케팅', amount: '운영 대행', note: '광고비 월 1,000만 원 한도까지 운영', price: 100 },
-  { id: 'creative', name: '광고 소재 제작', amount: '무제한', note: '월 운영 범위 안에서 제작', price: 80 },
   { id: 'reels', name: '릴스 소재 제작', amount: '월 1회', price: 30 },
   { id: 'landing', name: '랜딩페이지 제작·운영', amount: '3개월마다 1회', price: 60 },
   { id: 'cafe', name: '카페 바이럴', amount: '월 15회', price: 40 },
@@ -35,12 +34,15 @@ export const ESTIMATE_ITEMS: EstimateItem[] = [
   { id: 'report', name: '브랜드 주간보고서', amount: '매주', price: 0, fixed: true },
 ]
 
+/** 구독에 들어가는 항목 수(초기진단·주간보고서 포함) — '8가지 전부' 문구에 쓴다 */
+export const ITEM_COUNT = ESTIMATE_ITEMS.length
+
 export type Estimate = {
   picked: EstimateItem[]   // 손님이 고른 항목(고정 항목 제외, 표 순서)
   listTotal: number        // 단품가로 따로 맡기면(초기진단 30만 원 포함)
   subtotal: number         // 고른 항목 단품가 합계(초기진단 무료)
   total: number            // 예상 월 금액
-  capped: boolean          // 팀구독 300만 원 적용
+  capped: boolean          // 팀구독 200만 원 적용
   saving: number           // listTotal - total
 }
 
@@ -64,6 +66,6 @@ export function estimateText(est: Estimate): string {
     .filter(it => it.fixed || est.picked.includes(it))
     .map(it => `· ${it.name}${it.free ? '' : ` (${it.amount})`} — ${it.free ? '무료 포함' : it.fixed ? '포함' : won(it.price)}`)
   lines.push(`단품가 합계 ${won(est.listTotal)} → 예상 월 ${won(est.total)} (부가세 별도)`)
-  if (est.capped) lines.push(`단품가 합계가 ${won(PACKAGE_PRICE)} 이상이라 팀구독 ${won(PACKAGE_PRICE)}(10가지 전부 포함) 적용`)
+  if (est.capped) lines.push(`단품가 합계가 ${won(PACKAGE_PRICE)} 이상이라 팀구독 ${won(PACKAGE_PRICE)}(${ITEM_COUNT}가지 전부 포함) 적용`)
   return lines.join('\n')
 }
