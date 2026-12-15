@@ -181,6 +181,11 @@ img,video{display:block;max-width:100%}
 .qc-note{order:1}
 .qc-err{font-size:13px;line-height:1.6;color:#B42318;margin-top:14px}
 .qc-err a{color:inherit;font-weight:600;border-bottom:1px solid currentColor}
+/* 칸 아래 빈칸·형식 안내(2026-12-14) — 브라우저 말풍선 대신. 접수 실패 안내(.qc-err)와 같은 빨강 */
+.qc-fe{font-size:13px;line-height:1.5;color:#B42318;margin-top:6px}
+.qc-fe[hidden]{display:none}
+.qc-f input[aria-invalid="true"],.qc-f textarea[aria-invalid="true"]{border-bottom-color:#B42318;box-shadow:0 1px 0 #B42318}
+.qc-ck input[aria-invalid="true"] + .box{border-color:#B42318}
 .qc-send:disabled{opacity:.6;cursor:default}
 .qc-note{font-size:13px;line-height:1.7;color:rgba(11,12,16,.82);margin-top:14px}
 .qc-note a{color:var(--ink);font-weight:600;border-bottom:1px solid currentColor}

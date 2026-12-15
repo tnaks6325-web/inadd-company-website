@@ -254,8 +254,8 @@
     <form class="qc-form" data-qc-form>
       <h3 class="qc-t" id="qc-t">문의하기</h3>
       <p class="qc-d">메일 주소와 문의 내용만 적어 주시면 됩니다.<br />1영업일 이내 담당자가 메일로 연락드립니다.</p>
-      <div class="qc-f"><label for="qc-email">메일 주소<em>*</em></label><input id="qc-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="hello@yourcompany.com" required /><div class="qc-sug" data-qc-sug></div></div>
-      <div class="qc-f"><label for="qc-msg">문의 내용<em>*</em></label><textarea id="qc-msg" name="message" rows="4" placeholder="브랜드 상황, 마케팅 목표 등 편하게 적어 주세요. 한 줄도 괜찮습니다." required></textarea></div>
+      <div class="qc-f"><label for="qc-email">메일 주소<em>*</em></label><input id="qc-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="hello@yourcompany.com" required /><div class="qc-sug" data-qc-sug></div><p class="qc-fe" id="qc-fe-email" data-qc-fe="email" role="alert" hidden></p></div>
+      <div class="qc-f"><label for="qc-msg">문의 내용<em>*</em></label><textarea id="qc-msg" name="message" rows="4" placeholder="브랜드 상황, 마케팅 목표 등 편하게 적어 주세요. 한 줄도 괜찮습니다." required></textarea><p class="qc-fe" id="qc-fe-message" data-qc-fe="message" role="alert" hidden></p></div>
       <div class="qc-more" data-qc-more>
         <button type="button" class="qc-more-t" aria-expanded="false" aria-controls="qc-more-b"><span>추가 정보 입력 <small>(선택)</small></span>${CHEV}</button>
         <div class="qc-more-b" id="qc-more-b"><div>
@@ -271,6 +271,7 @@
         <label class="qc-ck"><input type="checkbox" name="privacy" required /><span class="box">${TICK}</span><span>개인정보 수집 및 이용에 동의합니다.<em>*</em></span></label>
         <button type="button" data-qc-prv aria-expanded="false" aria-controls="qc-prv">내용 보기</button>
       </div>
+      <p class="qc-fe" id="qc-fe-privacy" data-qc-fe="privacy" role="alert" hidden></p>
       <div class="qc-prv" id="qc-prv"><div>
         <p><b>수집 항목</b> (필수) 메일 주소, 문의 내용 / (선택) 회사·브랜드명, 이름, 연락처, 관심 서비스</p>
         <p><b>수집 목적</b> 마케팅 상담 회신 및 회사소개서 발송</p>
@@ -354,7 +355,8 @@
       email.setCustomValidity(/[ㄱ-ㆎ가-힣]/.test(email.value) ? '메일 주소는 영문으로 입력해 주세요. (한글이 들어 있습니다)' : '');
       suggest();
     });
-    sug.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; email.value = b.dataset.v; email.focus(); suggest(); });
+    // 추천 주소를 고르면 직접 입력한 것과 같게 input 을 일으킴 — 글자 정리·한글 검사·추천 갱신, 칸 아래 빈칸 안내 갱신까지 같이 돔
+    sug.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; email.value = b.dataset.v; email.focus(); email.dispatchEvent(new Event('input', { bubbles: true })); });
 
     // 연락처: 숫자만 눌러도 010-1234-5678 모양(지금 홈페이지와 같은 규칙)
     const fmt = v => { let d = v.replace(/\D/g, '').slice(0, 11);
@@ -364,8 +366,33 @@
     // 문의 창·견적 신청 칸 등 이 페이지의 모든 연락처 칸(type=tel)에 적용
     document.addEventListener('input', e => { const t = e.target; if (!t || t.tagName !== 'INPUT' || t.type !== 'tel') return; const f = fmt(t.value); if (f !== t.value) t.value = f; });
 
+    // 빈 칸·틀린 칸 안내를 브라우저 말풍선 대신 칸 바로 아래 글로(2026-12-14). 앱 안 브라우저 등은 말풍선이 안 보이거나 금방 사라져
+    // '보내기'가 고장 난 것처럼 보이고 같은 빈 전송을 되풀이했다(GA4 form_error). 막는 칸은 그대로 브라우저 검사(required·email)를 쓰고,
+    // invalid 의 기본 동작(말풍선)만 끈다 — GTM 이 문서 단계에서 듣는 form_error 기록은 그대로 남음. 고치면 바로 사라짐.
+    const FE_MSG = {
+      email: f => !f.value.trim() ? '메일 주소를 적어 주세요.' : f.validity.customError ? f.validationMessage : '메일 주소 형식을 확인해 주세요. (예: name@company.com)',
+      message: () => '문의 내용을 적어 주세요. 한 줄도 괜찮습니다.',
+      privacy: () => '개인정보 수집·이용에 동의해 주세요.',
+    };
+    const feOf = f => f && f.name && $(`[data-qc-fe="${f.name}"]`, form);
+    let feFirst = null;
+    form.addEventListener('invalid', e => {
+      const f = e.target, p = feOf(f); if (!p || !FE_MSG[f.name]) return;
+      e.preventDefault();
+      p.textContent = FE_MSG[f.name](f); p.hidden = false;
+      f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', p.id);
+      // 칸마다 invalid 가 한 번씩 오므로 첫 칸만 기억했다가 한 번에 그 칸으로 이동
+      if (!feFirst) { feFirst = f; requestAnimationFrame(() => { const t = feFirst; feFirst = null; t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); }
+    }, true);
+    // 고치는 대로 안내 지움, 아직 틀리면 지금 상태에 맞는 글로 바꿈(validity 만 읽음 — checkValidity() 는 invalid 를 다시 일으켜 form_error 가 찍힘)
+    const feClear = e => { const f = e.target, p = feOf(f); if (!p || p.hidden || !f.validity) return;
+      if (!f.validity.valid) { p.textContent = FE_MSG[f.name](f); return; }
+      p.hidden = true; f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); };
+    form.addEventListener('input', feClear); form.addEventListener('change', feClear);
+
     const showDone = () => {
       form.reset(); sug.innerHTML = ''; more.classList.remove('open');
+      $$('[data-qc-fe]', form).forEach(p => { p.hidden = true; }); $$('[aria-invalid]', form).forEach(f => { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
       form.hidden = true; done.hidden = false; box.scrollTop = 0;
       gsap.fromTo(done, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' });
     };
