@@ -106,6 +106,7 @@ img,video{display:block;max-width:100%}
 .btn svg{width:18px;height:18px;transition:transform .3s}
 .btn:hover svg{transform:translateX(5px)}
 .ft{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:calc(22 * var(--vh));padding:30px 0;border-top:1px solid var(--line);color:var(--mute-s);font-size:13px;line-height:1.7}
+.ft a.ft-ext{text-decoration:underline;text-underline-offset:3px} /* 바깥(인스타그램)으로 나가는 링크는 밑줄로 구분 — 대각선 화살표 쓰지 않음 */
 .ft b{display:block;color:var(--white);font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:500;margin-bottom:8px}
 .ft-legal{font-size:12px;line-height:1.6;color:var(--mute-s);margin-top:28px}
 .word{font-size:calc((100vw - 80px) / 7.05);font-weight:800;letter-spacing:-.075em;line-height:.74;white-space:nowrap;margin:0 0 -3vw;color:var(--white)}

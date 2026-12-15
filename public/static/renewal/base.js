@@ -1,4 +1,4 @@
-// 개편 A안 공통 — 머리 메뉴(회사소개·서비스 펼침·포트폴리오·인사이트 + 문의하기), 휴대폰 전체 메뉴, 문의 띠·바닥,
+// 개편 A안 공통 — 머리 메뉴(회사소개·서비스 펼침·포트폴리오·인사이트·채용 + 문의하기), 휴대폰 전체 메뉴, 문의 띠·바닥,
 // 관성 스크롤, 줄 단위 제목 등장, 구역마다 바탕색 전환, 시안 페이지끼리 이동.
 // 페이지는 SITE.boot(ctx => { ... }) 안에서 자기 연출만 만든다. 바탕색 전환·위치 계산은 그 뒤에 여기서 한 번에 한다.
 // 필요한 것: gsap, ScrollTrigger, SplitText, Lenis, common/data.js(window.INAD) 를 먼저 불러올 것.
@@ -14,6 +14,8 @@
     { g: '채널·노출', items: [['oliveyoung', 'H&B 채널 랭킹 최적화'], ['ppl', '콘텐츠 속 자연스러운 노출']] },
     { g: '콘텐츠 제작', col: 3, items: [['product', '제품 기획 이미지·3D 영상']] },   // col: 그 열에 이어 붙임(메뉴가 3열 한 줄을 넘지 않게 — 낮은 노트북 화면에서 아래로 잘리지 않도록)
   ];
+  // 바깥 링크(새 창). 채용은 특정 공고 말고 잡코리아 회사 채용 페이지 — 진행 중 공고가 맨 위에 와서 공고를 새로 올려도 홈페이지는 그대로(2026-12-14 대표 결정)
+  const JOBS = 'https://www.jobkorea.co.kr/company/49001197/recruit', INSTA = 'https://www.instagram.com/inadcompany.official/';
   const SVC = Object.fromEntries(D.services.map((s, i) => [s.k, { ...s, i }]));
 
   // 실제 주소 → 시안 파일. 없는 곳은 안내만 띄운다.
@@ -40,6 +42,7 @@
     <a href="/#services" class="${nav === 'services' ? 'is-cur' : ''}" data-mega-t>서비스 ${CHEV}</a>
     <a href="/works" class="${nav === 'works' ? 'is-cur' : ''}">포트폴리오</a>
     <a href="/insight" class="${nav === 'insight' ? 'is-cur' : ''}">인사이트</a>
+    <a href="${JOBS}" target="_blank" rel="noopener">채용</a>
   </nav>
   <div class="r"><a class="cta" href="/contact">문의하기</a><button class="mbtn" type="button" data-mopen>메뉴</button></div>
 </header>
@@ -61,6 +64,7 @@
     <div data-macc><button class="big" type="button" data-macc-t>서비스 ${CHEV}</button><div class="mnav-sub"><div>${MENU.map(m => `<span class="mono">${m.g}</span>${m.items.map(([k]) => `<a href="${SVC[k].href}">${SVC[k].name}</a>`).join('')}`).join('')}</div></div></div>
     <div><a class="big" href="/works">포트폴리오</a></div>
     <div><a class="big" href="/insight">인사이트</a></div>
+    <div><a class="big" href="${JOBS}" target="_blank" rel="noopener">채용</a></div>
   </div>
   <div class="mnav-go"><a href="/contact">문의하기</a><p>${D.hours}</p></div>
 </div>
@@ -85,9 +89,9 @@
     </div>
     <div class="ft">
       <div><b>ADDRESS</b>경기도 안산시 단원구 고잔로 51<br />타워아이즈빌 2층 204호</div>
-      <div><b>CONTACT</b>${D.email}<br />평일 09:30 – 18:00</div>
+      <div><b>CONTACT</b>${D.email}<br />평일 09:30 – 18:00<br /><a class="ft-ext" href="${INSTA}" target="_blank" rel="noopener">인스타그램</a></div>
       <div><b>SERVICES</b>${MENU.map(m => m.items.map(([k]) => `<a href="${SVC[k].href}">${SVC[k].name.replace(/ 마케팅$/, '')}</a>`).join(' · ')).join('<br />')}</div>
-      <div><b>COMPANY</b><a href="/about">회사소개</a> · <a href="/works">포트폴리오</a><br /><a href="/insight">인사이트</a> · <a href="/development">아워테크</a></div>
+      <div><b>COMPANY</b><a href="/about">회사소개</a> · <a href="/works">포트폴리오</a><br /><a href="/insight">인사이트</a> · <a href="/development">아워테크</a><br /><a href="${JOBS}" target="_blank" rel="noopener">채용</a></div>
     </div>
     <p class="ft-legal">상호 : (주)인애드컴퍼니 · 대표 : 김수만 · 사업자등록번호 : 311-87-02345 · 연락처 : 010-9186-9944</p>
     <div class="word" data-word>IN AD COMPANY</div>`;
