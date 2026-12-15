@@ -14,6 +14,7 @@ import {
 } from './lib/insight-posts'
 import { kstDay } from './lib/kst-date'
 import { oldUrlTarget } from './lib/old-urls'
+import { withAdTagNoindex } from './lib/ad-tag-noindex'
 
 // ─────────────────────────────────────────────
 //  진입점. 인사이트(블로그) 관련 경로만 여기서 처리하고
@@ -46,6 +47,13 @@ root.use('*', async (c, next) => {
   const to = oldUrlTarget(u.pathname, u.search)
   if (to) return c.redirect(to, 301)
   await next()
+})
+
+// 구글 광고 꼬리표(gad_source·gad_campaignid·gbraid·gclid)가 붙은 주소의 HTML 응답에는 noindex — 네이버에 꼬리표 주소가 옛 제목으로 따로 색인돼 있어서.
+// 수집은 허용해야 네이버가 다시 와서 noindex 를 본다. 주소·쿼리는 그대로 둔다(광고 측정 유지). 미리보기 noindex 보다 안쪽에서 돌아 더 강한 값이 이긴다.
+root.use('*', async (c, next) => {
+  await next()
+  c.res = await withAdTagNoindex(c.req.raw, c.res)
 })
 
 root.route('/api/blog', BlogRouter)
@@ -325,13 +333,9 @@ root.get('/robots.txt', async (c) => {
   // 화면이 불러가는 공개 데이터·이미지만 열고 나머지 /api/ 는 그대로 막는다
   const allow = ['/api/admin/insight-img/', '/api/admin/works-img/', '/api/admin/gallery-img/', '/api/admin/logo/', '/api/admin/public/'].map(p => `Allow: ${p}`).join('\n')
   const txt = (await res.text()).replace('Disallow: /api/', `${allow}\nDisallow: /api/`)
-  // 네이버(Yeti) 전용: 구글 광고 클릭 꼬리표(gad_source·gbraid·gclid)가 붙은 주소는 수집하지 않음.
-  // canonical 을 꼬리표 없는 주소로 줘도 네이버가 따로 색인해 옛 제목이 중복으로 남았음(2026-11-13 서치어드바이저 확인).
-  // 이름 붙은 그룹이 있으면 Yeti 는 * 그룹을 안 읽으므로 * 그룹 규칙을 복사해 둔다(기본 허용이라 'Allow: /' 는 빼서 꼬리표 Disallow 와 다툼이 없게). 구글(AdsBot 포함)은 영향 없음.
-  const star = (txt.match(/User-agent: \*\n[\s\S]*?(?=\n\n|$)/) || [''])[0]
-  const tags = ['gad_source', 'gad_campaignid', 'gbraid', 'gclid'].flatMap(k => [`Disallow: /*?${k}=`, `Disallow: /*&${k}=`]).join('\n')
-  const out = star ? txt.replace(star, `${star}\n\n${star.replace('User-agent: *', 'User-agent: Yeti').replace('Allow: /\n', '')}\n${tags}`) : txt
-  return c.body(out, 200, { 'Content-Type': 'text/plain' })
+  // 2026-12-15: 꼬리표 주소를 Yeti 전용 그룹에서 Disallow 했더니 한 달이 지나도 안 빠졌다(수집을 막으면 noindex 를 못 봄).
+  // 수집 허용 + 꼬리표 주소 HTML 에 noindex 로 바꿨다(위 withAdTagNoindex).
+  return c.body(txt, 200, { 'Content-Type': 'text/plain' })
 })
 
 // 나머지는 기존 앱
