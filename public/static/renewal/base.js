@@ -355,7 +355,8 @@
       email.setCustomValidity(/[ㄱ-ㆎ가-힣]/.test(email.value) ? '메일 주소는 영문으로 입력해 주세요. (한글이 들어 있습니다)' : '');
       suggest();
     });
-    sug.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; email.value = b.dataset.v; email.focus(); suggest(); });
+    // 추천 주소를 고르면 직접 입력한 것과 같게 input 을 일으킴 — 글자 정리·한글 검사·추천 갱신, 칸 아래 빈칸 안내 갱신까지 같이 돔
+    sug.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; email.value = b.dataset.v; email.focus(); email.dispatchEvent(new Event('input', { bubbles: true })); });
 
     // 연락처: 숫자만 눌러도 010-1234-5678 모양(지금 홈페이지와 같은 규칙)
     const fmt = v => { let d = v.replace(/\D/g, '').slice(0, 11);
