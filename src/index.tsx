@@ -303,8 +303,8 @@ app.get('/marketing/performance', (c) => c.render(<RenewalSvcPage k="performance
 
 app.get('/marketing/subscription', (c) => {
   return c.render(<RenewalSvcPage k="subscription" />, { bare: true, head: renewalSvcHead('subscription'), bodyAttrs: renewalSvcBody,
-    title: '마케팅팀 구독 - 월 300만 원 전담 TF팀',
-    description: '신입 마케터 1명 비용(월 300만 원, 부가세 별도)으로 광고·기획·디자인·영상·바이럴·체험단 전담 TF팀을 구독하세요. 초기진단·세팅 무료, 매주 브랜드 주간보고서.',
+    title: '마케팅팀 구독 - 월 200만 원 전담 TF팀',
+    description: '신입 마케터 1명보다 적은 비용(월 200만 원, 부가세 별도)으로 기획·디자인·영상·바이럴·체험단 전담 TF팀을 구독하세요. 초기진단·세팅 무료, 매주 브랜드 주간보고서. 광고 운영은 별도 선택.',
     canonical: 'https://www.inadcompany.co.kr/marketing/subscription',
     schema: pageSchema('/marketing/subscription', 'service')
   })
@@ -313,7 +313,7 @@ app.get('/marketing/subscription', (c) => {
 // 마케팅팀 구독 제안서(2026-11-07 대표: 예전 구독 상세페이지는 '제안서 열어보기'로 제공) — 같은 내용이 검색결과에 두 번 나오지 않게 noindex·대표 주소는 구독 페이지
 app.use('/marketing/subscription/proposal', async (c, next) => { await next(); c.res.headers.set('X-Robots-Tag', 'noindex, follow') })
 app.get('/marketing/subscription/proposal', (c) => c.render(<SvcSubscriptionPage />, {
-  title: '마케팅팀 구독 제안서 - 월 300만 원 전담 TF팀',
+  title: '마케팅팀 구독 제안서 - 월 200만 원 전담 TF팀',
   description: '채용 비용 비교, 퇴사 통계, 전담 TF팀 구성, 견적 조합, 성과 사례까지 마케팅팀 구독 상세 제안서.',
   canonical: 'https://www.inadcompany.co.kr/marketing/subscription',
 }))

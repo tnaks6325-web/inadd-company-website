@@ -1,9 +1,9 @@
-import { ESTIMATE_ITEMS, PACKAGE_PRICE } from '../lib/subscription-estimate'
+import { ESTIMATE_ITEMS, ITEM_COUNT, PACKAGE_PRICE } from '../lib/subscription-estimate'
 
 const FREE_PRICE = ESTIMATE_ITEMS.filter(it => it.free).reduce((s, it) => s + it.price, 0)
 
 // 마케팅팀 구독 — 견적 조합 화면. 상세페이지 '04 포함 항목' 제목 아래, 예전 포함 항목 표 자리에 끼운다(svc-subscription.tsx).
-// 10가지가 모두 담긴 상태(팀구독 300만 원)로 시작해 빼 나가는 방식이다(대표 결정 2026-10-27).
+// 항목 전부(8가지)가 담긴 상태(팀구독 200만 원)로 시작해 빼 나가는 방식이다(대표 결정 2026-10-27).
 // 상세페이지는 좁은 화면에서 통째로 축소되므로, 이 구획만 축소를 되돌려(.mte zoom) 휴대폰에서도 보통 크기로 보인다.
 // 홈 하단 '필요한 것은 무엇인가요?' 에도 같은 조합기를 넣는다(home.tsx, 대표 결정 2026-10-27) — id 가 겹치지 않게 estimateSection() 으로 만든다.
 // 동작(합계 계산·제출): public/static/estimate.js · 접수: POST /api/mail/estimate · 모양: public/static/estimate.css 의 .mte-*
@@ -21,17 +21,17 @@ const row = (it: (typeof ESTIMATE_ITEMS)[number]) => {
 }
 
 // 항목 설명은 줄 안에 넣지 않고 여기 한 문장으로(lib 의 note 와 같은 내용)
-const NOTES = '퍼포먼스 마케팅은 광고비 월 1,000만 원 한도까지 운영해요'
+const NOTES = '퍼포먼스 마케팅(광고 운영)은 구독과 별도로 더할 수 있어요 · 운영 수수료 광고비의 15%, 월 광고비 300만 원 이상·최소 3개월'
 
 export type EstimateSource = 'subscription' | 'home'
 
 export const estimateSection = (o: { id: string; labelledBy: string; source: EstimateSource; className?: string; intro?: string }) => `
 <section id="${o.id}" data-estimate="1" class="mte-sec${o.className ? ' ' + o.className : ''}" aria-labelledby="${o.labelledBy}">
 <div class="mte">
-  <form class="mte-form" data-package="${PACKAGE_PRICE}" data-free="${FREE_PRICE}" data-source="${o.source}" novalidate>
+  <form class="mte-form" data-package="${PACKAGE_PRICE}" data-count="${ITEM_COUNT}" data-free="${FREE_PRICE}" data-source="${o.source}" novalidate>
     <div class="mte-tools">${o.intro ? `<div class="mte-intro">${o.intro}</div>` : ''}
       <div class="mte-tools-btns">
-        <button type="button" data-mte-all>10가지 전부 담기</button>
+        <button type="button" data-mte-all>${ITEM_COUNT}가지 전부 담기</button>
         <button type="button" data-mte-clear>모두 빼기</button>
       </div>
     </div>
@@ -39,7 +39,7 @@ export const estimateSection = (o: { id: string; labelledBy: string; source: Est
     <div class="mte-bar" aria-live="polite">
       <div class="mte-bar-row">
         <span class="mte-bar-sub"><span data-mte-count>0</span>개 선택 · 단품가 합계 <s data-mte-list>0만 원</s></span>
-        <span class="mte-bar-total">예상 월 <strong data-mte-total>0</strong>만 원 <small>부가세 별도</small></span>
+        <span class="mte-bar-total"><em class="mte-off" data-mte-off hidden></em>예상 월 <strong data-mte-total>0</strong>만 원 <small>부가세 별도</small></span>
       </div>
       <p class="mte-bar-note" data-mte-note>항목을 골라 주세요.</p>
     </div>

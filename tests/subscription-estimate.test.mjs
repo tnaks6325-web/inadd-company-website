@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { computeEstimate, estimateText, PACKAGE_PRICE } from '../src/lib/subscription-estimate.ts'
+import { computeEstimate, estimateText, ESTIMATE_ITEMS, ITEM_COUNT, PACKAGE_PRICE } from '../src/lib/subscription-estimate.ts'
 
 test('아무것도 안 고르면 0원', () => {
   const e = computeEstimate([])
@@ -18,17 +18,36 @@ test('일부만 고르면 단품가 합계, 초기진단은 무료로 붙는다'
   assert.equal(e.capped, false)
 })
 
-test('단품가 합계가 300만 원 이상이면 300만 원', () => {
-  const e = computeEstimate(['performance', 'creative', 'landing', 'purchase', 'press'])
-  assert.equal(e.subtotal, 310)
+test('단품가 합계가 200만 원 이상이면 200만 원', () => {
+  const e = computeEstimate(['landing', 'cafe', 'blog', 'purchase', 'press'])
+  assert.equal(e.subtotal, 210)
   assert.equal(e.total, PACKAGE_PRICE)
+  assert.equal(PACKAGE_PRICE, 200)
   assert.equal(e.capped, true)
 })
 
-test('전부 고르면 450만 원 → 300만 원(구독 페이지 표와 같은 숫자)', () => {
-  const e = computeEstimate(['performance', 'creative', 'reels', 'landing', 'cafe', 'blog', 'purchase', 'press'])
-  assert.equal(e.listTotal, 450)
-  assert.equal(e.total, 300)
+test('합계가 200만 원 미만이면 합계 그대로(캡 안 걸림)', () => {
+  const e = computeEstimate(['landing', 'cafe', 'blog', 'press'])
+  assert.equal(e.subtotal, 160)
+  assert.equal(e.total, 160)
+  assert.equal(e.capped, false)
+})
+
+test('전부 고르면 단품가 270만 원(진단 포함) → 200만 원(구독 페이지 표와 같은 숫자)', () => {
+  const e = computeEstimate(['reels', 'landing', 'cafe', 'blog', 'purchase', 'press'])
+  assert.equal(e.subtotal, 240)
+  assert.equal(e.listTotal, 270)
+  assert.equal(e.total, 200)
+  assert.equal(e.saving, 70)
+  assert.equal(ITEM_COUNT, 8)
+  assert.match(estimateText(e), /\(8가지 전부 포함\) 적용/)
+})
+
+test('구독에서 빠진 항목(performance·creative)은 골라도 무시한다', () => {
+  const e = computeEstimate(['performance', 'creative', 'cafe'])
+  assert.deepEqual(e.picked.map(it => it.id), ['cafe'])
+  assert.equal(e.total, 40)
+  assert.ok(!ESTIMATE_ITEMS.some(it => it.id === 'performance' || it.id === 'creative'))
 })
 
 test('모르는 항목·고정 항목·중복은 무시한다', () => {

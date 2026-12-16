@@ -11,13 +11,13 @@
     io.observe(el);
   }
 
-  // 견적 조합: 고른 항목 단품가 합계, 300만 원 이상이면 팀구독 300만 원. 초기진단·세팅은 무료로 들어간다.
+  // 견적 조합: 고른 항목 단품가 합계, 200만 원 이상이면 팀구독 200만 원. 초기진단·세팅은 무료로 들어간다.
   // 화면 표시용 계산이고, 메일·인트라넷에 찍히는 금액은 서버가 다시 계산한다(src/lib/subscription-estimate.ts).
   function init(estSec) {
     var form = estSec.querySelector('.mte-form'), source = form.dataset.source || '';
     var done = estSec.querySelector('[data-mte-done]');
     var boxes = estSec.querySelectorAll('input[name="item"]');
-    var PACKAGE = Number(form.dataset.package), FREE = Number(form.dataset.free);
+    var PACKAGE = Number(form.dataset.package), FREE = Number(form.dataset.free), COUNT = Number(form.dataset.count) || 8;
     var q = function (s) { return estSec.querySelector(s); };
     var won = function (n) { return n.toLocaleString('ko-KR'); };
     var checkAll = function (on) { boxes.forEach(function (b) { b.checked = on; }); update(); };
@@ -31,11 +31,14 @@
       ls.textContent = won(list) + '만 원';
       ls.className = list > total ? '' : 'is-plain';
       q('[data-mte-total]').textContent = won(total);
+      // 할인율: 아끼는 금액 ÷ 단품가 합계(초기진단 포함), 소수점은 버린다(70/270 = 25.9% → 25%)
+      var off = list > total ? Math.floor((list - total) / list * 100) : 0, offEl = q('[data-mte-off]');
+      if (offEl) { offEl.textContent = off + '% 할인'; offEl.hidden = !off; }
       var note = q('[data-mte-note]');
       note.className = 'mte-bar-note' + (capped ? ' is-hot' : '');
       if (!n) note.textContent = '항목을 골라 주세요.';
       else if (capped) {
-        note.textContent = '팀구독 적용 · 10가지가 다 들어가요';
+        note.textContent = '팀구독 적용 · ' + COUNT + '가지가 다 들어가요';
         if (n < boxes.length) {
           var b = document.createElement('button');
           b.type = 'button'; b.textContent = '전부 담기';

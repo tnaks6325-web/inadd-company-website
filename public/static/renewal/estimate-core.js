@@ -1,14 +1,13 @@
 // 견적 조합기 시안 4종(영수증·팀 조립·막대 비교·한 달 달력) 공통 — 항목·단품가·계산 규칙·신청 칸.
 // 항목·단품가·규칙은 운영 src/lib/subscription-estimate.ts 와 같다(대표 결정 2026-10-27):
-// 항목은 켜고 끄기만 하고, 고른 단품가 합이 300만 원 이상이면 팀구독 300만 원(10가지 전부 포함). 초기진단·세팅은 항상 무료, 주간보고서는 항상 포함.
+// 항목은 켜고 끄기만 하고, 고른 단품가 합이 200만 원 이상이면 팀구독 200만 원(8가지 전부 포함). 초기진단·세팅은 항상 무료, 주간보고서는 항상 포함.
+// 퍼포먼스 마케팅(광고 운영)은 구독 항목이 아니라 별도로 더하는 서비스다(운영 수수료 광고비의 15%, 대표 결정 2026-12-15).
 // 시안에서는 신청을 눌러도 아무것도 보내지 않는다. 운영(window.INAD_LIVE)에서는 운영 조합기(public/static/estimate.js)와 같은 주소·같은 칸으로 접수한다(POST /api/mail/estimate, 금액은 서버가 다시 계산).
 (() => {
-  const PACKAGE = 300;
+  const PACKAGE = 200;
   // part: 팀 조립형의 자리(구독 페이지 '전담 TF팀 구성' 6개 파트), cal: 한 달 달력형에 찍는 방법
   const ITEMS = [
     { id: 'diag', name: '초기진단·세팅', short: '진단', amount: '무료', price: 30, fixed: true, free: true, part: 'ads', cal: { kind: 'first' } },
-    { id: 'performance', name: '퍼포먼스 마케팅', short: '광고 운영', amount: '운영 대행', note: '광고비 월 1,000만 원 한도까지 운영', price: 100, part: 'ads', cal: { kind: 'always' } },
-    { id: 'creative', name: '광고 소재 제작', short: '소재', amount: '무제한', note: '월 운영 범위 안에서 제작', price: 80, part: 'design', cal: { kind: 'always' } },
     { id: 'reels', name: '릴스 소재 제작', short: '릴스', amount: '월 1회', price: 30, part: 'video', cal: { kind: 'count', n: 1 } },
     { id: 'landing', name: '랜딩페이지 제작·운영', short: '랜딩', amount: '3개월마다 1회', price: 60, part: 'plan', cal: { kind: 'quarter' } },
     { id: 'cafe', name: '카페 바이럴', short: '카페', amount: '월 15회', price: 40, part: 'viral', cal: { kind: 'count', n: 15 } },
@@ -19,13 +18,14 @@
   ];
   // 구독 페이지 '우리 브랜드 전담 TF팀 구성'의 6개 파트(이름·하는 일 그대로)
   const PARTS = [
-    { k: 'ads', t: '광고 운영', d: '퍼포먼스 마케팅, 광고 계정 진단·세팅, GA4·GTM 설치, 브랜드 주간보고서' },
-    { k: 'plan', t: '기획·카피', d: '랜딩페이지 기획·원고, 광고 카피, 언론기사 작성' },
-    { k: 'design', t: '디자인', d: '광고 소재 무제한 제작, 랜딩페이지 디자인' },
+    { k: 'ads', t: '진단·보고', d: '광고 계정 진단·세팅, GA4·GTM 설치, 브랜드 주간보고서' },
+    { k: 'plan', t: '기획·카피', d: '랜딩페이지 기획·원고, 언론기사 작성' },
+    { k: 'design', t: '디자인', d: '랜딩페이지 디자인' },
     { k: 'video', t: '영상', d: '릴스 소재 기획·제작' },
     { k: 'viral', t: '바이럴 운영', d: '카페 바이럴 월 15회' },
     { k: 'seeding', t: '체험단 운영', d: '블로그 체험단 월 15회, 구매후기 체험단 월 50회' },
   ];
+  const COUNT = ITEMS.length; // 구독에 들어가는 항목 수(진단·주간보고서 포함)
   const FREE = ITEMS.filter(it => it.free).reduce((s, it) => s + it.price, 0);
   const won = n => n.toLocaleString('ko-KR') + '만 원';
 
@@ -42,8 +42,8 @@
   // 합계 아래 한 줄 안내(운영 조합기 문구와 같은 뜻)
   function note(e) {
     if (!e.picked.length) return '항목을 골라 주세요.';
-    if (e.capped) return `단품가 합계가 ${won(PACKAGE)} 이상이라 팀구독 ${won(PACKAGE)}으로 10가지가 전부 들어갑니다.`;
-    return `${won(PACKAGE - e.subtotal)} 더 담으면 팀구독 ${won(PACKAGE)}으로 10가지가 전부 들어갑니다.`;
+    if (e.capped) return `단품가 합계가 ${won(PACKAGE)} 이상이라 팀구독 ${won(PACKAGE)}으로 ${COUNT}가지가 전부 들어갑니다.`;
+    return `${won(PACKAGE - e.subtotal)} 더 담으면 팀구독 ${won(PACKAGE)}으로 ${COUNT}가지가 전부 들어갑니다.`;
   }
   // 신청 메일에 들어갈 조합 요약(운영 estimateText 와 같은 모양)
   function text(e) {
@@ -75,7 +75,7 @@
   // getEst: 지금 조합을 돌려주는 함수. 금액 줄은 조합이 바뀔 때 refresh() 로 다시 그린다
   function bindForm(root, getEst, source = 'home') {   // source: 접수 위치(home | subscription) — 서버가 메일 제목·다시 보기 링크를 나눈다
     const f = root.querySelector('[data-ef]'), sum = f.querySelector('[data-ef-sum]');
-    const refresh = () => { const e = getEst(); sum.textContent = !e.picked.length ? '항목을 먼저 골라 주세요.' : e.capped ? `팀구독 10가지 전부 · 예상 월 ${won(e.total)} (부가세 별도)` : `${e.picked.length}가지 · 예상 월 ${won(e.total)} (부가세 별도)`; };
+    const refresh = () => { const e = getEst(); sum.textContent = !e.picked.length ? '항목을 먼저 골라 주세요.' : e.capped ? `팀구독 ${COUNT}가지 전부 · 예상 월 ${won(e.total)} (부가세 별도)` : `${e.picked.length}가지 · 예상 월 ${won(e.total)} (부가세 별도)`; };
     const err = f.querySelector('[data-ef-err]'), btn = f.querySelector('button[type="submit"]'), btnHTML = btn.innerHTML;
     let busy = false;
     const fail = m => { err.textContent = m; err.hidden = false; };
@@ -124,5 +124,5 @@
     gsap.to(o, { v: to, duration: dur, ease: 'power3.out', overwrite: true, onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('ko-KR'); } });
   }
 
-  window.EST = { PACKAGE, ITEMS, PARTS, FREE, won, compute, note, text, formHTML, bindForm, roll, TICK };
+  window.EST = { PACKAGE, COUNT, ITEMS, PARTS, FREE, won, compute, note, text, formHTML, bindForm, roll, TICK };
 })();

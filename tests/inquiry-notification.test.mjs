@@ -82,7 +82,7 @@ function notification(mail, expected, sent = contact) {
 }
 
 const contactExpected = { companyBrand: 'FAKE_COMPANY_782 · FAKE_BRAND_782', services: 'FAKE SERVICE 782', budget: 'FAKE_BUDGET_782', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
-const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 180만 원(부가세 별도, 견적 조합)', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
+const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 90만 원(부가세 별도, 견적 조합)', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
 
 test('contact handler shares only basic info with staff while preserving backup and forwarding', async t => {
   const { response, mails, leads, forwarded } = await submit(t, 'contact', contact)
@@ -103,7 +103,7 @@ test('contact handler shares only basic info with staff while preserving backup 
 
 const estimate = {
   company: contact.company, name: contact.name, phone: contact.phone, email: contact.email,
-  message: contact.message, items: ['performance', 'creative'], privacy: true,
+  message: contact.message, items: ['reels', 'landing'], privacy: true,
   total: 1, // The server must still recompute, not trust the submitted total.
 }
 
@@ -111,28 +111,28 @@ for (const source of ['home', 'subscription']) {
   test(`estimate ${source} preserves customer quote, backup and forwarding but sends staff only basic info`, async t => {
     const { response, mails, leads, forwarded } = await submit(t, 'estimate', { ...estimate, source })
     assert.equal(response.status, 200)
-    assert.deepEqual(await response.json(), { ok: true, total: 180 })
+    assert.deepEqual(await response.json(), { ok: true, total: 90 })
     assert.equal(mails.length, 2)
     const customer = mails.find(mail => mail.to[0].email === contact.email)
     const internal = mails.find(mail => mail.to[0].email === staff[0])
     assert.equal(customer.subject, `[인애드컴퍼니] ${contact.company} 마케팅 팀구독 견적 조합 내역`)
-    assert.match(customer.htmlContent, /180만 원/)
-    assert.match(customer.htmlContent, /퍼포먼스 마케팅/)
+    assert.match(customer.htmlContent, /90만 원/)
+    assert.match(customer.htmlContent, /릴스 소재 제작/)
     assert.ok(customer.htmlContent.includes(source === 'home' ? '/#homeEstimate' : '/marketing/subscription#estimate'))
-    // SHA-256 of real handler output on origin/main 868e375 (회사 주소 표기 통일 이후, fake inputs above). 이 변경은 손님 메일을 바꾸지 않는다.
+    // SHA-256 of real handler output (fake inputs above). 2026-12-15 구독 가격 개편(항목 8가지·월 200만 원)으로 손님 메일 내용이 바뀌어 기준값을 새로 잡았다(고른 항목 reels·landing).
     const baseline = {
-      home: 'ead82a31ae4f5fe58d3615d41003ab12c1dfb1f25c698579d11bf4ebd84f02fe',
-      subscription: '3b6083def3e11fbbd86205ee78a19c16bcd3d59d19eae9d573f564fbef8138c0',
+      home: '56d55a8e94e7b7840f7e745664d0507ce5f9eb02697f86fde50613f56a10d184',
+      subscription: '858e8501307aba90b8b60c48c4c1c3f6069e4e1eeefb4feda1bd55331fe7928b',
     }
     assert.equal(createHash('sha256').update(customer.htmlContent).digest('hex'), baseline[source])
     assert.equal(leads.length, 1)
     assert.equal(leads[0].type, 'contact')
     assert.equal(leads[0].data.estimateSource, source)
-    assert.equal(leads[0].data.estimateItems, 'performance,creative')
-    assert.equal(leads[0].data.estimateTotal, '180')
+    assert.equal(leads[0].data.estimateItems, 'reels,landing')
+    assert.equal(leads[0].data.estimateTotal, '90')
     assert.equal(leads[0].data.company, contact.company)
     assert.ok(leads[0].data.message.includes(contact.message))
-    assert.ok(leads[0].data.message.includes('180만 원'))
+    assert.ok(leads[0].data.message.includes('90만 원'))
     assert.equal(forwarded.length, 1)
     assert.deepEqual(forwarded[0].body.data, leads[0].data)
     assert.equal(forwarded[0].body.external_id, leads[0].key)
@@ -158,7 +158,7 @@ test('missing basic info is shown as 미기재, duplicate brand is collapsed and
 test('customer mail failure still accepts estimate and sends the staff notification', async t => {
   const { response, mails, leads, forwarded } = await submit(t, 'estimate', estimate, { failCustomer: true })
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { ok: true, total: 180 })
+  assert.deepEqual(await response.json(), { ok: true, total: 90 })
   assert.equal(leads.length, 1)
   assert.equal(forwarded.length, 1)
   notification(mails.find(mail => mail.to[0].email === staff[0]), estimateExpected, estimate)
@@ -220,7 +220,7 @@ test('no company: subject and company row use the mail company hint or 개인메
   const c = await submit(t, 'contact', filler)
   notification(c.mails[0], { companyBrand: '미기재 (개인메일)', subjectName: '개인메일 · 체험단', services: '체험단', budget: '미기재', excerpt: '미기재' }, filler)
   // 견적 조합 문의: 조합 내역이 아니라 손님이 쓴 글의 첫 줄
-  const est = await submit(t, 'estimate', { company: '가짜상사', name: 'FAKE_NAME_782', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '릴스 위주로 하고 싶어요\n둘째 줄782', items: ['performance'], privacy: true, source: 'home' })
+  const est = await submit(t, 'estimate', { company: '가짜상사', name: 'FAKE_NAME_782', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '릴스 위주로 하고 싶어요\n둘째 줄782', items: ['reels'], privacy: true, source: 'home' })
   const staffMail = est.mails.find(m => m.subject.startsWith('[공식 문의]'))
   assert.ok(visibleText(staffMail.htmlContent).includes('문의 앞부분 릴스 위주로 하고 싶어요 접수 시각'))
   assert.ok(!staffMail.htmlContent.includes('둘째 줄782'))
@@ -230,7 +230,7 @@ test('no company: subject and company row use the mail company hint or 개인메
   assert.ok(visibleText(tr.mails[0].htmlContent).includes('문의 앞부분 광고 상담 부탁드립니다 접수 시각'))
   assert.ok(!JSON.stringify(tr.mails[0]).includes('010-9999-0782'))
   // 견적 손님 글 안의 또 다른 [문의 내용] 은 그대로 손님 글(첫 표시만 뗀다)
-  const est2 = await submit(t, 'estimate', { company: '가짜상사', name: 'N', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '첫 줄 손님 글\n[문의 내용]\n010-8888-0782', items: ['performance'], privacy: true, source: 'home' })
+  const est2 = await submit(t, 'estimate', { company: '가짜상사', name: 'N', phone: '010-0000-0782', email: 'e782@gajja.co.kr', message: '첫 줄 손님 글\n[문의 내용]\n010-8888-0782', items: ['reels'], privacy: true, source: 'home' })
   const sm2 = est2.mails.find(m => m.subject.startsWith('[공식 문의]'))
   assert.ok(visibleText(sm2.htmlContent).includes('문의 앞부분 첫 줄 손님 글 접수 시각'))
   assert.ok(!sm2.htmlContent.includes('010-8888-0782'))

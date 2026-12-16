@@ -1,6 +1,7 @@
 // 마케팅팀 구독 상세페이지 본문 — 디자인 시안(Claude Design '종합 마케팅 구독 상세페이지 A 채용고민형', 860px 상세페이지 규격)을 그대로 옮긴 것.
 // 시안의 인라인 스타일을 유지한다. 문구·사진을 바꿀 때는 이 파일을 직접 고친다.
-// <!--ESTIMATE--> 자리에 견적 조합 화면(svc-subscription-estimate.ts)이 들어간다 — '04 포함 항목' 표를 대신한다(10가지 모두 담긴 상태로 시작).
+// <!--ESTIMATE--> 자리에 견적 조합 화면(svc-subscription-estimate.ts)이 들어간다 — '04 포함 항목' 표를 대신한다(8가지 모두 담긴 상태로 시작).
+// 2026-12-15 대표 결정: 퍼포먼스 마케팅·광고 소재 제작을 구독에서 빼고 월 200만 원. 광고 운영은 별도 추가(광고비의 15%, 월 광고비 300만 원 이상·최소 3개월).
 // 사진: public/static/subscription/*.webp · 효과(숫자 올라가기·등장 효과·하단 고정 버튼): public/static/subscription/subscription.js
 export const SUBSCRIPTION_BODY = `
 <div class="mts-page" id="mtsPage" style="width:860px;margin:0 auto;background:#FFFFFF;color:#1E2026;word-break:keep-all;letter-spacing:-0.02em;">
@@ -18,10 +19,10 @@ export const SUBSCRIPTION_BODY = `
 
 <div style="position:relative;margin-top:64px;"><img src="/static/subscription/watermark.webp" width="600" height="821" loading="lazy" decoding="async" alt="" style="position:absolute;right:28px;bottom:24px;width:110px;height:auto;opacity:0.6;pointer-events:none;"><img src="/static/subscription/hero-new-marketer.webp" width="1400" height="941" alt="사원증을 맨 신입 마케터가 햇살 드는 광고대행사 사무실에서 정면을 보며 웃는 모습" style="display:block;width:100%;height:auto;"></div>
 <section data-screen-label="01 히어로 비교" style="background:#F7F5F0;padding:72px 64px;">
-  <div style="text-align:center;font-size:24px;font-weight:700;">같은 비용</div>
+  <div style="text-align:center;font-size:24px;font-weight:700;">신입 1명보다 적은 비용</div>
   <div style="display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:8px;color:#25469E;">
     <span style="font-size:40px;font-weight:700;">월</span>
-    <span style="font-size:112px;font-weight:800;line-height:1;letter-spacing:-0.05em;" data-mts-count="300">300</span>
+    <span style="font-size:112px;font-weight:800;line-height:1;letter-spacing:-0.05em;" data-mts-count="200">200</span>
     <span style="font-size:40px;font-weight:700;">만 원</span>
   </div>
   <div style="text-align:center;font-size:20px;margin-top:12px;">부가세 별도</div>
@@ -43,16 +44,16 @@ export const SUBSCRIPTION_BODY = `
       <div style="padding:40px 32px;">
       <div style="font-size:22px;font-weight:700;">인애드 마케팅 팀구독시</div>
       <div style="font-size:38px;font-weight:800;margin-top:12px;">분야별 전담 TF팀이</div>
-      <div style="font-size:21px;line-height:1.55;margin-top:16px;">광고·기획·디자인·영상 바이럴·체험단을 전부 수행해요</div>
+      <div style="font-size:21px;line-height:1.55;margin-top:16px;">기획·디자인·영상·바이럴·체험단을 전부 수행해요</div>
       </div>
-    <div><div style="position:relative;"><img src="/static/subscription/tf-rangers.webp" width="960" height="504" loading="lazy" decoding="async" alt="기획·디자인·바이럴·퍼포먼스·체험단·인플루언서 파트를 맡은 레인저 6명" style="display:block;width:100%;height:auto;"><div style="position:absolute;left:6%;top:46%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:4px 8px;line-height:1.2;">기획</div><div style="position:absolute;left:27.5%;top:48%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">디자인</div><div style="position:absolute;left:36.5%;top:2%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">바이럴</div><div style="position:absolute;left:57.5%;top:0;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">체험단</div><div style="position:absolute;left:55%;top:42%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:4px 8px;line-height:1.2;">퍼포먼스</div><div style="position:absolute;right:2%;top:4%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">인플루언서</div></div><div style="font-size:20px;font-weight:700;padding:18px 32px 22px;">같은 돈으로 인애드 마케팅 TF팀 6명이 붙어요</div></div>
+    <div><div style="position:relative;"><img src="/static/subscription/tf-rangers.webp" width="960" height="504" loading="lazy" decoding="async" alt="기획·디자인·바이럴·영상·체험단·인플루언서 파트를 맡은 레인저 6명" style="display:block;width:100%;height:auto;"><div style="position:absolute;left:6%;top:46%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:4px 8px;line-height:1.2;">기획</div><div style="position:absolute;left:27.5%;top:48%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">디자인</div><div style="position:absolute;left:36.5%;top:2%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">바이럴</div><div style="position:absolute;left:57.5%;top:0;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">체험단</div><div style="position:absolute;left:55%;top:42%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:4px 8px;line-height:1.2;">영상</div><div style="position:absolute;right:2%;top:4%;background:#1E2026;color:#FFFFFF;font-size:22px;font-weight:800;padding:8px 4px;line-height:1.15;writing-mode:vertical-rl;text-orientation:upright;">인플루언서</div></div><div style="font-size:20px;font-weight:700;padding:18px 32px 22px;">더 적은 돈으로 인애드 마케팅 TF팀 6명이 붙어요</div></div>
     </div>
   </div>
 </section>
 
 <section data-screen-label="02 담당자 고민" style="padding:96px 64px 120px;">
   <div style="text-align:center;margin-bottom:96px;">
-    <div style="font-size:24px;line-height:1.6;">광고 운영, 소재 제작, 랜딩페이지, 바이럴, 체험단에서 언론보도까지</div>
+    <div style="font-size:24px;line-height:1.6;">랜딩페이지, 릴스, 바이럴, 체험단에서 언론보도까지</div>
     <div style="font-size:38px;font-weight:800;line-height:1.4;letter-spacing:-0.03em;margin-top:10px;">브랜드를 위한 <span style="color:#25469E;">전담 마케팅 팀</span>을 통째로 !</div>
   </div>
   <div style="font-size:24px;font-weight:800;color:#25469E;">01</div>
@@ -143,7 +144,7 @@ export const SUBSCRIPTION_BODY = `
       <div style="font-size:22px;font-weight:800;">신입1명 채용</div>
       <div style="display:flex;align-items:stretch;height:72px;"><div style="position:relative;overflow:hidden;background:#D9C59A;border-radius:8px 0 0 8px;height:72px;width:88%;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;font-size:26px;font-weight:800;color:#1E2026;"><img src="/static/subscription/rookie-face.webp" width="400" height="400" loading="lazy" decoding="async" alt="신입 마케터 얼굴" style="position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;width:auto;opacity:0.5;"><span style="position:relative;">약 300만 원</span></div><div style="flex:1;border:2.5px dashed #D9C59A;border-left:none;border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;">+α</div></div>
       <div style="font-size:22px;font-weight:800;">인애드팀구독</div>
-      <div style="position:relative;overflow:hidden;background:#25469E;border-radius:8px;height:72px;width:88%;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;font-size:26px;font-weight:800;color:#FFFFFF;"><img src="/static/subscription/ranger-strip.webp" width="418" height="79" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.5;"><span style="position:relative;">300만 원</span></div>
+      <div style="position:relative;overflow:hidden;background:#25469E;border-radius:8px;height:72px;width:59%;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;font-size:26px;font-weight:800;color:#FFFFFF;"><img src="/static/subscription/ranger-strip.webp" width="418" height="79" loading="lazy" decoding="async" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.5;"><span style="position:relative;">200만 원</span></div>
     </div>
   </div>
   <div style="background:#FFFFFF;border-radius:20px;padding:44px;margin-top:24px;">
@@ -180,7 +181,7 @@ export const SUBSCRIPTION_BODY = `
       <div style="position:absolute;left:28px;top:22px;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;">
         <div style="position:absolute;left:10px;top:12px;bottom:12px;width:2px;background:#FFFFFF;"></div>
         <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>A/B테스트 결과 보고</div>
-        <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>새 소재 시안 및 카피 공유</div>
+        <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>언론기사 원고 공유</div>
         <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>바이럴 시딩 전반 현황 공유</div>
         <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>랜딩페이지 시안 승인 요청</div>
         <div style="position:relative;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;color:#FFFFFF;"><div style="flex:none;width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="#25469E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>이번 달 릴스 소재 편집본 보고</div>
@@ -204,11 +205,11 @@ export const SUBSCRIPTION_BODY = `
 
     <div style="font-weight:800;padding:26px 20px;border-bottom:2px solid #F4EDDC;">월 비용</div>
     <div style="padding:26px 20px;border-bottom:2px solid #F4EDDC;">월 300만 원+α (급여 250만 원 + 4대보험·퇴직금·상여·복지)</div>
-    <div style="padding:26px 20px;background:#FBF0CF;border-left:2.5px solid #25469E;border-right:2.5px solid #25469E;font-weight:600;">월 300만 원 정액(부가세 별도)</div>
+    <div style="padding:26px 20px;background:#FBF0CF;border-left:2.5px solid #25469E;border-right:2.5px solid #25469E;font-weight:600;">월 200만 원 정액(부가세 별도)</div>
 
     <div style="font-weight:800;padding:26px 20px;border-bottom:2px solid #F4EDDC;">맡는 일</div>
     <div style="padding:26px 20px;border-bottom:2px solid #F4EDDC;">1명이 할 수 있는 만큼</div>
-    <div style="padding:26px 20px;background:#FBF0CF;border-left:2.5px solid #25469E;border-right:2.5px solid #25469E;font-weight:600;">광고부터 언론보도까지 10가지</div>
+    <div style="padding:26px 20px;background:#FBF0CF;border-left:2.5px solid #25469E;border-right:2.5px solid #25469E;font-weight:600;">랜딩페이지부터 언론보도까지 8가지</div>
 
     <div style="font-weight:800;padding:26px 20px;border-bottom:2px solid #F4EDDC;">교육</div>
     <div style="padding:26px 20px;border-bottom:2px solid #F4EDDC;">신입 교육, 퇴사하면 다시 교육</div>
@@ -226,11 +227,11 @@ export const SUBSCRIPTION_BODY = `
 
 <section data-screen-label="05 포함 항목" style="background:#F7F5F0;padding:120px 64px 0;">
   <div style="font-size:24px;font-weight:800;color:#25469E;">04</div>
-  <h2 id="mteTitle" style="margin:16px 0 0;font-size:48px;line-height:1.36;font-weight:800;letter-spacing:-0.04em;">따로 맡기면 450만 원,<br>팀구독은 월 300만 원</h2>
-  <p style="margin:24px 0 0;font-size:24px;line-height:1.6;">10가지가 모두 담겨 있어요.<br>필요 없는 항목은 빼서 견적을 직접 맞춰 보세요.</p>
+  <h2 id="mteTitle" style="margin:16px 0 0;font-size:48px;line-height:1.36;font-weight:800;letter-spacing:-0.04em;">따로 맡기면 270만 원,<br>팀구독은 월 200만 원 <span style="white-space:nowrap;">(25% 할인)</span></h2>
+  <p style="margin:24px 0 0;font-size:24px;line-height:1.6;">8가지가 모두 담겨 있어요.<br>필요 없는 항목은 빼서 견적을 직접 맞춰 보세요.</p>
 </section>
 <!--ESTIMATE-->
-<div style="background:#F7F5F0;padding:0 64px 120px;"><div style="font-size:17px;line-height:1.6;">광고비, 체험단 제품·배송비, 구매평에 쓰이는 상품 비용, 촬영 모델·장소 비용은 별도예요 · 소재 무제한은 월 운영 범위 안에서 제작해요</div></div>
+<div style="background:#F7F5F0;padding:0 64px 120px;"><div style="font-size:17px;line-height:1.6;">광고비, 체험단 제품·배송비, 구매평에 쓰이는 상품 비용, 촬영 모델·장소 비용은 별도예요 · 광고 운영(퍼포먼스 마케팅)은 원하면 더할 수 있어요: 광고비의 15%, 월 광고비 300만 원 이상·최소 3개월</div></div>
 <section data-screen-label="06 TF팀" style="padding:120px 64px;">
   <div style="font-size:24px;font-weight:800;color:#25469E;">05</div>
   <h2 style="margin:16px 0 0;font-size:48px;line-height:1.36;font-weight:800;letter-spacing:-0.04em;">우리 브랜드 전담 TF팀 구성</h2>
@@ -239,12 +240,12 @@ export const SUBSCRIPTION_BODY = `
   <div style="margin-top:48px;display:grid;grid-template-columns:200px 1fr;font-size:22px;line-height:1.5;">
     <div style="background:#25469E;color:#FFFFFF;font-weight:700;padding:22px 24px;border-radius:14px 0 0 0;">전담 파트</div>
     <div style="background:#25469E;color:#FFFFFF;font-weight:700;padding:22px 24px;border-radius:0 14px 0 0;">맡는 항목</div>
-    <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">광고 운영</div>
-    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">퍼포먼스 마케팅, 광고 계정 진단·세팅, GA4·GTM 설치, 브랜드 주간보고서</div>
+    <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">진단·보고</div>
+    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">광고 계정 진단·세팅, GA4·GTM 설치, 브랜드 주간보고서</div>
     <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">기획·카피라이터</div>
-    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">랜딩페이지 기획·원고, 광고 카피, 언론기사 작성</div>
+    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">랜딩페이지 기획·원고, 언론기사 작성</div>
     <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">디자인</div>
-    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">광고 소재 무제한 제작, 랜딩페이지 디자인</div>
+    <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">랜딩페이지 디자인</div>
     <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">영상 디렉터</div>
     <div style="padding:26px 24px;border-bottom:2px solid #F4EDDC;">릴스 소재 기획·제작</div>
     <div style="font-weight:800;font-size:24px;padding:26px 24px;border-bottom:2px solid #F4EDDC;">바이럴 운영</div>
@@ -275,7 +276,7 @@ export const SUBSCRIPTION_BODY = `
     <div style="align-self:center;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid #D9C59A;margin:14px 0;"></div>
     <div style="background:#FFFFFF;border-top:5px solid #25469E;border-radius:6px 6px 14px 14px;padding:32px 40px;display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:start;">
       <div style="color:#25469E;font-size:44px;font-weight:800;line-height:1.1;">4</div>
-      <div><div style="font-size:28px;font-weight:800;">운영 시작</div><div style="font-size:21px;line-height:1.55;margin-top:8px;">광고, 소재, 바이럴, 체험단, 언론기사를 파트별 전담자가 동시에 진행해요.</div></div>
+      <div><div style="font-size:28px;font-weight:800;">운영 시작</div><div style="font-size:21px;line-height:1.55;margin-top:8px;">랜딩페이지, 릴스, 바이럴, 체험단, 언론기사를 파트별 전담자가 동시에 진행해요.</div></div>
     </div>
     <div style="align-self:center;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid #D9C59A;margin:14px 0;"></div>
     <div style="background:#FFFFFF;border-top:5px solid #25469E;border-radius:6px 6px 14px 14px;padding:32px 40px;display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:start;">
