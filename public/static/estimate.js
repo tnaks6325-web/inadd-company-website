@@ -31,6 +31,9 @@
       ls.textContent = won(list) + '만 원';
       ls.className = list > total ? '' : 'is-plain';
       q('[data-mte-total]').textContent = won(total);
+      // 할인율: 아끼는 금액 ÷ 단품가 합계(초기진단 포함), 소수점은 버린다(70/270 = 25.9% → 25%)
+      var off = list > total ? Math.floor((list - total) / list * 100) : 0, offEl = q('[data-mte-off]');
+      if (offEl) { offEl.textContent = off + '% 할인'; offEl.hidden = !off; }
       var note = q('[data-mte-note]');
       note.className = 'mte-bar-note' + (capped ? ' is-hot' : '');
       if (!n) note.textContent = '항목을 골라 주세요.';

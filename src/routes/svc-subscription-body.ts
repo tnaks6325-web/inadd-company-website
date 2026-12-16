@@ -227,7 +227,7 @@ export const SUBSCRIPTION_BODY = `
 
 <section data-screen-label="05 포함 항목" style="background:#F7F5F0;padding:120px 64px 0;">
   <div style="font-size:24px;font-weight:800;color:#25469E;">04</div>
-  <h2 id="mteTitle" style="margin:16px 0 0;font-size:48px;line-height:1.36;font-weight:800;letter-spacing:-0.04em;">따로 맡기면 270만 원,<br>팀구독은 월 200만 원</h2>
+  <h2 id="mteTitle" style="margin:16px 0 0;font-size:48px;line-height:1.36;font-weight:800;letter-spacing:-0.04em;">따로 맡기면 270만 원,<br>팀구독은 월 200만 원 <span style="white-space:nowrap;">(25% 할인)</span></h2>
   <p style="margin:24px 0 0;font-size:24px;line-height:1.6;">8가지가 모두 담겨 있어요.<br>필요 없는 항목은 빼서 견적을 직접 맞춰 보세요.</p>
 </section>
 <!--ESTIMATE-->

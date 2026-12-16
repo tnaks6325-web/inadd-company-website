@@ -20,12 +20,12 @@
     <div class="e-grid">
       <div class="er-rows" data-rows></div>
       <div class="rc-wrap" data-rcw>
-        <button type="button" class="rc-bar" data-rcbar><span>예상 월 <b data-bar-t>0</b>만 원</span><span data-bar-l>내역 보기</span></button>
+        <button type="button" class="rc-bar" data-rcbar><span>예상 월 <b data-bar-t>0</b>만 원<em class="rc-bar-off" data-bar-o hidden></em></span><span data-bar-l>내역 보기</span></button>
         <div class="rc" data-rc>
           <div class="rc-hd"><span class="mono">IN AD COMPANY</span><b>마케팅팀 구독 견적서</b><span>예시 견적 · 부가세 별도</span></div>
           <ul class="rc-lines" data-lines></ul>
           <div class="rc-sub"><span>단품가 합계</span><span class="p" data-list>0만 원</span><div class="stamp" data-stamp><span>TEAM PLAN</span><b>팀구독 적용</b><span>월 ${window.EST.PACKAGE}만 원</span></div></div>
-          <div class="rc-tot"><span>예상 월</span><b><span data-tot>0</span><small>만 원</small></b></div>
+          <div class="rc-tot"><span>예상 월<em class="rc-off" data-off hidden></em></span><b><span data-tot>0</span><small>만 원</small></b></div>
           <p class="rc-vat">부가세 별도</p>
           <p class="rc-save" data-save></p>
           <p class="e-note" data-note></p>
@@ -83,6 +83,9 @@
       q('[data-list]').textContent = E.won(e.listTotal);
       E.roll(q('[data-tot]'), e.total); E.roll(q('[data-bar-t]'), e.total);
       q('[data-save]').textContent = e.saving > 0 ? `따로 맡길 때보다 ${E.won(e.saving)} 아낍니다.` : '';
+      // 할인율: 아끼는 금액 ÷ 단품가 합계(초기진단 포함). 부풀리지 않게 소수점은 버린다(70/270 = 25.9% → 25%)
+      const off = e.saving > 0 && e.listTotal > 0 ? Math.floor(e.saving / e.listTotal * 100) : 0;
+      [['[data-off]', `${off}% 할인`], ['[data-bar-o]', ` · ${off}% 할인`]].forEach(([s, t]) => { const el = q(s); if (el) { el.textContent = t; el.hidden = !off; } });
       q('[data-note]').textContent = E.note(e);
       rc.classList.toggle('capped', e.capped);
       if (e.capped !== wasCapped) {
