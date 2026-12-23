@@ -3,7 +3,7 @@ import { raw } from 'hono/html'
 // 본문은 미리 채운 package.gen.html(scripts/renewal-home-prerender.mjs 가 pkg-fill.js 로 만듦), 모양은 svc.css + pkg.css.
 import body from './package.gen.html?raw'
 
-const V = '20261223a'
+const V = '20261223b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 

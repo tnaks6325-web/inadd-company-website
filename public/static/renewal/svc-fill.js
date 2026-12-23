@@ -41,7 +41,7 @@
             <a class="btn" href="/contact">문의하기 ${ARROW}</a>
             ${k === 'subscription' ? '<a class="lk" href="#estimate">견적 직접 맞춰 보기</a>' : ''}
             ${P.price || TERMS_LIVE(k) ? `<a class="lk" href="#terms">${(P.price && P.price.title) || '진행 조건'} 보기</a>` : ''}
-            ${CASES[k] ? '<a class="lk" href="#reference">성과 사례 보기</a>' : ''}
+            ${CASES[k] ? '<a class="lk" href="#reference">성과 사례 보기</a>' : ''}${P.cases ? '<a class="lk" href="#cases">집행 사례 보기</a>' : ''}
           </div>
         </div>
       </div>
@@ -52,6 +52,11 @@
       <span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>
     </div>
   </section>`)
+
+    // ── 1-1. 집행 사례(인플루언서) — 사례 카드는 서버(svc-influencer-cases.tsx)가 끼운다 ──
+    if (P.cases) sec('ink', `
+    <div class="sec-h"><span class="mono">${label('CASES')}</span><div><h2 data-reveal>${P.cases.title}</h2>${P.cases.lead ? `<p>${P.cases.lead}</p>` : ''}</div></div>
+    <!--svc-infl-cases-->`, ' id="cases"')
 
     // ── 2. 고민 ──
     if (P.pains && P.pains.items && P.pains.items.length) sec('paper', `
@@ -66,6 +71,14 @@
       sec('ink', `
     <div class="sec-h"><span class="mono">${label('POINT')}</span><div>${P.points.title ? `<h2 data-reveal>${P.points.title}</h2>` : ''}${P.points.lead ? `<p>${P.points.lead}</p>` : ''}</div></div>
     <div class="pts${cols}">${its.map((x, i) => `<div class="pt">${x.img ? `<div class="ph" data-ph><img src="${x.img}" alt="${esc(x.alt || '')}"${x.alt ? IMG_FAIL : ''} loading="lazy" />${x.vid ? `<video data-src="${x.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}${x.tag ? `<span class="mono pt-tag">${x.tag}</span>` : ''}</div>` : ''}<span class="mono">${no(i)}</span><h3>${x.t}</h3><p>${x.d}</p>${x.href ? `<a class="lk pt-lk" href="${x.href}">${x.link || '견본 보기'}</a>` : ''}</div>`).join('')}</div>`)
+    }
+
+    // ── 3-0. 진행 방식 비교(인플루언서 섭외형·모집형) ──
+    if (P.methods) {
+      const M = P.methods
+      sec(lastBg === 'ink' ? 'paper' : 'ink', `
+    <div class="sec-h"><span class="mono">${label('METHOD')}</span><div><h2 data-reveal>${M.title}</h2>${M.lead ? `<p>${M.lead}</p>` : ''}</div></div>
+    <table class="mtd"><thead><tr><td></td>${M.cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${M.rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`, ' id="methods"')
     }
 
     // ── 3-1. 더 보기 묶음(운영 페이지의 세부 목록을 줄여 옮긴 것 — 인플루언서 섭외·콘텐츠 유형 등) ──

@@ -1,8 +1,7 @@
-// 인플루언서 히어로: 인스타그램 릴스·피드, 유튜브 쇼츠·영상 화면이 여러 휴대폰에서 동시에 재생된다.
-// 인물은 전부 AI로 만든 가상 인물(폼보드 기준 9명, Higgsfield 장면 사진 → 5초 영상)이고 계정명·문구도 가상이다.
-// 화면 비율대로 세로(360x640)·피드(360x480)·가로(640x360) 영상을 둔다.
-// 실제 협업 콘텐츠로 바꿀 때는 public/static/influencer-phones 의 mp4·webp 와 아래 목록만 바꾼다. 움직임은 influencer-phones.js.
-const V = '/static/influencer-phones/'
+// 인플루언서 히어로: 실제 집행한 유튜브 영상·인스타그램 릴스가 여러 휴대폰에서 위아래로 흐른다. 누르면 원본이 새 창으로 열린다.
+// 2026-12-23: AI로 만든 가상 인물 9명(영상)을 실제 집행 사례로 교체. 채널·제목·조회수는 src/data/influencer-cases.ts 의 실제 값이고, 지어낸 댓글·숫자는 두지 않는다.
+// 움직임은 influencer-phones.css(마우스를 올리면 멈춤), 화면 밖이면 멈추는 건 influencer-phones.js.
+import { caseHref, caseImg, findCase, man, type IgCase, type YtCase } from '../data/influencer-cases'
 
 const Svg = (p: { d: string; w?: number; f?: string; sw?: number }) => (
   <svg width={p.w || 26} height={p.w || 26} viewBox="0 0 24 24" fill={p.f || 'none'} stroke="currentColor" stroke-width={p.sw || 1.9} stroke-linecap="round" stroke-linejoin="round"><path d={p.d} /></svg>
@@ -32,92 +31,54 @@ const Status = (p: { light?: boolean }) => (
       <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.5" stroke="currentColor" opacity=".45" /><rect x="2" y="2" width="19" height="9" rx="2" fill="currentColor" /></svg></span>
   </div>
 )
-const Video = (p: { id: string; cls?: string }) => (
-  <video class={'ip-video ' + (p.cls || '')} src={V + p.id + '.mp4'} poster={V + p.id + '.webp'} muted loop playsinline preload="none" />
-)
-// img 가 있으면 그 인물 얼굴(public/static/influencer-phones/{id}-ava.webp), 없으면 색 원(댓글 단 사람 등)
-const Ava = (p: { c: string; img?: string }) => <span class={'ip-ava' + (p.img ? ' ip-ava--img' : '')} style={p.img ? `background-image:url(${V}${p.img}-ava.webp)` : `--a:${p.c}`} />
-
-type Clip = { id: string; handle: string; caption: string; likes: string; comments: string; color: string; title?: string; channel?: string; subs?: string; views?: string; cmt?: string; next?: string }
+const Ava = (p: { img?: string }) => <span class="ip-ava ip-ava--img" style={p.img ? `background-image:url(${p.img}-ava.webp)` : ''} />
+const Cover = (p: { src: string; cls: string }) => <img class={'ip-video ' + p.cls} src={p.src + '.webp'} alt="" onerror="this.style.visibility='hidden'" />
 
 /* 인스타그램 릴스 */
-const Reels = (c: Clip) => (
+const Reels = (c: IgCase) => (
   <div class="ip-app ip-dark">
-    <Video id={c.id} cls="ip-video--full" />
+    <Cover src={caseImg(c)} cls="ip-video--full" />
     <div class="ip-shade" />
     <Status light />
     <div class="ip-reels-top"><b>릴스</b><Svg d={I.camera} /></div>
-    <div class="ip-side"><span><Svg d={I.heart} w={30} /><em>{c.likes}</em></span><span><Svg d={I.comment} w={29} /><em>{c.comments}</em></span><span><Svg d={I.send} w={27} /><em>공유</em></span><span><Svg d={I.more} sw={3} w={26} /></span></div>
-    <div class="ip-reels-info"><div class="ip-user"><Ava c={c.color} img={c.id} /><b>{c.handle}</b><span class="ip-follow">팔로우</span></div><div class="ip-cap">{c.caption}</div><div class="ip-music">♫ {c.handle} · 원본 오디오</div></div>
+    <div class="ip-side"><span><Svg d={I.heart} w={30} /><em>{man(c.likes)}</em></span><span><Svg d={I.comment} w={29} /><em>{c.comments}</em></span><span><Svg d={I.send} w={27} /><em>공유</em></span><span><Svg d={I.more} sw={3} w={26} /></span></div>
+    <div class="ip-reels-info"><div class="ip-user"><b>{c.ch}</b><span class="ip-follow">팔로우</span></div><div class="ip-cap">{c.title}</div><div class="ip-music">조회수 {man(c.views)} 회 · 광고</div></div>
     <div class="ip-nav ip-nav--dark"><Svg d={I.home} /><Svg d={I.search} /><Svg d={I.plus} /><Svg d={I.reels} /><span class="ip-me" /></div>
   </div>
 )
 
-/* 유튜브 쇼츠 */
-const Shorts = (c: Clip) => (
-  <div class="ip-app ip-dark">
-    <Video id={c.id} cls="ip-video--full" />
-    <div class="ip-shade" />
-    <Status light />
-    <div class="ip-shorts-top"><Svg d={I.search} /><Svg d={I.more} sw={3} /></div>
-    <div class="ip-side ip-side--yt"><span><i class="ip-round"><Svg d={I.like} w={25} /></i><em>{c.likes}</em></span><span><i class="ip-round"><Svg d={I.dislike} w={25} /></i><em>싫어요</em></span><span><i class="ip-round"><Svg d={I.comment} w={24} /></i><em>{c.comments}</em></span><span><i class="ip-round"><Svg d={I.share} w={24} /></i><em>공유</em></span><span><i class="ip-round"><Svg d={I.remix} w={24} /></i><em>리믹스</em></span></div>
-    <div class="ip-shorts-info"><div class="ip-user"><Ava c={c.color} img={c.id} /><b>@{c.handle}</b><span class="ip-sub">구독</span></div><div class="ip-cap">{c.caption}</div></div>
-    <div class="ip-nav ip-nav--yt"><span><Svg d={I.home} w={22} />홈</span><span><Svg d={I.reels} w={22} />Shorts</span><span class="ip-yt-plus">+</span><span><Svg d={I.bell} w={22} />구독</span><span><span class="ip-me" />내 페이지</span></div>
-  </div>
-)
-
-/* 인스타그램 피드 */
-const Feed = (c: Clip) => (
+/* 유튜브 앱 영상 시청 화면 — 아래 '다음 영상'도 실제 집행 사례 */
+const Watch = (c: YtCase, next: YtCase[]) => (
   <div class="ip-app">
     <Status />
-    <div class="ip-feed-top"><span class="ip-ig-logo">Instagram</span><Svg d={I.heart} /><Svg d={I.send} /></div>
-    <div class="ip-stories">{SCREENS.flat().map(([, x]) => x.id).filter((id) => id !== c.id).slice(0, 5).map((id) => <span class="ip-story ip-story--img" key={id} style={`--a:url(${V}${id}-ava.webp) center/cover`} />)}</div>
-    <div class="ip-post-head"><Ava c={c.color} img={c.id} /><div><b>{c.handle}</b><small>서울 성수동</small></div><Svg d={I.more} sw={3} w={22} /></div>
-    <Video id={c.id} cls="ip-video--feed" />
-    <div class="ip-actions"><Svg d={I.heart} w={27} /><Svg d={I.comment} w={26} /><Svg d={I.send} w={25} /><i /><Svg d={I.bookmark} w={25} /></div>
-    <div class="ip-feed-txt"><b>좋아요 {c.likes}개</b><div><b>{c.handle}</b> {c.caption}</div><span>댓글 {c.comments}개 모두 보기</span></div>
-    <div class="ip-nav"><Svg d={I.home} /><Svg d={I.search} /><Svg d={I.plus} /><Svg d={I.reels} /><span class="ip-me" /></div>
-  </div>
-)
-
-/* 유튜브 앱 영상 시청 화면 */
-const Watch = (c: Clip) => (
-  <div class="ip-app">
-    <Status />
-    <Video id={c.id} cls="ip-video--wide" />
+    <Cover src={caseImg(c)} cls="ip-video--wide" />
     <div class="ip-yt-body">
       <div class="ip-yt-title">{c.title}</div>
-      <div class="ip-yt-meta">조회수 {c.views} · 3일 전 · #{c.caption}</div>
-      <div class="ip-yt-ch"><Ava c={c.color} img={c.id} /><b>{c.channel}</b><small>{c.subs}</small><span class="ip-yt-subbtn">구독</span></div>
-      <div class="ip-yt-btns"><span><Svg d={I.like} w={19} /> {c.likes} <i /> <Svg d={I.dislike} w={19} /></span><span><Svg d={I.share} w={19} /> 공유</span><span><Svg d={I.bookmark} w={19} /> 저장</span></div>
-      <div class="ip-yt-cmt"><b>댓글 {c.comments}</b><div><Ava c="#c9b6e4" /><span>{c.cmt}</span></div></div>
-      <div class="ip-yt-next"><span class="ip-yt-thumb" /><div><b>다음 영상 · {c.next}</b><small>{c.channel} · 조회수 21만회</small></div></div>
+      <div class="ip-yt-views">조회수 {man(c.views)} 회</div>
+      <div class="ip-yt-ch"><Ava img={caseImg(c)} /><b>{c.ch}</b><small>구독자 {c.subs}</small><span class="ip-yt-subbtn">구독</span></div>
+      <div class="ip-yt-btns"><span><Svg d={I.like} w={19} /> {man(c.likes)} <i /> <Svg d={I.dislike} w={19} /></span><span><Svg d={I.share} w={19} /> 공유</span><span><Svg d={I.bookmark} w={19} /> 저장</span></div>
+      <div class="ip-yt-cmt"><b>{c.date}</b><div><span>{c.desc}</span></div></div>
+      {next.map(n => <div class="ip-yt-next"><img class="ip-yt-thumb" src={caseImg(n) + '.webp'} alt="" onerror="this.style.visibility='hidden'" /><div><b>{n.title}</b><small>{n.ch} · 조회수 {man(n.views)} 회</small></div></div>)}
     </div>
+    <div class="ip-nav"><Svg d={I.home} /><Svg d={I.reels} /><Svg d={I.plus} /><Svg d={I.bell} /><span class="ip-me" /></div>
   </div>
 )
 
-const SCREENS: [typeof Reels, Clip][][] = [
-  [
-    [Reels, { id: 'blush', handle: 'soft.minji', caption: '5분 데일리 메이크업 💄 블러셔 하나로 끝', likes: '3.1만', comments: '412', color: '#e98fb0' }],
-    [Watch, { id: 'homecook', handle: 'jiwon.home', caption: '집밥', likes: '1.8만', comments: '936', color: '#d8b48a', title: '자취 7년차 된장찌개 황금 레시피 🍲 일주일 집밥 브이로그', channel: '지원의 집밥일기', subs: '구독자 27.4만명', views: '38만회', cmt: '영상 보고 바로 따라 해봤어요 너무 맛있어요!!', next: '반찬 5가지 한 번에 만들기' }],
-    [Feed, { id: 'lip', handle: 'lip.yerin', caption: '오늘의 립 💋 로즈 코랄 발색 비교해봤어요', likes: '8,214', comments: '157', color: '#d9667f' }],
-  ],
-  [
-    [Shorts, { id: 'dessert', handle: 'cafe.seol', caption: '성수 신상 디저트 카페 딸기 케이크 🍰 #카페투어', likes: '5.4만', comments: '1,203', color: '#f4b03e' }],
-    [Reels, { id: 'skincare-am', handle: 'yuna.log_', caption: '아침 스킨케어 같이 해요 ☀️ 토너 패팅 필수', likes: '2.2만', comments: '388', color: '#7cc4b8' }],
-    [Feed, { id: 'grwm', handle: 'daily.chaeyoung', caption: '출근 전 겟레디윗미 🎀 쿠션 하나로 피부 정리', likes: '1.2만', comments: '264', color: '#b79be6' }],
-  ],
-  [
-    [Feed, { id: 'skincare-pm', handle: 'skin.diary_su', caption: '자기 전 스킨케어 루틴 🌙 3단계면 충분해요', likes: '9,870', comments: '201', color: '#c9b6e4' }],
-    [Shorts, { id: 'noodle', handle: 'bori_mukbang', caption: '성수 신상 국숫집 웨이팅 1시간 실화? 🍜', likes: '3.8만', comments: '872', color: '#e86b5a' }],
-    [Watch, { id: 'omakase', handle: 'hana_eats.kr', caption: '맛집', likes: '2.6만', comments: '1,540', color: '#6f9ae0', title: '오마카세 처음 가본 날 솔직 후기 🍣 가격·맛 다 공개', channel: '하나의 먹고 기록', subs: '구독자 31.7만명', views: '44만회', cmt: '저도 이번 주말에 예약했어요 기대돼요!!', next: '성수 디저트 카페 5곳 비교' }],
-  ],
+// 줄마다 [보여 줄 사례, 유튜브면 아래 '다음 영상' 둘]. 가장 많이 본 영상이 가운데 줄 둘째 자리(가운데 줄은 아래에서 위로 시작해 처음부터 보이는 곳)
+const COLS: [string, string[]?][][] = [
+  [['qnndwBAD_Qc', ['maIjYMNLPXA', 'gRPz32sNQSo']], ['DehV9H5vvxq'], ['Czd_fG-vw28', ['i2RUW-aBVOs', 'bxSyt_y_Ais']]],
+  [['maIjYMNLPXA', ['qnndwBAD_Qc', 'gRPz32sNQSo']], ['1XcMjXaZqjU', ['IfEJ_v7Ep_A', 'tnzX39otCIs']], ['DebFWx1TXCk']],
+  [['DeaeZ8QTq5W'], ['gRPz32sNQSo', ['qnndwBAD_Qc', 'maIjYMNLPXA']], ['i2RUW-aBVOs', ['Czd_fG-vw28', 'ZALygWK_vfY']]],
 ]
 
+// 같은 내용이 바로 아래 '집행 사례' 구역에 글로 있어 화면읽기·키보드 순서에서는 뺀다(누르기는 됨)
 export const InfluencerPhones = () => (
   <div class="ip" aria-hidden="true" data-ip>
-    {SCREENS.map((col, ci) => <div class={'ip-col ip-col--' + ci} key={ci}>
-      {col.map(([Screen, clip]) => <div class="ip-phone" key={clip.id}><div class="ip-screen">{Screen(clip)}<span class="ip-island" /></div></div>)}
+    {COLS.map((col, ci) => <div class={'ip-col ip-col--' + ci} key={ci}>
+      {col.map(([id, next]) => {
+        const c = findCase(id)
+        return <a class="ip-phone" href={caseHref(c)} target="_blank" rel="noopener" tabindex={-1} key={id}><div class="ip-screen">{c.kind === 'yt' ? Watch(c, (next || []).map(findCase) as YtCase[]) : Reels(c)}<span class="ip-island" /></div></a>
+      })}
     </div>)}
   </div>
 )

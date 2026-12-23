@@ -302,8 +302,9 @@ export const HERO_KPI_DEFAULTS: Record<string, Array<{num:string, label:string}>
     { num: '320+',   label: '완료 프로젝트' },
   ],
   influencer: [
-    { num: '1,520+', label: '파트너 크리에이터' },
-    { num: '+580%',  label: '최대 매출 증가' },
+    { num: '69만 회',    label: '구독자 10만 채널 영상 1편 조회수' },
+    { num: '145만 명',   label: '함께한 채널 최대 구독자' },
+    { num: '5년차 이상', label: '모든 캠페인 담당자 경력' },
   ],
   seeding: [
     { num: '68%',    label: '후기 전환율' },
