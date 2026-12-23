@@ -36,6 +36,7 @@
 .sv-media.is-real .pm-vault{--cx:50%;--card-w:132px;--card-h:165px;--gap:14px}
 .sv-media.is-real .pm-vault::after{display:none}
 .sv-media.is-real > img{object-position:50% 30%}
+.sv-media.is-real > img ~ .tag{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 
 /* 2. 고민 — 줄 목록(마우스를 움직여 올린 줄이 검게 차오름) */
 .prow{position:relative;display:grid;grid-template-columns:3fr 9fr;gap:40px;align-items:center;padding:28px 40px;margin:0 -40px;border-bottom:1px solid var(--line-d);isolation:isolate;overflow:hidden;transition:color .45s}

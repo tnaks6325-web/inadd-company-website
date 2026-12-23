@@ -1,0 +1,30 @@
+/* 광고 패키지 페이지 — 표·목록·제목은 svc.css 를 같이 쓰고, 여기는 첫 화면 목록과 비교표만 */
+.pk-hero{min-height:calc(100 * var(--vh));display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:120px;padding-bottom:calc(9 * var(--vh))}
+.pk-idx{border-top:1px solid currentColor}
+.pk-idx a{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);transition:padding .4s cubic-bezier(.7,0,.2,1)}
+.pk-idx b{font-size:clamp(20px,1.7vw,26px);font-weight:700;letter-spacing:-.035em}
+.pk-idx em{grid-row:2;font-style:normal;font-size:14px;color:rgba(245,244,240,.72)}
+.pk-idx strong{grid-row:1 / span 2;grid-column:2;font-size:clamp(18px,1.5vw,23px);font-weight:700;letter-spacing:-.03em;color:var(--butter)}
+.pk-idx p{margin-top:14px;font-size:13px;color:rgba(245,244,240,.72)}
+@media (hover:hover){.pk-idx a:hover{padding-left:14px}}
+.pk-sec[data-bg="ink"] :is(.ptab .r,.terms div){border-color:var(--line)}
+.pk-sec[data-bg="ink"] .ptab .r strong{color:var(--butter)}
+.ptab .pk-sum{border-top:1px solid currentColor;border-bottom:0}
+.ptab .pk-sum strong{font-size:clamp(24px,2.3vw,36px)}
+.pk-btn{margin-top:28px}
+[data-bg="paper"] .pk-btn{background:var(--ink);color:var(--white)}
+[data-bg="paper"] .pk-btn:hover{background:var(--navy)}
+.pk-cmp{border-top:1px solid currentColor}
+.pk-cmp > div{display:grid;grid-template-columns:3fr 4.5fr 4.5fr;gap:40px;padding:22px 0;border-bottom:1px solid var(--line-d)}
+.pk-cmp span{font-size:14px;opacity:.75}
+.pk-cmp b{font-size:clamp(18px,1.5vw,24px);font-weight:700;letter-spacing:-.03em}
+.pk-cmp p{font-size:17px;line-height:1.55;word-break:keep-all}
+.pk-more{margin-top:24px}
+.pk-more a{font-size:15px;font-weight:600;border-bottom:1px solid currentColor;padding-bottom:3px}
+@media (max-width:860px){
+  .pk-hero{grid-template-columns:1fr;gap:36px;align-items:start;min-height:0;padding-top:104px}
+  .pk-idx a{padding:15px 0}
+  .pk-cmp > div{grid-template-columns:56px 1fr 1fr;gap:14px;padding:16px 0}
+  .pk-cmp p{font-size:15px}
+  .pk-cmp span{font-size:13px;padding-top:2px}
+}

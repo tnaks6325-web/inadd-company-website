@@ -3,8 +3,8 @@
 // 비워 두는 자리: <!--svc-hero-->(첫 화면 장면)·<!--svc-cases-->(성과 사례)는 서버(src/routes/renewal/svc.tsx)가 운영 부품을 끼우고,
 // data-svc-kpi(맨 위 숫자)·data-svc-faq(자주 묻는 질문)는 관리자 화면 값으로 서버(src/main.tsx)가 바꿔 넣는다. 여기 글은 관리자 값이 없을 때의 기본값.
 (() => {
-  const HERO_IMG = { subscription: '/static/subscription/hero-new-marketer.webp' }   // 운영 구독 페이지 첫 화면도 사진 한 장(신입 마케터)
-  const HERO_ALT = { subscription: '마케팅팀 구독 — 수첩을 끌어안고 웃는 신입 마케터' }
+  const HERO_IMG = { subscription: '/static/renewal/assets/svc-8-v.webp' }   // 2026-12-23 대표: 채용 글처럼 보여 신입 마케터 사진 → 월간 계획 회의 장면
+  const HERO_ALT = { subscription: '마케팅팀 구독 — 월간 마케팅 계획을 화면에 띄우고 회의하는 팀' }
   // 사진 설명(alt)은 화면에 안 보이고 검색엔진·화면읽기 프로그램만 읽는다. 사진이 깨지면 설명 글이 사진 자리에 드러나므로 사진째 숨긴다
   const IMG_FAIL = ` onerror="this.style.visibility='hidden'"`
   // 첫 화면 영상(제품 콘텐츠 제작: 견본 3D 영상 — 바탕이 어두워 is-real(밝은 바탕) 을 쓰지 않음)
@@ -32,7 +32,7 @@
   <section class="sv-hero wrap has-real" data-bg="ink">
     <div class="l">
       <div>
-        <div class="crumb mono"><a href="/#services">SERVICES</a><span>/</span><span>${no(S.i)} ${S.en}</span></div>
+        <div class="crumb mono">${k === 'subscription' ? `<a href="/package">PACKAGE</a><span>/</span><span>${S.en}</span>` : `<a href="/#services">SERVICES</a><span>/</span><span>${no(S.i)} ${S.en}</span>`}</div>
         <div style="margin-top:calc(9 * var(--vh))">
           <span class="sv-kicker">${H.kicker || S.name}</span>
           <h1 class="sv-title" data-hero-title${H.titleMo ? ` data-title-mo="${H.titleMo}"` : ''}>${H.title || S.name}</h1>
@@ -49,7 +49,7 @@
     </div>
     <div class="sv-media${vid ? '' : ' is-real'}" data-hero-media>
       ${vid ? `<video src="${vid.src}" poster="${vid.poster}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
-      <span class="mono tag">${no(S.i)} — ${S.en}</span>
+      <span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>
     </div>
   </section>`)
 

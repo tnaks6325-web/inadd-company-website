@@ -11,6 +11,7 @@ const OG_BY_PATH: Record<string, string> = {
   '/about': 'about',
   '/works': 'works',
   '/insight': 'insight',
+  '/package': 'package',
   '/marketing/subscription': 'subscription',
   '/marketing/performance': 'performance',
   '/marketing/viral': 'viral',
