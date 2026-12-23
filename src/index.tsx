@@ -17,6 +17,7 @@ import { SvcSeedingPage } from './routes/svc-seeding'
 import { SvcReviewPage } from './routes/svc-review'
 import { SvcOliveYoungPage } from './routes/svc-oliveyoung'
 import { SvcPplPage } from './routes/svc-ppl'
+import { RenewalPackagePage, renewalPackageHead, renewalPackageBody } from './routes/renewal/package'
 import { SvcSubscriptionPage } from './routes/svc-subscription'
 import { SvcPerformancePage } from './routes/svc-performance'
 import { admin } from './admin/api'
@@ -100,6 +101,7 @@ app.get('/sitemap.xml', (c) => {
     { loc: `${base}/works`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${base}/insight`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${base}/marketing/subscription`, priority: '0.9', changefreq: 'monthly' },
+    { loc: `${base}/package`, priority: '0.9', changefreq: 'monthly' },
     { loc: `${base}/marketing/performance`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${base}/marketing/viral`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${base}/marketing/influencer`, priority: '0.8', changefreq: 'monthly' },
@@ -293,6 +295,14 @@ app.get('/marketing', (c) => c.redirect('/#services', 301))
 // 기존 /viral 경로도 홈 서비스 섹션으로 (호환성)
 app.get('/viral', (c) => c.redirect('/#services', 301))
 
+// 광고 패키지(2026-12-23 대표) — 런칭·인지·인스타·유튜브를 한 페이지에서 비교
+app.get('/package', (c) => c.render(<RenewalPackagePage />, { bare: true, head: renewalPackageHead, bodyAttrs: renewalPackageBody,
+  title: '광고 패키지 - 런칭·인지·인스타·유튜브',
+  description: '신제품 런칭, 브랜드 인지, 인스타그램, 유튜브. 목적에 맞춰 체험단·바이럴·인플루언서를 묶은 광고 패키지의 구성과 시작 금액을 비교해 보세요.',
+  canonical: 'https://www.inadcompany.co.kr/package',
+  schema: pageSchema('/package', 'webpage')
+}))
+
 // 개별 서비스 페이지
 app.get('/marketing/performance', (c) => c.render(<RenewalSvcPage k="performance" />, { bare: true, head: renewalSvcHead('performance'), bodyAttrs: renewalSvcBody,
   title: '퍼포먼스 마케팅 대행 - 네이버·구글·메타 광고 운영',
@@ -304,7 +314,7 @@ app.get('/marketing/performance', (c) => c.render(<RenewalSvcPage k="performance
 app.get('/marketing/subscription', (c) => {
   return c.render(<RenewalSvcPage k="subscription" />, { bare: true, head: renewalSvcHead('subscription'), bodyAttrs: renewalSvcBody,
     title: '마케팅팀 구독 - 월 200만 원 전담 TF팀',
-    description: '신입 마케터 1명보다 적은 비용(월 200만 원, 부가세 별도)으로 기획·디자인·영상·바이럴·체험단 전담 TF팀을 구독하세요. 초기진단·세팅 무료, 매주 브랜드 주간보고서. 광고 운영은 별도 선택.',
+    description: '월 200만 원(부가세 별도)에 기획·디자인·영상·바이럴·체험단을 전담 TF팀이 매달 진행합니다. 초기진단·세팅 무료, 매주 브랜드 주간보고서. 광고 운영은 별도 선택.',
     canonical: 'https://www.inadcompany.co.kr/marketing/subscription',
     schema: pageSchema('/marketing/subscription', 'service')
   })

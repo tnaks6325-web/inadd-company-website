@@ -1,4 +1,4 @@
-// 개편 A안 공통 — 머리 메뉴(회사소개·서비스 펼침·포트폴리오·인사이트·채용 + 문의하기), 휴대폰 전체 메뉴, 문의 띠·바닥,
+// 개편 A안 공통 — 머리 메뉴(회사소개·서비스 펼침·패키지·포트폴리오·인사이트·채용 + 문의하기), 휴대폰 전체 메뉴, 문의 띠·바닥,
 // 관성 스크롤, 줄 단위 제목 등장, 구역마다 바탕색 전환, 시안 페이지끼리 이동.
 // 페이지는 SITE.boot(ctx => { ... }) 안에서 자기 연출만 만든다. 바탕색 전환·위치 계산은 그 뒤에 여기서 한 번에 한다.
 // 필요한 것: gsap, ScrollTrigger, SplitText, Lenis, common/data.js(window.INAD) 를 먼저 불러올 것.
@@ -9,11 +9,13 @@
   const CHEV = '<svg viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
   const MENU = [
-    { g: '전담·성과', items: [['subscription', '신입 1명 비용으로 전담 TF팀'], ['performance', '광고 운영부터 전환 데이터 분석까지']] },
+    { g: '광고 운영', items: [['performance', '광고 운영부터 전환 데이터 분석까지']] },
     { g: '입소문·후기', items: [['viral', '커뮤니티 기반 자연확산'], ['influencer', '1,520+ 크리에이터 네트워크'], ['seeding', '샘플 배포·후기 수집'], ['review', '브랜드 신뢰·전환율 향상']] },
     { g: '채널·노출', items: [['oliveyoung', 'H&B 채널 랭킹 최적화'], ['ppl', '콘텐츠 속 자연스러운 노출']] },
-    { g: '콘텐츠 제작', col: 3, items: [['product', '제품 기획 이미지·3D 영상']] },   // col: 그 열에 이어 붙임(메뉴가 3열 한 줄을 넘지 않게 — 낮은 노트북 화면에서 아래로 잘리지 않도록)
+    { g: '콘텐츠 제작', col: 1, items: [['product', '제품 기획 이미지·3D 영상']] },   // col: 그 열에 이어 붙임(메뉴가 3열 한 줄을 넘지 않게 — 낮은 노트북 화면에서 아래로 잘리지 않도록)
   ];
+  // 패키지 메뉴(2026-12-23 대표: 마케팅팀 구독을 서비스에서 빼 독립 메뉴로) — 매달 진행하는 구독이 맨 위, 그 아래 한 번 진행하는 목적별 패키지
+  const PACK = [{ href: '/marketing/subscription', name: '마케팅팀 구독', line: '매달 맡기는 전담팀' }, ...D.packages.map(p => ({ href: '/package#' + p.k, name: p.name, line: p.line }))];
   // 바깥 링크(새 창). 채용은 특정 공고 말고 잡코리아 회사 채용 페이지 — 진행 중 공고가 맨 위에 와서 공고를 새로 올려도 홈페이지는 그대로(2026-12-14 대표 결정)
   const JOBS = 'https://www.jobkorea.co.kr/company/49001197/recruit', INSTA = 'https://www.instagram.com/inadcompany.official/';
   const SVC = Object.fromEntries(D.services.map((s, i) => [s.k, { ...s, i }]));
@@ -40,6 +42,7 @@
   <nav>
     <a href="/about" class="${nav === 'about' || nav === 'tech' ? 'is-cur' : ''}" data-mini-t>회사소개</a>
     <a href="/#services" class="${nav === 'services' ? 'is-cur' : ''}" data-mega-t>서비스 ${CHEV}</a>
+    <a href="/package" class="${nav === 'package' ? 'is-cur' : ''}" data-pack-t>패키지</a>
     <a href="/works" class="${nav === 'works' ? 'is-cur' : ''}">포트폴리오</a>
     <a href="/insight" class="${nav === 'insight' ? 'is-cur' : ''}">인사이트</a>
     <a href="${JOBS}" target="_blank" rel="noopener">채용</a>
@@ -49,6 +52,9 @@
 <div class="mini" data-mini>
   <a href="/about" class="${nav === 'about' ? 'is-cur' : ''}">회사 이야기<em>대표 인터뷰 · 사무실</em></a>
   <a href="/development" class="${nav === 'tech' ? 'is-cur' : ''}">아워테크<em>자체 자동화 기술</em></a>
+</div>
+<div class="mini" data-pack>${PACK.map(p => `
+  <a href="${p.href}">${p.name}<em>${p.line}</em></a>`).join('')}
 </div>
 <div class="mega" data-mega>
   <div class="mega-in">
@@ -62,6 +68,7 @@
   <div class="mnav-list">
     <div><a class="big" href="/about">회사소개</a><a href="/development" class="msub${nav === 'tech' ? ' is-cur' : ''}">아워테크 · 자체 자동화 기술</a></div>
     <div data-macc><button class="big" type="button" data-macc-t>서비스 ${CHEV}</button><div class="mnav-sub"><div>${MENU.map(m => `<span class="mono">${m.g}</span>${m.items.map(([k]) => `<a href="${SVC[k].href}">${SVC[k].name}</a>`).join('')}`).join('')}</div></div></div>
+    <div data-macc><button class="big" type="button" data-macc-t>패키지 ${CHEV}</button><div class="mnav-sub"><div>${PACK.map(p => `<a href="${p.href}">${p.name}</a>`).join('')}</div></div></div>
     <div><a class="big" href="/works">포트폴리오</a></div>
     <div><a class="big" href="/insight">인사이트</a></div>
     <div><a class="big" href="${JOBS}" target="_blank" rel="noopener">채용</a></div>
@@ -90,7 +97,7 @@
     <div class="ft">
       <div><b>ADDRESS</b>경기도 안산시 단원구 고잔로 51<br />타워아이즈빌 2층 204호</div>
       <div><b>CONTACT</b>${D.email}<br />평일 09:30 – 18:00<br /><a class="ft-ext" href="${INSTA}" target="_blank" rel="noopener">인스타그램</a></div>
-      <div><b>SERVICES</b>${MENU.map(m => m.items.map(([k]) => `<a href="${SVC[k].href}">${SVC[k].name.replace(/ 마케팅$/, '')}</a>`).join(' · ')).join('<br />')}</div>
+      <div><b>SERVICES</b><a href="${PACK[0].href}">${PACK[0].name}</a> · <a href="/package">패키지</a><br />${MENU.map(m => m.items.map(([k]) => `<a href="${SVC[k].href}">${SVC[k].name.replace(/ 마케팅$/, '')}</a>`).join(' · ')).join('<br />')}</div>
       <div><b>COMPANY</b><a href="/about">회사소개</a> · <a href="/works">포트폴리오</a><br /><a href="/insight">인사이트</a> · <a href="/development">아워테크</a><br /><a href="${JOBS}" target="_blank" rel="noopener">채용</a></div>
     </div>
     <p class="ft-legal">상호 : (주)인애드컴퍼니 · 대표 : 김수만 · 사업자등록번호 : 311-87-02345 · 연락처 : 010-9186-9944</p>
@@ -106,13 +113,13 @@
   }
 
   function menus(lenis) {
-    const hd = $('[data-hd]'), mega = $('[data-mega]'), mini = $('[data-mini]'), megaT = $('[data-mega-t]'), miniT = $('[data-mini-t]');
+    const hd = $('[data-hd]'), mega = $('[data-mega]'), mini = $('[data-mini]'), pack = $('[data-pack]'), packT = $('[data-pack-t]'), megaT = $('[data-mega-t]'), miniT = $('[data-mini-t]');
     // 펼침 판 오른쪽 장면(서비스란과 같은 세로 영상)
     // 표지·영상 주소는 그 장면을 처음 보여 줄 때 넣는다 — 예전에는 모든 페이지가 열리자마자 닫힌 메뉴의 표지 9장(약 0.8MB)을 받았음(2026-12-09).
     // 마우스가 머리 메뉴에 들어오면 처음 보여 줄 장면만 미리 받아 둠
     const mvids = D.services.map(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); $('[data-mpic]').appendChild(v); return v; });
     const marm = i => { const v = mvids[i]; if (!v.getAttribute('src')) { v.poster = `/static/renewal/assets/svc-${i + 1}-v.webp`; v.src = `/static/renewal/assets/svc-${i + 1}-v.mp4`; } return v; };
-    const mdef = () => { const cur = SVC[new URLSearchParams(location.search).get('k')]; return cur ? cur.i : SVC.subscription.i; };
+    const mdef = () => { const cur = SVC[new URLSearchParams(location.search).get('k')]; return cur ? cur.i : SVC.performance.i; };
     if (matchMedia('(hover:hover)').matches) hd.addEventListener('mouseenter', () => marm(mdef()), { once: true });
     let mshown = -1;
     function mshow(i) {
@@ -130,14 +137,15 @@
     $$('.mg a').forEach(a => a.addEventListener('mouseenter', () => { mega.classList.add('dim'); mshow(+a.dataset.mi); }));
     $('.mega-groups').addEventListener('mouseleave', () => { mega.classList.remove('dim'); $$('.mg a').forEach(a => a.classList.remove('on')); });
     // 열고 닫기: 메뉴 글자와 판 사이를 오가는 동안 닫히지 않게 잠깐 기다림
-    const panels = { mega: { el: mega, t: megaT, open: false }, mini: { el: mini, t: miniT, open: false } };
+    const panels = { mega: { el: mega, t: megaT, open: false }, mini: { el: mini, t: miniT, open: false }, pack: { el: pack, t: packT, open: false } };
+    const closeAll = () => Object.keys(panels).forEach(n => closeP(n));
     let closeTimer, openAt = 0;
     function openP(name) {
       clearTimeout(closeTimer);
       Object.keys(panels).forEach(n => n !== name && closeP(n, true));
       const P = panels[name]; if (P.open) return; P.open = true; openAt = lenis.scroll;
       P.t.classList.add('is-open');
-      if (name === 'mini') { const r = miniT.getBoundingClientRect(); mini.style.left = (r.left - 20) + 'px'; }
+      if (name !== 'mega') P.el.style.left = (P.t.getBoundingClientRect().left - 20) + 'px';
       gsap.set(P.el, { visibility: 'visible' });
       gsap.to(P.el, { clipPath: 'inset(0 0 0% 0)', duration: name === 'mega' ? .7 : .45, ease: 'power3.inOut', overwrite: true });
       if (name === 'mega') {
@@ -150,19 +158,20 @@
       P.t.classList.remove('is-open');
       gsap.to(P.el, { clipPath: 'inset(0 0 100% 0)', duration: now ? .25 : .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(P.el, { visibility: 'hidden' }); if (name === 'mega') mvids.forEach(v => v.pause()); } });
     }
-    const later = () => { clearTimeout(closeTimer); closeTimer = setTimeout(() => { closeP('mega'); closeP('mini'); }, 180); };
+    const later = () => { clearTimeout(closeTimer); closeTimer = setTimeout(closeAll, 180); };
     if (matchMedia('(hover:hover)').matches) {
       megaT.addEventListener('mouseenter', () => openP('mega'));
       miniT.addEventListener('mouseenter', () => openP('mini'));
-      [megaT, miniT, mega, mini].forEach(el => { el.addEventListener('mouseleave', later); el.addEventListener('mouseenter', () => clearTimeout(closeTimer)); });
-      $$('.hd nav a:not([data-mega-t]):not([data-mini-t]), .hd .logo, .hd .cta').forEach(a => a.addEventListener('mouseenter', () => { closeP('mega'); closeP('mini'); }));
+      packT.addEventListener('mouseenter', () => openP('pack'));
+      [megaT, miniT, packT, mega, mini, pack].forEach(el => { el.addEventListener('mouseleave', later); el.addEventListener('mouseenter', () => clearTimeout(closeTimer)); });
+      $$('.hd nav a:not([data-mega-t]):not([data-mini-t]):not([data-pack-t]), .hd .logo, .hd .cta').forEach(a => a.addEventListener('mouseenter', closeAll));
     }
     megaT.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); panels.mega.open ? closeP('mega') : openP('mega'); });
-    addEventListener('keydown', e => { if (e.key === 'Escape') { closeP('mega'); closeP('mini'); mclose(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); mclose(); } });
     // 스크롤: 내리면 머리 메뉴가 숨고, 올리면 다시 나타남. 펼침 판은 실제로 60px 넘게 움직였을 때만 닫힘
     let hdHidden = false;
     lenis.on('scroll', ({ scroll, direction }) => {
-      if ((panels.mega.open || panels.mini.open) && Math.abs(scroll - openAt) > 60) { closeP('mega'); closeP('mini'); }
+      if (Math.abs(scroll - openAt) > 60) closeAll();
       const hide = scroll > 160 && direction === 1;
       if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { yPercent: hide ? -110 : 0, duration: .5, ease: 'power3.out', overwrite: true }); }
     });
@@ -176,7 +185,9 @@
     function mclose() { if (mnav.style.visibility !== 'visible') return; gsap.to(mnav, { clipPath: 'inset(0 0 100% 0)', duration: .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(mnav, { visibility: 'hidden' }); lenis.start(); } }); }
     $('[data-mopen]').addEventListener('click', mopen);
     $('[data-mclose]').addEventListener('click', mclose);
-    $('[data-macc-t]').addEventListener('click', () => $('[data-macc]').classList.toggle('open'));
+    $$('[data-macc-t]').forEach(b => b.addEventListener('click', () => b.parentElement.classList.toggle('open')));
+    // 같은 페이지 안 패키지로 가는 줄은 페이지가 안 바뀌므로 메뉴를 직접 닫음. 휴대폰 메뉴가 멈춰 둔 스크롤은 먼저 풀어야 그 구역으로 이동함
+    $$('[data-pack] a, [data-mnav] a[href*="#"]').forEach(a => a.addEventListener('click', () => { closeAll(); mclose(); lenis.start(); }));
   }
 
   let QC = null; // 간편 문의 창 열기(quick)
@@ -191,7 +202,7 @@
       if (!h.startsWith('/')) return;
       if (a.target === '_blank') return; // 새 창으로 여는 링크(문의 접수 뒤 소개서 보기 등)는 브라우저에 맡김
       e.preventDefault();
-      if (h === '/contact' && QC) { QC(); return; }
+      if (h === '/contact' && QC) { QC(a.dataset.qcPick); return; }
       if (LIVE) {
         // 같은 페이지 안의 구역(/#services 등)은 스크롤, 그 밖은 덮개를 내리고 실제 주소로 이동
         const [path, hash] = h.split('#');
@@ -227,7 +238,7 @@
     if (est) ScrollTrigger.create({ trigger: est, start: 'top 75%', end: 'bottom 25%', onToggle: s => el.classList.toggle('off', s.isActive) });
     // 서비스 첫 화면의 '문의하기' 버튼이 화면에 보이는 동안은 떠 있는 버튼을 숨김(휴대폰만 — base.css .fcta.hero-off).
     // 휴대폰 첫 화면에서 떠 있는 버튼이 숫자 줄('2쌍' 등)을 덮던 문제(2026-12-01). 같은 버튼이 두 개 보일 이유도 없음
-    const heroBtn = $('.sv-act a.btn[href="/contact"]');
+    const heroBtn = $('.sv-act a.btn[href="/contact"], .pk-idx');   // 패키지 페이지는 첫 화면 목록의 금액을 가리지 않게
     if (heroBtn && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => el.classList.toggle('hero-off', e.isIntersecting)).observe(heroBtn);
     // ( 08 ) 문의 구역에 닿으면 떠 있던 버튼이 그 자리에 내려앉아 구역과 함께 올라감(2026-11-06 대표: 문의 구역의 원래 버튼 대신)
     // 자리(dock)는 떠 있을 때와 같은 가로 위치에 두고, 자리의 아래 끝이 버튼의 아래 끝 높이에 오는 순간 바꿔 끼워 끊김 없이 보이게 함
@@ -245,7 +256,7 @@
   // 지금 홈페이지 팝업(src/renderer.tsx #cmodal)과 같은 구성: 필수는 메일 주소·문의 내용 둘, 회사·이름·연락처·관심 서비스는 '추가 정보(선택)'에 접어 둠,
   // 메일 '@' 뒤 도메인 추천·오타 안내, 연락처 하이픈 자동. 문의 페이지(contact.html) 자체에서는 만들지 않음(그 페이지의 전체 양식을 씀).
   // 시안이라 보내기를 눌러도 아무것도 보내지 않음. 닫았다 다시 열어도 적던 내용은 남고, 보낸 뒤에만 비움.
-  const QC_SVC = ['마케팅팀 구독', '퍼포먼스 마케팅', '바이럴 마케팅', '인플루언서·유튜브', '체험단', '고객 리뷰', '올리브영', 'PPL', '제품 콘텐츠 제작', '미디어 믹스', '기타'];
+  const QC_SVC = ['마케팅팀 구독', ...D.packages.map(p => p.name), '퍼포먼스 마케팅', '바이럴 마케팅', '인플루언서·유튜브', '체험단', '고객 리뷰', '올리브영', 'PPL', '제품 콘텐츠 제작', '미디어 믹스', '기타'];
   const QC_DOM = ['naver.com', 'gmail.com', 'daum.net', 'hanmail.net', 'nate.com', 'kakao.com'];
   const TICK = '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function quick(lenis) {
@@ -305,7 +316,16 @@
     // 창이 올라오는 0.6초 + 여유 = 1초 동안 '보내기'와 바깥 누름만 막는다(닫기 단추·Esc·글 입력은 그대로).
     const OPEN_GUARD_MS = 1000;
     const justOpened = () => performance.now() - openedAt < OPEN_GUARD_MS;
-    function open() {
+    // pick: 어느 상품에서 눌렀는지(링크의 data-qc-pick) — 관심 서비스에 미리 체크. 다른 상품에서 다시 열면 앞서 자동으로 켠 것만 끔
+    let picked = null;
+    function pickSvc(name) {
+      const f = name && $$('input[name="service"]', form).find(x => x.value === name); if (!f) return;
+      if (picked && picked !== f) picked.checked = false;
+      f.checked = true; picked = f;
+      more.classList.add('open'); $('.qc-more-t', more).setAttribute('aria-expanded', 'true');
+    }
+    function open(pick) {
+      pickSvc(pick);
       clearTimeout(hideT);
       if (isOpen) return; isOpen = true; openedAt = performance.now();
       // 휴대폰 뒤로 키·아이폰 가장자리 밀기 = 창 닫기(2026-11-23). 열 때 같은 주소로 기록 한 칸을 쌓고, 뒤로 가면(popstate) 그 칸이 빠지며 창만 닫힘
@@ -429,7 +449,7 @@
       showDone();
     });
     // 주소 끝이 #contact 이면 바로 열림(운영 팝업과 같음)
-    if (LIVE && location.hash === '#contact') setTimeout(open, 600);
+    if (LIVE && location.hash === '#contact') setTimeout(() => open(), 600);
     return open;
   }
 

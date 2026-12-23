@@ -18,16 +18,18 @@ export const PAGES = [
   { name: 'insight-detail', src: root + 'src/routes/renewal/insight-detail-body.html', out: root + 'src/routes/renewal/insight-detail-body.gen.html', nav: 'insight', fill: false },
   { name: 'tech', src: root + 'src/routes/renewal/tech-body.html', out: root + 'src/routes/renewal/tech-body.gen.html', nav: 'tech', fill: false },
   // 서비스 8개(2026-11-07): 원본 HTML 없이 svc-fill.js 의 SVC_FILL(k) 로 본문을 만든다(내용은 svc-data-1·2.js)
-  ...SVC_KEYS.map(k => ({ name: 'svc-' + k, svc: k, out: root + `src/routes/renewal/svc-${k}.gen.html`, nav: 'services' })),
+  ...SVC_KEYS.map(k => ({ name: 'svc-' + k, svc: k, out: root + `src/routes/renewal/svc-${k}.gen.html`, nav: k === 'subscription' ? 'package' : 'services' })),
+  // 광고 패키지(2026-12-23): 본문은 pkg-fill.js 의 PKG_FILL()
+  { name: 'package', pkg: true, out: root + 'src/routes/renewal/package.gen.html', nav: 'package' },
 ]
 export const SRC = PAGES[0].src, OUT = PAGES[0].out
 
 export function generate(page = PAGES[0]) {
   const ctx = {}; ctx.window = ctx
   vm.createContext(ctx)
-  for (const f of ['data.js', 'base.js', 'home-fill.js', 'svc-data-1.js', 'svc-data-2.js', 'svc-fill.js']) vm.runInContext(readFileSync(R + f, 'utf8'), ctx, { filename: f })
+  for (const f of ['data.js', 'base.js', 'home-fill.js', 'svc-data-1.js', 'svc-data-2.js', 'svc-fill.js', 'pkg-fill.js']) vm.runInContext(readFileSync(R + f, 'utf8'), ctx, { filename: f })
   const D = ctx.INAD, SITE = ctx.SITE, F = page.fill ? ctx.HOME_FILL(D) : {}
-  let html = page.svc ? ctx.SVC_FILL(page.svc) + svcFaqLd(ctx, page.svc) : readFileSync(page.src, 'utf8')
+  let html = page.pkg ? ctx.PKG_FILL() : page.svc ? ctx.SVC_FILL(page.svc) + svcFaqLd(ctx, page.svc) : readFileSync(page.src, 'utf8')
   for (const [sel, inner] of Object.entries(F)) {
     const attr = sel.slice(1, -1)
     const re = new RegExp(`(<(\\w+)\\b[^>]*\\s${attr}(?=[\\s>])[^>]*>)(</\\2>)`)
@@ -41,7 +43,7 @@ export function generate(page = PAGES[0]) {
     for (const m of attrs.matchAll(/data-(num|title|desc)="([^"]*)"/g)) ds[m[1]] = m[2]
     return `<section data-site-end${attrs} data-filled="1" class="s-cta wrap" id="contact" data-bg="ink">${SITE.endHTML(ds, true)}</section>`
   })
-  return `<!-- 자동 생성 파일 — 고치지 말 것. 원본: ${page.svc ? 'svc-data-1·2.js + svc-fill.js' : page.name + '-body.html'}, 만드는 법: node scripts/renewal-home-prerender.mjs -->\n` + SITE.chromeHTML(page.nav) + '\n' + html
+  return `<!-- 자동 생성 파일 — 고치지 말 것. 원본: ${page.pkg ? 'pkg-fill.js' : page.svc ? 'svc-data-1·2.js + svc-fill.js' : page.name + '-body.html'}, 만드는 법: node scripts/renewal-home-prerender.mjs -->\n` + SITE.chromeHTML(page.nav) + '\n' + html
 }
 
 // 관리자 화면이 관리하지 않는 서비스(퍼포먼스)의 자주 묻는 질문 구조화 데이터 — 관리자 관리 서비스는 서버(src/main.tsx)가 관리자 값으로 붙인다

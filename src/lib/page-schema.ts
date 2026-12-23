@@ -15,11 +15,11 @@ export const OFFERS = [
     "itemOffered": {
       "@type": "Service",
       "name": "마케팅팀 구독",
-      "description": "광고·기획·디자인·영상·바이럴·체험단 전담 TF팀, 월 단위 계약"
+      "description": "기획·디자인·영상·바이럴·체험단 전담 TF팀, 월 단위 계약"
     },
     "priceSpecification": {
       "@type": "UnitPriceSpecification",
-      "minPrice": 3000000,
+      "minPrice": 2000000,
       "priceCurrency": "KRW",
       "valueAddedTaxIncluded": false,
       "unitText": "월"
@@ -140,6 +140,7 @@ const NAMES: Record<string, string> = {
   '/works': '포트폴리오',
   '/insight': '마케팅 인사이트',
   '/development': '마케팅 자동화 개발',
+  '/package': '광고 패키지',
   '/marketing/subscription': '마케팅팀 구독',
   '/marketing/performance': '퍼포먼스 마케팅',
   '/marketing/viral': '바이럴 마케팅',

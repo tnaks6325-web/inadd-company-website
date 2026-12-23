@@ -174,12 +174,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 </a>
                 <div class="nav-dropdown-menu" id="navDropdownMenu">
                   <div class="ndm-inner">
-                    <a href="/marketing/subscription" class="ndm-item">
-                      <span class="ndm-text">
-                        <strong>마케팅팀 구독</strong>
-                        <em>신입 1명 비용으로 전담 TF팀</em>
-                      </span>
-                    </a>
                     <a href="/marketing/performance" class="ndm-item">
                       <span class="ndm-text">
                         <strong>퍼포먼스 마케팅</strong>
@@ -231,6 +225,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                   </div>
                 </div>
               </div>
+              <a href="/package" class="nav-link">패키지</a>
               <a href="/works" class="nav-link">포트폴리오</a>
               <a href="/contact" class="nav-link">문의하기</a>
             </nav>
@@ -250,6 +245,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               <div class="footer-col">
                 <h4>Marketing</h4>
                 <a href="/marketing/subscription">마케팅팀 구독</a>
+                <a href="/package">광고 패키지</a>
                 <a href="/marketing/performance">퍼포먼스 마케팅</a>
                 <a href="/marketing/viral">바이럴 마케팅</a>
                 <a href="/marketing/influencer">인플루언서 마케팅</a>
@@ -340,6 +336,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                   <label>관심 서비스 <span class="cf-opt">(복수 선택 가능)</span></label>
                   <div class="cf-chips">
                     <label class="cf-chip"><input type="checkbox" name="service" value="마케팅팀 구독" /><span>마케팅팀 구독</span></label>
+                    <label class="cf-chip"><input type="checkbox" name="service" value="런칭 패키지" /><span>런칭 패키지</span></label>
+                    <label class="cf-chip"><input type="checkbox" name="service" value="인지 패키지" /><span>인지 패키지</span></label>
+                    <label class="cf-chip"><input type="checkbox" name="service" value="인스타 패키지" /><span>인스타 패키지</span></label>
+                    <label class="cf-chip"><input type="checkbox" name="service" value="유튜브 패키지" /><span>유튜브 패키지</span></label>
                     <label class="cf-chip"><input type="checkbox" name="service" value="퍼포먼스 마케팅" /><span>퍼포먼스 마케팅</span></label>
                     <label class="cf-chip"><input type="checkbox" name="service" value="바이럴 마케팅" /><span>바이럴 마케팅</span></label>
                     <label class="cf-chip"><input type="checkbox" name="service" value="인플루언서·유튜브" /><span>인플루언서·유튜브</span></label>
