@@ -49,3 +49,7 @@ test('첫 화면 숫자: 관리자 기본값과 페이지 값이 같고, 사례 
   assert.equal(kpi[0][0], man(top.views) + ' 회')
   assert.ok(all.some(c => c.subs === kpi[1][0].replace(' ', '')))
 })
+
+test('휴대폰 첫 화면 사례 자리는 높이를 직접 적는다(아이폰 사파리에서 0으로 접히던 문제)', () => {
+  assert.match(read('public/static/renewal/svc.css'), /main\[data-svc="influencer"\] \.sv-media\{aspect-ratio:auto;height:calc\(/)
+})
