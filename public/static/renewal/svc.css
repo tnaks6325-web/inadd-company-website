@@ -245,3 +245,44 @@
   .sv-more div{grid-template-columns:1fr;gap:6px}
 }
 .sv-howlead{margin:-28px 0 44px;font-size:15px;line-height:1.7;opacity:.7}
+
+/* ── 2026-12-23 인플루언서: 집행 사례·진행 방식 비교 ── */
+.icg{border-top:1px solid var(--line)}
+.icg-r{display:grid;grid-template-columns:3fr 9fr;gap:40px;padding:30px 0 34px;border-bottom:1px solid var(--line)}
+.icg-r > *{min-width:0}
+.icg-h h3{font-size:clamp(20px,1.7vw,28px);font-weight:700;letter-spacing:-.04em;line-height:1.25}
+.icg-h span{display:block;margin-top:8px;font-size:14px;color:var(--mute-s)}
+.icg-s{display:flex;gap:20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin-right:-40px;padding:0 40px 14px 0;scrollbar-width:thin;scrollbar-color:rgba(245,244,240,.35) transparent}
+.icg-s:focus-visible{outline:2px solid var(--butter);outline-offset:4px}
+.icx{flex:none;width:272px;scroll-snap-align:start;display:block}
+.icx-ph{display:block;aspect-ratio:16/9;overflow:hidden;background:#1c1d22}
+.icx-ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.icx b{display:block;margin-top:14px;font-size:16px;font-weight:600;letter-spacing:-.02em}
+.icx-v{display:block;margin-top:4px;font-size:22px;font-weight:700;letter-spacing:-.035em;color:var(--butter)}
+.icx-s{display:block;margin-top:4px;font-size:13px;color:var(--mute-s)}
+.icx--ig{width:168px}
+.icx--ig .icx-ph{aspect-ratio:9/16}
+.icg-n{margin-top:22px;font-size:13px;line-height:1.7;color:var(--mute-s)}
+@media (hover:hover){.icx:hover img{transform:scale(1.04)}.icx:hover b{text-decoration:underline;text-underline-offset:4px}}
+.mtd{width:100%;border-collapse:collapse;table-layout:fixed;border-top:1px solid currentColor}
+.mtd th,.mtd td{text-align:left;vertical-align:top;padding:22px 24px 22px 0;border-bottom:1px solid var(--line-d);font-size:17px;line-height:1.6;font-weight:500}
+.mtd thead th{font-size:clamp(26px,2.4vw,40px);font-weight:700;letter-spacing:-.045em;line-height:1.2}
+.mtd tbody th{font-size:14px;font-weight:600;opacity:.75}
+.mtd td b{color:var(--navy);font-weight:700}
+.mtd td:first-child,.mtd tbody th{width:25%}
+@media (max-width:860px){
+  /* 아이폰 사파리는 안이 모두 absolute 인 그리드 칸의 aspect-ratio 를 0 높이로 접는다 → 같은 4:5 를 높이로 직접 적는다(양옆 여백 20px씩) */
+  main[data-svc="influencer"] .sv-media{aspect-ratio:auto;height:calc((100vw - 40px) * 1.25)}
+  .icg-r{grid-template-columns:1fr;gap:16px;padding:24px 0 22px}
+  .icg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  .icg-h span{margin-top:0}
+  .icg-s{gap:14px;margin:0 -20px;padding:0 20px 10px;scroll-padding-left:20px;scrollbar-width:none}
+  .icg-s::-webkit-scrollbar{display:none}
+  .icx{width:228px}
+  .icx--ig{width:132px}
+  .icx-v{font-size:19px}
+  .mtd th,.mtd td{padding:14px 12px 14px 0;font-size:15px;line-height:1.55}
+  .mtd thead th{font-size:22px}
+  .mtd td:first-child,.mtd tbody th{width:23%}
+  .mtd tbody th{font-size:13px}
+}

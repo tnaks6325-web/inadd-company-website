@@ -13,6 +13,7 @@ import oliveyoung from './svc-oliveyoung.gen.html?raw'
 import ppl from './svc-ppl.gen.html?raw'
 import product from './svc-product.gen.html?raw'
 import { SvcCases } from './svc-cases'
+import { InfluencerCases } from './svc-influencer-cases'
 import { SVC_TERMS } from '../svc-terms'
 import { VaultCards } from '../svc-performance'
 import { ViralBackdrop, ViralPhones } from '../viral-phones'
@@ -25,7 +26,7 @@ import { PplOnAir } from '../ppl-onair'
 export type SvcKey = 'subscription' | 'performance' | 'viral' | 'influencer' | 'seeding' | 'review' | 'oliveyoung' | 'ppl' | 'product'
 const BODY: Record<SvcKey, string> = { subscription, performance, viral, influencer, seeding, review, oliveyoung, ppl, product }
 
-const V = '20261223a'
+const V = '20261223b'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -33,7 +34,7 @@ const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 const HERO: Partial<Record<SvcKey, { el: () => any; css: string; js: string }>> = {
   performance: { el: () => <VaultCards />, css: '/static/performance.css?v=20261027p', js: '/static/pm-hero-vault.js?v=20261019b' },
   viral: { el: () => <><ViralBackdrop /><ViralPhones /></>, css: '/static/viral-phones.css?v=20261027q', js: '/static/viral-phones.js?v=20261020a' },
-  influencer: { el: () => <InfluencerPhones />, css: '/static/influencer-phones.css?v=20261027q', js: '/static/influencer-phones.js?v=20261019a' },
+  influencer: { el: () => <InfluencerPhones />, css: '/static/influencer-phones.css?v=20261223b', js: '/static/influencer-phones.js?v=20261019a' },
   seeding: { el: () => <SeedSearch />, css: '/static/seeding-search.css?v=20261027q', js: '/static/seeding-search.js?v=20261020m' },
   review: { el: () => <ReviewCompare />, css: '/static/review-compare.css?v=20261027q', js: '/static/review-compare.js?v=20261021c' },
   oliveyoung: { el: () => <OyShelf />, css: '/static/oy-shelf.css?v=20261027p', js: '/static/oy-shelf.js?v=20261021h' },
@@ -76,10 +77,11 @@ export const renewalSvcBody = { 'data-nav': 'services', 'data-float-cta': '' }
 
 export const RenewalSvcPage = ({ k }: { k: SvcKey }) => {
   const H = HERO[k]
-  const parts = BODY[k].split(/(<!--svc-hero-->|<!--svc-cases-->|<!--svc-terms-lead-->|<!--svc-terms-->)/)
+  const parts = BODY[k].split(/(<!--svc-hero-->|<!--svc-cases-->|<!--svc-infl-cases-->|<!--svc-terms-lead-->|<!--svc-terms-->)/)
   const SLOT: Record<string, () => any> = {
     '<!--svc-hero-->': () => (H ? H.el() : ''),
     '<!--svc-cases-->': () => <SvcCases />,
+    '<!--svc-infl-cases-->': () => <InfluencerCases />,
     '<!--svc-terms-lead-->': () => <TermsLead k={k} />,
     '<!--svc-terms-->': () => <TermsBody k={k} />,
   }

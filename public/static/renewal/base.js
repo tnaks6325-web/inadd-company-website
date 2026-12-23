@@ -257,6 +257,9 @@
   // 메일 '@' 뒤 도메인 추천·오타 안내, 연락처 하이픈 자동. 문의 페이지(contact.html) 자체에서는 만들지 않음(그 페이지의 전체 양식을 씀).
   // 시안이라 보내기를 눌러도 아무것도 보내지 않음. 닫았다 다시 열어도 적던 내용은 남고, 보낸 뒤에만 비움.
   const QC_SVC = ['마케팅팀 구독', ...D.packages.map(p => p.name), '퍼포먼스 마케팅', '바이럴 마케팅', '인플루언서·유튜브', '체험단', '고객 리뷰', '올리브영', 'PPL', '제품 콘텐츠 제작', '미디어 믹스', '기타'];
+  // 서비스 페이지에서 연 문의 창(2026-12-23, 우선 인플루언서만): 관심 서비스를 미리 표시하고 연락처를 접힌 칸 밖으로 꺼낸다.
+  // 관심 서비스가 접힌 칸 안에 있어 인플루언서 문의 대부분이 '서비스 미선택'으로 들어오던 문제
+  const QC_PAGE = { influencer: { pick: '인플루언서·유튜브', phone: true, msg: '제품 링크, 생각하시는 예산, 원하는 시기를 적어 주시면 후보를 더 빨리 추려 드립니다. 한 줄도 괜찮습니다.' } };
   const QC_DOM = ['naver.com', 'gmail.com', 'daum.net', 'hanmail.net', 'nate.com', 'kakao.com'];
   const TICK = '<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function quick(lenis) {
@@ -318,14 +321,30 @@
     const justOpened = () => performance.now() - openedAt < OPEN_GUARD_MS;
     // pick: 어느 상품에서 눌렀는지(링크의 data-qc-pick) — 관심 서비스에 미리 체크. 다른 상품에서 다시 열면 앞서 자동으로 켠 것만 끔
     let picked = null;
-    function pickSvc(name) {
+    function pickSvc(name, quiet) {
       const f = name && $$('input[name="service"]', form).find(x => x.value === name); if (!f) return;
       if (picked && picked !== f) picked.checked = false;
-      f.checked = true; picked = f;
+      f.checked = true; picked = f; showPicked();
+      if (quiet) return;
       more.classList.add('open'); $('.qc-more-t', more).setAttribute('aria-expanded', 'true');
     }
+    // 고른 서비스를 접힌 줄에 글로 보여 줌 — 자동으로 표시한 것도 손님이 보고 바꿀 수 있게
+    const PG = QC_PAGE[($('main[data-svc]') || { dataset: {} }).dataset.svc];
+    function showPicked() {
+      if (!PG) return;
+      const on = $$('input[name="service"]:checked', form).map(x => x.value);
+      $('.qc-more-t small', form).textContent = on.length ? `관심 서비스: ${on.join(', ')}` : '(선택)';
+    }
+    if (PG) {
+      const ph = $('#qc-phone').closest('.qc-f');
+      $('label', ph).insertAdjacentHTML('beforeend', '<small>(선택) 적어 주시면 더 빨리 연락드립니다</small>');
+      if (PG.phone) $('[data-qc-more]').before(ph);
+      $('#qc-msg').placeholder = PG.msg;
+      form.addEventListener('change', e => { if (e.target.name === 'service') showPicked(); });
+    }
     function open(pick) {
-      pickSvc(pick);
+      // 한 번 자동으로 표시한 뒤 손님이 끄면 다시 켜지 않음(접수가 끝나면 처음부터)
+      if (pick) pickSvc(pick); else if (PG && !picked) pickSvc(PG.pick, true);
       clearTimeout(hideT);
       if (isOpen) return; isOpen = true; openedAt = performance.now();
       // 휴대폰 뒤로 키·아이폰 가장자리 밀기 = 창 닫기(2026-11-23). 열 때 같은 주소로 기록 한 칸을 쌓고, 뒤로 가면(popstate) 그 칸이 빠지며 창만 닫힘
@@ -415,7 +434,7 @@
     form.addEventListener('input', feClear); form.addEventListener('change', feClear);
 
     const showDone = () => {
-      form.reset(); sug.innerHTML = ''; more.classList.remove('open');
+      form.reset(); sug.innerHTML = ''; more.classList.remove('open'); picked = null; showPicked();
       $$('[data-qc-fe]', form).forEach(p => { p.hidden = true; }); $$('[aria-invalid]', form).forEach(f => { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
       form.hidden = true; done.hidden = false; box.scrollTop = 0;
       gsap.fromTo(done, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' });
