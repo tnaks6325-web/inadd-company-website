@@ -164,7 +164,8 @@
   /* 2026-11-23: 11vw 이면 412px 폭에서 '통째로'·'만듭니다.'·'각인'이 한 단어 줄로 떨어짐 → 10vw. PPL 은 끝 두 단어를 .nw 로 묶고, 올리브영은 휴대폰 전용 줄 나눔(svc-data-2 titleMo → svc.js) — SplitText 로 쪼갠 제목에는 text-wrap:balance·&nbsp; 가 듣지 않음 */
   .sv-title{font-size:clamp(34px,10vw,56px)}
   .sv-sub{font-size:16px}
-  .sv-media{min-height:0;aspect-ratio:4/5}
+  /* 4:5 를 높이로 직접 적는다(양옆 여백 20px씩). 아이폰 사파리는 안이 모두 absolute 인 그리드 칸의 aspect-ratio 를 0 높이로 접어 첫 화면 그림이 안 보였다 */
+  .sv-media{min-height:0;height:calc((100vw - 40px) * 1.25)}
   .sv-hero.has-real{grid-template-columns:1fr}
   .kpis{grid-template-columns:1fr 1fr}
   .kpis div:nth-child(3){border-left:0;padding-left:0}
@@ -271,8 +272,6 @@
 .mtd td b{color:var(--navy);font-weight:700}
 .mtd td:first-child,.mtd tbody th{width:25%}
 @media (max-width:860px){
-  /* 아이폰 사파리는 안이 모두 absolute 인 그리드 칸의 aspect-ratio 를 0 높이로 접는다 → 같은 4:5 를 높이로 직접 적는다(양옆 여백 20px씩) */
-  main[data-svc="influencer"] .sv-media{aspect-ratio:auto;height:calc((100vw - 40px) * 1.25)}
   .icg-r{grid-template-columns:1fr;gap:16px;padding:24px 0 22px}
   .icg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
   .icg-h span{margin-top:0}
