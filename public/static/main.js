@@ -775,20 +775,13 @@ function closeCallModal() {
       /* 회사소개서는 선택이 아니라 문의 접수 시 항상 함께 발송 */
       var wantsBrochure = !!payload.email;
       try {
-        var responses = await Promise.all([
-          fetch('/api/mail/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }),
-          fetch('/api/mail/brochure', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: payload.email, emailAgree: 'on' })
-          })
-        ]);
-        /* 소개서 발송 실패로 문의 접수까지 실패 처리하지 않는다 */
-        if (!responses[0].ok) throw new Error('mail failed');
+        /* 접수 한 번만 보낸다 — 손님에게 갈 접수 확인 + 회사소개서 메일 1통은 서버가 withBrochure 표시를 보고 보냄 */
+        var response = await fetch('/api/mail/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({}, payload, { withBrochure: true }))
+        });
+        if (!response.ok) throw new Error('mail failed');
       } catch (err) {
         releaseSubmit();
         if (errBox) {

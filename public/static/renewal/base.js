@@ -2,7 +2,7 @@
 // 관성 스크롤, 줄 단위 제목 등장, 구역마다 바탕색 전환, 시안 페이지끼리 이동.
 // 페이지는 SITE.boot(ctx => { ... }) 안에서 자기 연출만 만든다. 바탕색 전환·위치 계산은 그 뒤에 여기서 한 번에 한다.
 // 필요한 것: gsap, ScrollTrigger, SplitText, Lenis, common/data.js(window.INAD) 를 먼저 불러올 것.
-// 운영 홈페이지(2026-11-06 이식): window.INAD_LIVE 가 켜진 페이지는 링크를 실제 주소로 그대로 열고, 간편 문의 창은 실제로 접수한다(/api/mail/contact·brochure).
+// 운영 홈페이지(2026-11-06 이식): window.INAD_LIVE 가 켜진 페이지는 링크를 실제 주소로 그대로 열고, 간편 문의 창은 실제로 접수한다(/api/mail/contact).
 (() => {
   const LIVE = !!window.INAD_LIVE;
   const D = window.INAD, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -439,7 +439,7 @@
       form.hidden = true; done.hidden = false; box.scrollTop = 0;
       gsap.fromTo(done, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' });
     };
-    // 운영: 문의 접수 + 회사소개서 발송을 같이 보내고, 문의 접수가 성공한 뒤에만 네이버 광고 전환을 센다(소개서 실패로 접수를 실패 처리하지 않음).
+    // 운영: 문의 접수 한 번만 보낸다(손님에게 갈 접수 확인 + 회사소개서 메일 1통은 서버가 withBrochure 표시를 보고 보냄). 접수가 성공한 뒤에만 네이버 광고 전환을 센다.
     // 연타로 같은 문의가 여러 번 가지 않게 접수 중에는 버튼을 막는다. 실패하면 적은 내용은 그대로 두고 버튼 위에 안내.
     const err = $('[data-qc-err]'), send = $('.qc-act .qc-send'), sendHTML = send.innerHTML; let busy = false;
     // 열자마자 '보내기'에 닿은 누름은 전송·빈칸 검사로 넘기지 않음(위 OPEN_GUARD_MS 설명)
@@ -454,7 +454,7 @@
       if (services.length) payload.services = services.join(', ');
       const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       try {
-        const [res] = await Promise.all([post('/api/mail/contact', payload), post('/api/mail/brochure', { email: payload.email, emailAgree: 'on' }).catch(() => null)]);
+        const res = await post('/api/mail/contact', { ...payload, withBrochure: true });
         if (!res.ok) throw new Error('mail failed');
       } catch (x) {
         busy = false; send.disabled = false; send.innerHTML = sendHTML; err.hidden = false;

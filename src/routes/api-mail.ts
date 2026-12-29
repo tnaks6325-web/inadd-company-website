@@ -1,8 +1,8 @@
 /**
  * Brevo Mail API — 상담 폼 이메일 발송
  *
- * POST /api/mail/contact   (일반 상담 - 에이전시/브랜드)
- * POST /api/mail/brochure  (회사소개서 요청)
+ * POST /api/mail/contact   (일반 상담 - 에이전시/브랜드 → 직원 알림. withBrochure 표시가 있으면 손님에게 접수 확인 + 회사소개서 메일 1통)
+ * POST /api/mail/brochure  (회사소개서 요청 — 지금 화면은 부르지 않는다. 예전 화면 스크립트를 기억한 방문자용)
  * POST /api/mail/estimate  (마케팅팀 구독 견적 조합 → 상담 신청 + 손님에게 조합 내역 메일)
  */
 
@@ -249,6 +249,8 @@ export function internalTemplate(title: string, rows: { label: string; value: st
    headline : "회사소개서를\n보내드립니다." (줄바꿈 \n → <br>)
    bodyText : 헤더 서브 문구 (줄바꿈 \n → <br>)
    tags     : 서비스 태그 배열
+   inquiry  : 문의를 남긴 손님에게 보낼 때만 — 인사말이 bodyText 를 대신하고 '접수하신 내용' 표가 붙는다
+              (intro·table 은 부르는 쪽에서 escape 한 HTML). 없으면 소개서만 보내는 메일 그대로다.
 ───────────────────────────────────────────── */
 /* 소개서는 자체 호스팅 페이지 사용 — 드라이브 권한/HTML 소스 노출 문제 회피 */
 const PROFILE_URL = 'https://www.inadcompany.co.kr/company-profile'
@@ -260,13 +262,36 @@ function brochureReplyTemplate(
   bodyText: string,
   tags: string[],
   footerAddress: string,
-  contactEmail: string
+  contactEmail: string,
+  inquiry?: { intro: string; table: string }
 ): string {
   const safePdfUrl = /^https?:\/\//i.test(pdfUrl) ? escapeHtml(pdfUrl) : '#'
   const safeDownloadUrl = /^https?:\/\//i.test(downloadUrl) ? escapeHtml(downloadUrl) : '#'
   const safeFooterAddress = escapeHtml(footerAddress)
   const safeContactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ? escapeHtml(contactEmail) : ''
   tags = tags.map(escapeHtml)
+  const buttonSide = inquiry ? 18 : 26
+  const links = [
+    `<a href="tel:010-9186-9944" style="font-size:12px;color:#285CCC;text-decoration:none;">📞 010-9186-9944</a>`,
+    `<a href="mailto:${safeContactEmail}" style="font-size:12px;color:#285CCC;text-decoration:none;">✉ ${safeContactEmail}</a>`,
+    `<a href="https://www.inadcompany.co.kr" style="font-size:12px;color:#285CCC;text-decoration:none;">🌐 inadcompany.co.kr</a>`,
+  ]
+  // 접수 메일은 좁은 화면에서 줄이 넘어가게, 소개서 메일은 원래 표 그대로
+  const contacts = inquiry
+    ? `<p style="margin:0;font-size:12px;line-height:1.9;">${links.map(a => `<span style="display:inline-block;margin-right:14px;white-space:nowrap;">${a}</span>`).join(' ')}</p>`
+    : `<table cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding-right:16px;">
+                    ${links[0]}
+                  </td>
+                  <td style="padding-right:16px;">
+                    ${links[1]}
+                  </td>
+                  <td>
+                    ${links[2]}
+                  </td>
+                </tr>
+              </table>`
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -274,7 +299,7 @@ function brochureReplyTemplate(
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>인애드컴퍼니 회사소개서</title>
 </head>
-<body style="margin:0;padding:0;background:#F1F1F1;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
+<body style="margin:0;padding:0;background:#F1F1F1;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;${inquiry ? 'word-break:keep-all;' : ''}">
 
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F1;padding:40px 16px;">
   <tr><td align="center">
@@ -292,12 +317,12 @@ function brochureReplyTemplate(
           ${escapeHtml(headline).replace(/\n/g, '<br>')}
         </h1>
         <p style="margin:16px 0 0;font-size:14px;color:#6E6E6E;line-height:1.7;">
-          ${escapeHtml(bodyText).replace(/\n/g, '<br>')}
+          ${inquiry ? inquiry.intro : escapeHtml(bodyText).replace(/\n/g, '<br>')}
         </p>
       </td>
     </tr>
 
-    <!-- ── 로고 마크 (헤더와 액션 사이 여백을 채우는 시각 앵커) ── -->
+${inquiry ? inquiry.table : ''}    <!-- ── 로고 마크 (헤더와 액션 사이 여백을 채우는 시각 앵커) ── -->
     <tr>
       <td style="background:#FFFFFF;padding:26px 40px 24px;text-align:center;">
         <img src="https://www.inadcompany.co.kr/static/logo.png" alt="인애드컴퍼니"
@@ -309,19 +334,19 @@ function brochureReplyTemplate(
     <!-- ── 액션 버튼 2종 (소개서 다운로드 / 포트폴리오) ── -->
     <tr>
       <td style="background:#FFFFFF;padding:0 40px 36px;text-align:center;">
-        <p style="margin:0 0 22px;font-size:13px;color:#6E6E6E;line-height:1.7;">담당자가 확인 후 회신드릴 예정입니다.<br>그동안 소개서와 캠페인 사례를 살펴보세요.</p>
+        <p style="margin:0 0 22px;font-size:13px;color:#6E6E6E;line-height:1.7;">${inquiry ? '회신을 기다리시는 동안 소개서와 캠페인 사례를 살펴보세요.' : '담당자가 확인 후 회신드릴 예정입니다.<br>그동안 소개서와 캠페인 사례를 살펴보세요.'}</p>
 
         <table cellpadding="0" cellspacing="0" align="center">
           <tr>
             <td style="padding-right:10px;">
               <a href="${PROFILE_URL}/download"
-                 style="display:inline-block;padding:14px 26px;background:linear-gradient(180deg,#33343A 0%,#1D1E22 100%);color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;border-radius:10px;white-space:nowrap;">
+                 style="display:inline-block;padding:14px ${buttonSide}px;background:linear-gradient(180deg,#33343A 0%,#1D1E22 100%);color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;border-radius:10px;white-space:nowrap;">
                 소개서 다운로드
               </a>
             </td>
             <td style="padding-left:10px;">
               <a href="https://www.inadcompany.co.kr/works"
-                 style="display:inline-block;padding:13px 26px;background:#FFFFFF;border:1px solid rgba(26,31,46,0.18);color:#33343A;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px;white-space:nowrap;">
+                 style="display:inline-block;padding:13px ${buttonSide}px;background:#FFFFFF;border:1px solid rgba(26,31,46,0.18);color:#33343A;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px;white-space:nowrap;">
                 포트폴리오 보기
               </a>
             </td>
@@ -347,25 +372,13 @@ function brochureReplyTemplate(
                 대표 : 김수만<br>
                 ${safeFooterAddress}
               </p>
-              <table cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="padding-right:16px;">
-                    <a href="tel:010-9186-9944" style="font-size:12px;color:#285CCC;text-decoration:none;">📞 010-9186-9944</a>
-                  </td>
-                  <td style="padding-right:16px;">
-                    <a href="mailto:${safeContactEmail}" style="font-size:12px;color:#285CCC;text-decoration:none;">✉ ${safeContactEmail}</a>
-                  </td>
-                  <td>
-                    <a href="https://www.inadcompany.co.kr" style="font-size:12px;color:#285CCC;text-decoration:none;">🌐 inadcompany.co.kr</a>
-                  </td>
-                </tr>
-              </table>
+              ${contacts}
             </td>
           </tr>
         </table>
         <hr style="border:none;border-top:1px solid rgba(26,31,46,0.09);margin:20px 0 16px;">
         <p style="margin:0;font-size:11px;color:#A5A5AB;line-height:1.7;text-align:center;">
-          본 메일은 inadcompany.co.kr 문의 폼을 통해 자동 발송되었습니다.<br>
+          본 메일은 inadcompany.co.kr 문의 폼을 통해 자동 발송되었습니다.<br>${inquiry ? '\n          본인이 문의하지 않으셨다면 이 메일은 무시하셔도 됩니다.<br>' : ''}
           수신을 원하지 않으시면 <a href="mailto:${safeContactEmail}?subject=수신거부" style="color:#9A9AA0;text-decoration:underline;">수신 거부</a>를 요청해 주세요.
         </p>
       </td>
@@ -384,11 +397,17 @@ function brochureReplyTemplate(
 ───────────────────────────────────────────── */
 mail.post('/contact', async (c) => {
   try {
-    const data = await c.req.json() as Record<string, string>
+    // withBrochure 는 화면과 이 길 사이의 신호일 뿐이다 — 백업·인트라넷·직원 메일에는 넘기지 않는다
+    const { withBrochure, ...data } = await c.req.json() as Record<string, any>
     const leadKey = await backupLead(c.env, 'contact', data)
     // 인트라넷에도 쌓는다(회신 담당자 배치·리드 관리). 응답·메일을 기다리게 하지 않고, 실패해도 접수는 그대로 진행한다.
     const toIntranet = forwardInquiryToIntranet(c.env, leadKey, data)
     try { c.executionCtx.waitUntil(toIntranet) } catch { await toIntranet }
+    // 표시가 없으면 손님 메일을 보내지 않는다 — 예전 화면 스크립트를 기억한 방문자는 /brochure 를 따로 부르므로 두 통이 된다
+    if (withBrochure === true) {
+      const toCustomer = sendContactReceipt(c.env, leadKey, data)
+      try { c.executionCtx.waitUntil(toCustomer) } catch { await toCustomer }
+    }
     const basics = inquiryBasics(data)
     await sendMail(
       c.env,
@@ -510,6 +529,121 @@ export function estimateReplyTemplate(est: Estimate, company: string, footerAddr
 </html>`
 }
 
+async function readFooterAddress(kv: KVNamespace): Promise<string> {
+  const parts = await Promise.all([kvGet(kv, 'about_address'), kvGet(kv, 'about_address_detail')])
+  return parts.filter(Boolean).join(', ')
+}
+
+/* ─────────────────────────────────────────────
+   손님용 문의 접수 + 회사소개서 메일 1통 (/contact) — 모양·문구는 대표 승인본 그대로
+   누구나 남의 주소를 적어 보낼 수 있으므로, 적어 낸 글은 링크를 지우고 길이를 잘라 싣는다.
+───────────────────────────────────────────── */
+const LINK_OMITTED = '(링크 생략)'
+const DOT = '[.。．｡]'
+// 도메인 한 마디. 한글 마디와 그 밖의 글자 마디를 나눠, 주소 앞에 붙여 쓴 한글("사이트는abc.com")은 남긴다.
+// 앞 갈래는 한글이 꼭 있어야 한다 — 숫자·하이픈만인 마디가 두 갈래에 다 맞으면 '1.1.1.…' 같은 글에서 서버가 멈춘다.
+const HOST_LABEL = '(?:[0-9-]*\\p{Script=Hangul}[\\p{Script=Hangul}0-9-]*|(?:(?!\\p{Script=Hangul})[\\p{L}\\p{M}\\p{N}_\\u200C\\u200D-])+)'
+const LINK_PATTERN = new RegExp([
+  '[a-z][a-z0-9+.-]*:\\/\\/\\S*',
+  '(?<![a-z])(?:mailto|tel|sms):\\S+', // 'Hotel:서울' 같은 평범한 말은 남긴다
+  `www${DOT}\\S+`,
+  // 주소만 적은 도메인(메일 주소 포함)
+  `(?:[a-z0-9._%+-]+@)?(?:${HOST_LABEL}${DOT})+(?:xn--[a-z0-9-]+|[a-z]{2,24}|(?:한국|닷컴|닷넷)(?!\\p{L}))(?![a-z0-9_-])(?::\\d+)?(?:[/?#]\\S*)?`,
+  '(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?!\\.?\\d)(?::\\d+)?(?:[/?#]\\S*)?',
+].join('|'), 'giu')
+
+// 링크를 찾기 전에 읽는 최대 글자 수 — 아주 긴 입력에 서버 시간을 쓰지 않게
+const RECEIPT_SCAN = 2000
+const firstChars = (text: string, max: number) => Array.from(text).slice(0, max).join('')
+
+function receiptText(value: unknown): { text: string; cut: boolean } {
+  const raw = String(value ?? '')
+  const head = firstChars(raw.slice(0, RECEIPT_SCAN * 2), RECEIPT_SCAN)
+  const text = head
+    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
+    .replace(/\t/g, ' ')
+    // 제어 문자와 보이지 않는 문자를 먼저 빼야 그 사이에 숨긴 주소도 잡힌다
+    .replace(/(?!\n)\p{Cc}|[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu, '')
+    .replace(LINK_PATTERN, LINK_OMITTED)
+    .trim()
+  return { text, cut: head.length < raw.length }
+}
+
+const receiptLine = (value: unknown, max: number) => firstChars(receiptText(value).text.replace(/\s+/g, ' '), max).trim()
+
+function receiptCompany(data: Record<string, unknown>): string {
+  return [data.company, data.brand].map(v => receiptLine(v, 100)).find(v => v && !FILLER_COMPANY.includes(v.toLowerCase())) || ''
+}
+
+export function contactReceiptSubject(data: Record<string, unknown>): string {
+  const company = firstChars(receiptCompany(data), 60).trim()
+  return `[인애드컴퍼니] ${company ? company + ' ' : ''}문의 접수 확인의 건`
+}
+
+// 회사소개서 메일과 같은 틀에 인사말과 '접수하신 내용' 표를 얹는다
+export function contactReceiptTemplate(data: Record<string, unknown>, headline: string, footerAddress: string, contactEmail: string, receivedAt: number): string {
+  const name = receiptLine(data.name, 50)
+  const position = receiptLine(data.position, 50)
+  const greeting = name ? [name, position].filter(Boolean).join(' ') + '님' : '담당자님'
+  const services = firstChars(readableValue(receiptText(data.services).text, RECEIPT_SCAN * 2, true), 200)
+  const { text, cut } = receiptText(data.message)
+  const shown = firstChars(text, 300)
+  const message = shown && (cut || shown.length < text.length) ? shown.trimEnd() + '…' : shown
+  const k = new Date(receivedAt + 9 * 60 * 60 * 1000)
+  const received = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${k.toISOString().slice(11, 16)}`
+  const rows = [['접수일', received], ['회사', receiptCompany(data)], ['관심 서비스', services], ['문의 내용', message]]
+    .filter(([, value]) => value)
+  const cells = rows.map(([label, value], i) => {
+    const bottom = i === rows.length - 1 ? 18 : 6
+    return `<tr><td style="width:84px;padding:6px 0 ${bottom}px 20px;font-size:13px;line-height:1.7;color:#6E6E6E;vertical-align:top;">${label}</td><td style="padding:6px 20px ${bottom}px 8px;font-size:13px;line-height:1.7;color:#1A1F2E;overflow-wrap:anywhere;word-break:break-word;">${escapeHtml(value).replace(/\n/g, '<br>')}</td></tr>`
+  }).join('')
+  const table = `
+    <!-- 접수하신 내용 -->
+    <tr>
+      <td style="background:#FFFFFF;padding:4px 40px 8px;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7F9;border-radius:10px;">
+          <tr><td colspan="2" style="padding:18px 20px 6px;font-size:14px;font-weight:700;color:#1A1F2E;">접수하신 내용</td></tr>
+          ${cells}
+        </table>
+      </td>
+    </tr>
+
+`
+  const intro = `안녕하세요, ${escapeHtml(greeting)}. 문의해 주셔서 감사합니다.<br>1영업일 이내 담당자가 이 메일 주소로 회신드리겠습니다.`
+  // 소개서 주소·본문·태그는 틀이 화면에 쓰지 않거나 인사말이 대신하므로 비워 둔다
+  return brochureReplyTemplate('', '', headline, '', [], footerAddress, contactEmail, { intro, table })
+}
+
+// 받는 사람은 정확히 한 명 — 쉼표·세미콜론·공백·꺾쇠가 섞이면 보내지 않는다
+const SINGLE_EMAIL = /^[^\s,;<>@\p{Cc}]+@[^\s,;<>@\p{Cc}]+\.[^\s,;<>@\p{Cc}]+$/u
+
+// 접수 백업 키에서 만든 UUID 모양의 중복 발송 방지 키
+async function idempotencyKeyFrom(seed: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed))
+  const h = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+// 실패해도 접수에는 영향이 없다. 로그에는 주소·내용을 남기지 않는다(공급자 오류 문구에 주소가 섞일 수 있어 상태 번호만).
+async function sendContactReceipt(env: Bindings, leadKey: string, data: Record<string, unknown>): Promise<void> {
+  try {
+    const receivedAt = Date.now()
+    const email = typeof data.email === 'string' ? data.email.trim() : ''
+    if (email.length > 254 || !SINGLE_EMAIL.test(email)) return
+    // 큰 제목은 관리자 '소개서 메일'의 값을 그대로 쓴다
+    const [headline, footerAddress] = await Promise.all([kvGet(env.ADMIN_KV, 'brochure_mail_headline'), readFooterAddress(env.ADMIN_KV)])
+    await sendMailTo(
+      env,
+      email,
+      contactReceiptSubject(data),
+      contactReceiptTemplate(data, headline!, footerAddress, env.MAIL_REPLY_TO || env.RESEND_TO || '', receivedAt),
+      await idempotencyKeyFrom(leadKey),
+    )
+  } catch (e: any) {
+    console.error('[mail/contact] 접수 확인 메일 실패', String(e?.message).match(/^메일 발송 실패: (\d{3})/)?.[1] || '')
+  }
+}
+
 /* ─────────────────────────────────────────────
    API 라우트 — 마케팅팀 구독 견적 조합 상담 신청
    금액은 손님 화면 값을 믿지 않고 고른 항목으로 다시 계산한다.
@@ -552,15 +686,12 @@ mail.post('/estimate', async (c) => {
 
     // 손님 메일은 실패해도 접수는 성공으로 둔다(회사 알림·백업이 우선)
     const toCustomer = (async () => {
-      const [rawAddress, rawAddressDetail] = await Promise.all([
-        kvGet(c.env.ADMIN_KV, 'about_address'),
-        kvGet(c.env.ADMIN_KV, 'about_address_detail'),
-      ])
+      const footerAddress = await readFooterAddress(c.env.ADMIN_KV)
       await sendMailTo(
         c.env,
         email,
         `[인애드컴퍼니] ${company} 마케팅 팀구독 견적 조합 내역`,
-estimateReplyTemplate(est, company, [rawAddress, rawAddressDetail].filter(Boolean).join(', '), c.env.MAIL_REPLY_TO || c.env.RESEND_TO || '', source)
+        estimateReplyTemplate(est, company, footerAddress, c.env.MAIL_REPLY_TO || c.env.RESEND_TO || '', source)
       )
     })().catch((e: any) => console.error('[mail/estimate] 손님 메일 실패', e?.message || e))
     try { c.executionCtx.waitUntil(toCustomer) } catch { await toCustomer }
