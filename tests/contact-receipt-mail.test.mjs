@@ -161,6 +161,26 @@ test('Korean text around a link and ordinary numbers or sentences are kept', () 
   assert.equal(listOf(render({ message: plain }))[1], `문의 내용: ${plain}`)
 })
 
+test('crafted text cannot make link removal slow', () => {
+  const full = unit => unit.repeat(Math.ceil(2000 / unit.length)).slice(0, 2000)
+  const units = ['1.', '123.', '1.1.1.1.', '-.', '1-.', '1。', '1', '-', '1-', 'a', 'a.', 'a-', 'a@', '1@', 'a.@',
+    '가', '가.', '가1.', '1가.', '1가', '가-', 'www.', 'www', ':', '/', '://', 'a:', 'a://', 'tel:', '.', ' ', '. ',
+    '_', '%', '+', 'a+', 'a_.', '。', 'a.co_', '.com_', 'xn--', '한국', 'é.', '\u200d', '😀.', 'a1-._%+@:/?# 가.']
+  const inputs = [...units.map(full), '1.'.repeat(999) + '1']
+  for (const message of inputs) {
+    const started = performance.now()
+    render({ message })
+    const spent = performance.now() - started
+    assert.ok(spent < 500, `${JSON.stringify(message.slice(0, 12))} x${message.length}: ${spent.toFixed(0)}ms`)
+  }
+})
+
+test('domains made of digit labels are still removed, plain numbers are kept', () => {
+  const shown = message => listOf(render({ message }))[1].replace('문의 내용: ', '')
+  for (const link of ['1.1.com', '010-1234.kr', '12가.com', '가12.com', '1.-.a1.io']) assert.equal(shown(link), '(링크 생략)', link)
+  for (const plain of ['1.2.3', '2026.12.29', '010-1234.5678', '1.'.repeat(30) + '1']) assert.equal(shown(plain), plain, plain)
+})
+
 test('the message shows at most 300 whole code points', () => {
   const shown = message => listOf(render({ message })).slice(1).join('\n').replace('문의 내용: ', '')
   const exact = 'a'.repeat(299) + '😀'

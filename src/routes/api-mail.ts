@@ -541,7 +541,8 @@ async function readFooterAddress(kv: KVNamespace): Promise<string> {
 const LINK_OMITTED = '(링크 생략)'
 const DOT = '[.。．｡]'
 // 도메인 한 마디. 한글 마디와 그 밖의 글자 마디를 나눠, 주소 앞에 붙여 쓴 한글("사이트는abc.com")은 남긴다.
-const HOST_LABEL = '(?:[\\p{Script=Hangul}0-9-]+|(?:(?!\\p{Script=Hangul})[\\p{L}\\p{M}\\p{N}_\\u200C\\u200D-])+)'
+// 앞 갈래는 한글이 꼭 있어야 한다 — 숫자·하이픈만인 마디가 두 갈래에 다 맞으면 '1.1.1.…' 같은 글에서 서버가 멈춘다.
+const HOST_LABEL = '(?:[0-9-]*\\p{Script=Hangul}[\\p{Script=Hangul}0-9-]*|(?:(?!\\p{Script=Hangul})[\\p{L}\\p{M}\\p{N}_\\u200C\\u200D-])+)'
 const LINK_PATTERN = new RegExp([
   '[a-z][a-z0-9+.-]*:\\/\\/\\S*',
   '(?<![a-z])(?:mailto|tel|sms):\\S+', // 'Hotel:서울' 같은 평범한 말은 남긴다
