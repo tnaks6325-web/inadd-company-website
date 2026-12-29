@@ -89,7 +89,8 @@ const contactExpected = { companyBrand: 'FAKE_COMPANY_782 · FAKE_BRAND_782', se
 const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 90만 원(부가세 별도, 견적 조합)', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
 
 test('contact handler shares only basic info with staff while preserving backup and forwarding', async t => {
-  const { response, mails, receipts, leads, forwarded } = await submit(t, 'contact', contact)
+  // 화면이 보내는 모양(표시 포함) — 백업·인트라넷에는 표시 없이 그대로 남는다
+  const { response, mails, receipts, leads, forwarded } = await submit(t, 'contact', { ...contact, withBrochure: true })
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true })
   assert.equal(mails.length, 1)

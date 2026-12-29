@@ -15,32 +15,35 @@ const contact = {
   email: 'customer915@example.test', company: '가짜상사', services: '바이럴_마케팅, 체험단',
   message: '첫 줄 문의입니다\n둘째 줄 문의입니다',
 }
+// 지금 화면 스크립트가 보내는 모양: 문의 + 소개서 함께 보내기 표시
+const merged = { ...contact, withBrochure: true }
 const AT = Date.UTC(2026, 11, 29, 1, 20) // 한국시간 2026-12-29 10:20
 const ADDRESS = '가짜시 가짜구 1'
 const REPLY = 'reply@example.test'
-const SIGN = ['본인이 문의하지 않으셨다면 이 메일은 무시하셔도 됩니다.', '감사합니다.', '(주)인애드컴퍼니 드림']
-const HEAD = ['(주)인애드컴퍼니입니다.', '보내 주신 문의가 정상적으로 접수되었습니다.', '담당자가 내용을 확인한 뒤 이 메일 주소로 회신드리겠습니다.', '■ 접수하신 내용']
-const FOOTER = ['인애드컴퍼니 · 대표 김수만', ADDRESS, `문의 ${REPLY} · 010-9186-9944`, '본 메일은 inadcompany.co.kr 문의 접수에 따라 자동 발송되었습니다.']
+const HEADLINE = '문의가 접수되었습니다.\n회사소개서를 함께 보내드립니다.'
+const REPLY_WITHIN = '1영업일 이내 담당자가 이 메일 주소로 회신드리겠습니다.'
+const WAITING = '회신을 기다리시는 동안 소개서와 캠페인 사례를 살펴보세요.'
+const NOT_ME = '본인이 문의하지 않으셨다면 이 메일은 무시하셔도 됩니다.'
+const sha = text => createHash('sha256').update(text).digest('hex')
 
+const unescape = text => text.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
 function textLines(html) {
-  return html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/\s*\n\s*/g, ' ')
-    .replace(/<br\s*\/?>|<\/td>|<\/p>/g, '\n').replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+  return unescape(html.replace(/<head>[\s\S]*?<\/head>/, '').replace(/\s*\n\s*/g, ' ')
+    .replace(/<br\s*\/?>|<\/h1>|<\/td>|<\/p>/g, '\n').replace(/<[^>]*>/g, ''))
     .split('\n').map(line => line.replace(/[ \t]+/g, ' ').trim()).filter(Boolean)
 }
-const render = (data, at = AT) => contactReceiptTemplate(data, ADDRESS, REPLY, at)
-// 목록 부분(■ 접수하신 내용 다음부터 안내 문장 앞까지)
-const listOf = html => {
-  const lines = textLines(html)
-  return lines.slice(lines.indexOf('■ 접수하신 내용') + 1, lines.indexOf(SIGN[0]))
-}
+const render = (data, at = AT) => contactReceiptTemplate(data, HEADLINE, ADDRESS, REPLY, at)
+// '접수하신 내용' 표의 줄을 '이름: 값'으로
+const listOf = html => [...html.matchAll(/<tr><td style="width:84px;[^"]*">([^<]*)<\/td><td [^>]*>([\s\S]*?)<\/td><\/tr>/g)]
+  .map(([, label, value]) => `${label}: ${unescape(value.replace(/<br>/g, '\n'))}`)
+const greetingOf = html => textLines(html).find(line => line.startsWith('안녕하세요,'))
 
 async function submit(t, route, body, options = {}) {
-  const values = new Map([['contact_mail_recipients', JSON.stringify(staff)]])
+  const values = new Map([['contact_mail_recipients', JSON.stringify(staff)], ...Object.entries(options.kv || {})])
   const calls = []
   const pending = []
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    const request = { url: String(url), ...init, body: JSON.parse(init.body) }
+    const request = { url: String(url), ...init, raw: init.body, body: JSON.parse(init.body) }
     calls.push(request)
     if (request.url === 'https://api.brevo.com/v3/smtp/email') {
       const toStaff = request.body.subject.includes('[공식 문의]')
@@ -67,11 +70,16 @@ async function submit(t, route, body, options = {}) {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://website.example.test' }, body: JSON.stringify(body),
   }, env, { waitUntil: promise => pending.push(promise) })
   await Promise.all(pending)
-  const mails = calls.filter(call => call.url === 'https://api.brevo.com/v3/smtp/email').map(call => call.body)
+  const sent = calls.filter(call => call.url === 'https://api.brevo.com/v3/smtp/email')
+  const mails = sent.map(call => call.body)
   return {
     response, mails,
     receipts: mails.filter(mail => mail.subject.includes('문의 접수 확인의 건')),
     internal: mails.filter(mail => mail.subject.includes('[공식 문의]')),
+    // 바깥으로 나간 글자 그대로
+    staffRaw: sent.filter(call => call.body.subject.includes('[공식 문의]')).map(call => call.raw),
+    intranetRaw: calls.filter(call => call.url.startsWith('https://intranet.example.test')).map(call => call.raw),
+    leadRaw: [...values].filter(([key]) => key.startsWith('lead_')).map(([, value]) => value),
   }
 }
 
@@ -79,29 +87,33 @@ test('exact subject and text', () => {
   assert.equal(contactReceiptSubject(contact), '[인애드컴퍼니] 가짜상사 문의 접수 확인의 건')
   const html = render(contact)
   assert.deepEqual(textLines(html), [
-    '안녕하세요, 가짜이름 가짜직함님.', ...HEAD,
-    '- 접수일: 2026년 12월 29일 10:20',
-    '- 회사: 가짜상사',
-    '- 관심 서비스: 바이럴 마케팅, 체험단',
-    '- 문의 내용: 첫 줄 문의입니다', '둘째 줄 문의입니다',
-    ...SIGN, ...FOOTER,
+    'IN AD COMPANY', '문의가 접수되었습니다.', '회사소개서를 함께 보내드립니다.',
+    '안녕하세요, 가짜이름 가짜직함님. 문의해 주셔서 감사합니다.', REPLY_WITHIN,
+    '접수하신 내용',
+    '접수일', '2026년 12월 29일 10:20',
+    '회사', '가짜상사',
+    '관심 서비스', '바이럴 마케팅, 체험단',
+    '문의 내용', '첫 줄 문의입니다', '둘째 줄 문의입니다',
+    WAITING,
+    '소개서 다운로드', '포트폴리오 보기', '받기 전에 살펴보고 싶으시면 여기서 미리보기를 클릭해 주세요.',
+    'IN AD COMPANY', '대표 : 김수만', ADDRESS,
+    `📞 010-9186-9944 ✉ ${REPLY} 🌐 inadcompany.co.kr`,
+    '본 메일은 inadcompany.co.kr 문의 폼을 통해 자동 발송되었습니다.', NOT_ME, '수신을 원하지 않으시면 수신 거부를 요청해 주세요.',
   ])
   assert.match(html, /첫 줄 문의입니다<br>둘째 줄 문의입니다/)
-  assert.match(html, /background:#21306F/)
-  assert.match(html, /background:#EDEDED/)
-  assert.doesNotMatch(html, /border-radius:4px;">회사소개서|<a [^>]*display:inline-block/)
+  assert.match(html, /href="https:\/\/www\.inadcompany\.co\.kr\/company-profile\/download"/)
 })
 
 test('received time is Korean time without zero-padded month or day', () => {
-  assert.equal(listOf(render({}, Date.UTC(2026, 11, 31, 15, 5)))[0], '- 접수일: 2027년 1월 1일 00:05')
+  assert.equal(listOf(render({}, Date.UTC(2026, 11, 31, 15, 5)))[0], '접수일: 2027년 1월 1일 00:05')
 })
 
-test('empty values drop their line and the greeting falls back', () => {
-  assert.equal(textLines(render({ name: '가짜이름' }))[0], '안녕하세요, 가짜이름님.')
-  assert.equal(textLines(render({ position: '가짜직함' }))[0], '안녕하세요, 담당자님.')
+test('empty values drop their row and the greeting falls back', () => {
+  assert.equal(greetingOf(render({ name: '가짜이름' })), '안녕하세요, 가짜이름님. 문의해 주셔서 감사합니다.')
+  assert.equal(greetingOf(render({ position: '가짜직함' })), '안녕하세요, 담당자님. 문의해 주셔서 감사합니다.')
   const bare = { name: '  ', company: '', services: '', message: ' \n ' }
-  assert.equal(textLines(render(bare))[0], '안녕하세요, 담당자님.')
-  assert.deepEqual(listOf(render(bare)), ['- 접수일: 2026년 12월 29일 10:20'])
+  assert.equal(greetingOf(render(bare)), '안녕하세요, 담당자님. 문의해 주셔서 감사합니다.')
+  assert.deepEqual(listOf(render(bare)), ['접수일: 2026년 12월 29일 10:20'])
   assert.equal(contactReceiptSubject(bare), '[인애드컴퍼니] 문의 접수 확인의 건')
   assert.doesNotMatch(render({}), /undefined|null|미기재/)
 })
@@ -109,7 +121,7 @@ test('empty values drop their line and the greeting falls back', () => {
 test('filler company words are skipped in favour of the brand, or dropped', () => {
   const branded = { company: '없음', brand: '가짜브랜드' }
   assert.equal(contactReceiptSubject(branded), '[인애드컴퍼니] 가짜브랜드 문의 접수 확인의 건')
-  assert.ok(listOf(render(branded)).includes('- 회사: 가짜브랜드'))
+  assert.ok(listOf(render(branded)).includes('회사: 가짜브랜드'))
   const filler = { company: ' N/A ', brand: '개인' }
   assert.equal(contactReceiptSubject(filler), '[인애드컴퍼니] 문의 접수 확인의 건')
   assert.equal(listOf(render(filler)).length, 1)
@@ -117,9 +129,10 @@ test('filler company words are skipped in favour of the brand, or dropped', () =
 
 test('every value is HTML-escaped', () => {
   const x = '<b>"&\'</b>'
-  const html = contactReceiptTemplate({ name: x, position: x, company: x, services: x, message: x }, x, REPLY, AT)
+  const html = contactReceiptTemplate({ name: x, position: x, company: x, services: x, message: x }, x, x, REPLY, AT)
   assert.doesNotMatch(html, /<b>|<\/b>/)
-  assert.equal(html.split('&lt;b&gt;&quot;&amp;&#39;&lt;/b&gt;').length - 1, 6)
+  // 이름·직함·회사·서비스·내용 + 제목(headline)·바닥 주소
+  assert.equal(html.split('&lt;b&gt;&quot;&amp;&#39;&lt;/b&gt;').length - 1, 7)
 })
 
 const LINKS = [
@@ -137,18 +150,19 @@ test('links are removed from every field and from the subject', () => {
       const out = contactReceiptSubject(data) + textLines(render(data)).join('\n')
       assert.ok(out.includes('(링크 생략)'), `${key}: ${JSON.stringify(link)} not marked`)
       assert.doesNotMatch(out, /evil|악성사이트|123\.45/i, `${key}: ${JSON.stringify(link)} survived`)
+      assert.doesNotMatch(render(data), /evil|악성사이트|123\.45/i, `${key}: ${JSON.stringify(link)} left in markup`)
     }
   }
 })
 
 test('Korean text around a link and ordinary numbers or sentences are kept', () => {
-  assert.equal(listOf(render({ message: '사이트는evil.com입니다' }))[1], '- 문의 내용: 사이트는(링크 생략)입니다')
+  assert.equal(listOf(render({ message: '사이트는evil.com입니다' }))[1], '문의 내용: 사이트는(링크 생략)입니다')
   const plain = '예산은 1.5억입니다.감사합니다 연락처 010.1234.5678 버전 v2.0, No.1 (주)가짜 Co.,Ltd. Hotel:서울'
-  assert.equal(listOf(render({ message: plain }))[1], `- 문의 내용: ${plain}`)
+  assert.equal(listOf(render({ message: plain }))[1], `문의 내용: ${plain}`)
 })
 
 test('the message shows at most 300 whole code points', () => {
-  const shown = message => listOf(render({ message })).slice(1).join('\n').replace('- 문의 내용: ', '')
+  const shown = message => listOf(render({ message })).slice(1).join('\n').replace('문의 내용: ', '')
   const exact = 'a'.repeat(299) + '😀'
   assert.equal(shown(exact), exact)
   assert.equal(shown(exact + 'tail'), exact + '…')
@@ -167,15 +181,16 @@ test('the message shows at most 300 whole code points', () => {
 
 test('other fields are bounded and the subject carries no control characters', () => {
   const long = '긴'.repeat(5000)
-  const html = render({ name: long, position: long, company: long, services: long })
-  assert.ok(textLines(html).join('').length < 900)
+  const size = data => textLines(render(data)).join('').length
+  // 이름 50 + 직함 50 + 회사 100 + 서비스 200 과 줄 이름만큼만 늘어난다
+  assert.ok(size({ name: long, position: long, company: long, services: long }) - size({}) < 450)
   const subject = contactReceiptSubject({ company: '가짜\r\nBcc: x\u0000\u0007 상사' })
   assert.equal(subject, '[인애드컴퍼니] 가짜 Bcc: x 상사 문의 접수 확인의 건')
   assert.equal(contactReceiptSubject({ company: '😀'.repeat(80) }), `[인애드컴퍼니] ${'😀'.repeat(60)} 문의 접수 확인의 건`)
 })
 
-test('/contact sends exactly one receipt to the customer and one staff mail', async t => {
-  const { response, mails, receipts, internal } = await submit(t, 'contact', { ...contact, email: `  ${contact.email}  ` })
+test('/contact with the flag sends one merged mail to the customer and one staff mail', async t => {
+  const { response, mails, receipts, internal } = await submit(t, 'contact', { ...merged, email: `  ${contact.email}  ` }, { kv: { brochure_mail_headline: HEADLINE } })
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true })
   assert.equal(mails.length, 2)
@@ -186,6 +201,34 @@ test('/contact sends exactly one receipt to the customer and one staff mail', as
   assert.deepEqual(receipts[0].replyTo, { email: REPLY })
   assert.deepEqual(internal[0].to, staff.map(email => ({ email })))
   assert.match(receipts[0].headers.idempotencyKey, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+  assert.ok(receipts[0].htmlContent.includes('문의가 접수되었습니다.<br>회사소개서를 함께 보내드립니다.'))
+  assert.match(receipts[0].htmlContent, /소개서 다운로드/)
+})
+
+// 화면 스크립트를 예전 것으로 기억한 방문자는 /contact 와 /brochure 를 둘 다 부른다
+test('/contact without the flag sends the customer nothing, so an old page still gets one mail', async t => {
+  for (const flag of [undefined, false, 'true', 1]) {
+    const { response, mails, internal } = await submit(t, 'contact', { ...contact, withBrochure: flag })
+    assert.equal(response.status, 200)
+    assert.equal(mails.length, 1, String(flag))
+    assert.equal(internal.length, 1, String(flag))
+  }
+  const old = [await submit(t, 'contact', contact), await submit(t, 'brochure', { email: contact.email, emailAgree: 'on' })]
+  const toCustomer = old.flatMap(r => r.mails).filter(mail => mail.to[0].email === contact.email)
+  assert.equal(toCustomer.length, 1)
+})
+
+test('the flag never reaches the lead backup, the intranet or the staff mail', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: AT })
+  t.mock.method(crypto, 'randomUUID', () => '11111111-1111-4111-8111-111111111111')
+  const plain = await submit(t, 'contact', contact)
+  const flagged = await submit(t, 'contact', merged)
+  for (const key of ['leadRaw', 'intranetRaw', 'staffRaw']) {
+    assert.equal(flagged[key].length, 1, key)
+    assert.deepEqual(flagged[key], plain[key], key)
+    assert.doesNotMatch(flagged[key][0], /withBrochure/, key)
+  }
+  assert.equal(flagged.receipts.length, 1)
 })
 
 test('the receipt idempotency key follows the lead backup key', async t => {
@@ -193,7 +236,7 @@ test('the receipt idempotency key follows the lead backup key', async t => {
   let id = '11111111-1111-4111-8111-111111111111'
   t.mock.method(Date, 'now', () => now)
   t.mock.method(crypto, 'randomUUID', () => id)
-  const key = async () => (await submit(t, 'contact', contact)).receipts[0].headers.idempotencyKey
+  const key = async () => (await submit(t, 'contact', merged)).receipts[0].headers.idempotencyKey
   const first = await key()
   assert.equal(await key(), first)
   now += 1
@@ -204,7 +247,7 @@ test('bad, multiple or blank addresses send no receipt', async t => {
   const bad = ['', '   ', undefined, 'not-an-email', 'a@b', 'a@example.test,b@example.test', 'a@example.test;b@example.test',
     'a@example.test b@example.test', 'Name <a@example.test>', 'a@@example.test', 'a@example.test\r\nBcc:x@example.test', 12, ['a@example.test']]
   for (const email of bad) {
-    const { response, mails, internal } = await submit(t, 'contact', { ...contact, email })
+    const { response, mails, internal } = await submit(t, 'contact', { ...merged, email })
     assert.equal(response.status, 200, JSON.stringify(email))
     assert.equal(mails.length, 1, JSON.stringify(email))
     assert.equal(internal.length, 1, JSON.stringify(email))
@@ -214,7 +257,7 @@ test('bad, multiple or blank addresses send no receipt', async t => {
 test('a failing receipt changes nothing else and logs no address or content', async t => {
   const logged = []
   t.mock.method(console, 'error', (...args) => logged.push(args.join(' ')))
-  const { response, internal } = await submit(t, 'contact', contact, { failReceipt: true })
+  const { response, internal } = await submit(t, 'contact', merged, { failReceipt: true })
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true })
   assert.equal(internal.length, 1)
@@ -225,37 +268,75 @@ test('a failing receipt changes nothing else and logs no address or content', as
 
 test('staff mail failure still returns 500', async t => {
   t.mock.method(console, 'error', () => {})
-  const { response } = await submit(t, 'contact', contact, { failStaff: true })
+  const { response } = await submit(t, 'contact', merged, { failStaff: true })
   assert.equal(response.status, 500)
   assert.equal((await response.json()).ok, false)
 })
 
 test('no receipt when the lead backup fails', async t => {
   t.mock.method(console, 'error', () => {})
-  const { response, mails } = await submit(t, 'contact', contact, { failBackup: true })
+  const { response, mails } = await submit(t, 'contact', merged, { failBackup: true })
   assert.equal(response.status, 500)
   assert.equal(mails.length, 0)
 })
 
 test('/estimate sends no second receipt', async t => {
-  const { response, mails, receipts } = await submit(t, 'estimate', { ...contact, items: ['reels'], privacy: true })
+  const { response, mails, receipts } = await submit(t, 'estimate', { ...merged, items: ['reels'], privacy: true })
   assert.equal(response.status, 200)
   assert.equal(mails.length, 2)
   assert.equal(receipts.length, 0)
 })
 
 test('preview server redirects the receipt too', async t => {
-  const { mails, receipts } = await submit(t, 'contact', contact, { env: { SITE_ENV: 'preview', MAIL_REDIRECT_TO: 'preview@example.test' } })
+  const { mails, receipts } = await submit(t, 'contact', merged, { env: { SITE_ENV: 'preview', MAIL_REDIRECT_TO: 'preview@example.test' } })
   assert.equal(mails.length, 2)
   assert.ok(mails.every(mail => mail.to.length === 1 && mail.to[0].email === 'preview@example.test'))
   assert.equal(receipts[0].subject, '[테스트서버] [인애드컴퍼니] 가짜상사 문의 접수 확인의 건')
   assert.match(receipts[0].htmlContent, /\[테스트 서버\] 원래 받는 사람: customer915@example\.test/)
 })
 
-// 공용 틀로 묶어도 견적 메일은 한 글자도 바뀌지 않아야 한다(회사·주소·메일이 빈 갈래, 상한 안내 갈래).
+const BROCHURE_KV = {
+  brochure_mail_headline: HEADLINE, brochure_mail_subject: '가짜 소개서 제목', brochure_mail_body: '가짜 <본문>\n둘째 줄',
+  about_address: '가짜시 가짜구 1', about_address_detail: '2층',
+}
+
+// 소개서만 보내는 길은 합치기 전 결과와 한 글자도 다르지 않아야 한다(값은 고치기 전 코드로 잡음)
+test('the plain /brochure mail stays byte-identical', async t => {
+  const saved = await submit(t, 'brochure', { email: contact.email }, { kv: BROCHURE_KV })
+  assert.equal(saved.mails[0].subject, '가짜 소개서 제목')
+  assert.equal(sha(saved.mails[0].htmlContent), 'd40ee4c3aa8e631fe1855cd14f00d70d4d68b26d02a83dc7ce9c39eb94bfc376')
+  const defaults = await submit(t, 'brochure', { email: contact.email }, { env: { MAIL_REPLY_TO: '' } })
+  assert.equal(sha(defaults.mails[0].htmlContent), '44fdf34ba481d6552324aff83f94681cd4cc3d138de817606bf7996503616421')
+})
+
+// 대표 승인본: 소개서 메일과 같은 틀에서 아래 곳만 다르다
+test('the merged mail is the brochure mail with only the approved changes', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: AT })
+  const plain = (await submit(t, 'brochure', { email: contact.email }, { kv: BROCHURE_KV })).mails[0].htmlContent
+  const actual = (await submit(t, 'contact', merged, { kv: BROCHURE_KV })).receipts[0].htmlContent
+  const table = actual.slice(actual.indexOf('\n    <!-- 접수하신 내용 -->'), actual.indexOf('    <!-- ── 로고 마크'))
+  const contacts = actual.match(/<p style="margin:0;font-size:12px;line-height:1\.9;">.*<\/p>/)?.[0]
+  let expected = plain
+  const change = (from, to) => {
+    assert.ok(typeof from === 'string' ? expected.includes(from) : from.test(expected), `not in the brochure mail: ${from}`)
+    expected = expected.replace(from, () => to)
+  }
+  change("'Malgun Gothic',sans-serif;\">", "'Malgun Gothic',sans-serif;word-break:keep-all;\">")
+  change('가짜 &lt;본문&gt;<br>둘째 줄', `안녕하세요, 가짜이름 가짜직함님. 문의해 주셔서 감사합니다.<br>${REPLY_WITHIN}`)
+  change('    <!-- ── 로고 마크', table + '    <!-- ── 로고 마크')
+  change('담당자가 확인 후 회신드릴 예정입니다.<br>그동안 소개서와 캠페인 사례를 살펴보세요.', WAITING)
+  change('padding:14px 26px', 'padding:14px 18px')
+  change('padding:13px 26px', 'padding:13px 18px')
+  change(/<table cellpadding="0" cellspacing="0">\s*<tr>\s*<td style="padding-right:16px;">[\s\S]*?<\/table>/, contacts)
+  change('자동 발송되었습니다.<br>', `자동 발송되었습니다.<br>\n          ${NOT_ME}<br>`)
+  assert.equal(actual, expected)
+  assert.equal(contacts.match(/<span style="display:inline-block;margin-right:14px;white-space:nowrap;"><a /g).length, 3)
+  assert.deepEqual(listOf(table), ['접수일: 2026년 12월 29일 10:20', '회사: 가짜상사', '관심 서비스: 바이럴 마케팅, 체험단', '문의 내용: 첫 줄 문의입니다\n둘째 줄 문의입니다'])
+})
+
+// 견적 메일은 한 글자도 바뀌지 않아야 한다(회사·주소·메일이 빈 갈래, 상한 안내 갈래).
 test('estimate mail stays byte-identical on the empty and capped branches', () => {
   const all = computeEstimate(ESTIMATE_ITEMS.map(item => item.id))
-  const hash = html => createHash('sha256').update(html).digest('hex')
-  assert.equal(hash(estimateReplyTemplate(all, '', '', '', 'home')), 'fb3c822c01a859097ccd5064d89eb71a3a6395cdc6236ee35510f32069353086')
-  assert.equal(hash(estimateReplyTemplate(all, '<가짜>', ADDRESS, REPLY)), '828224f2e269f2ad8ec0a26c91603d2b3820383aa8394ee58d33a740edbf8ee5')
+  assert.equal(sha(estimateReplyTemplate(all, '', '', '', 'home')), 'fb3c822c01a859097ccd5064d89eb71a3a6395cdc6236ee35510f32069353086')
+  assert.equal(sha(estimateReplyTemplate(all, '<가짜>', ADDRESS, REPLY)), '828224f2e269f2ad8ec0a26c91603d2b3820383aa8394ee58d33a740edbf8ee5')
 })
