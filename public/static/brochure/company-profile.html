@@ -2474,7 +2474,7 @@ ul{list-style:none}
 .pv.er::after{content:"인터넷 연결을 확인해 주세요";position:absolute;left:0;right:0;bottom:0;padding:8px;background:#0B0C10;font-size:12.5px;font-weight:600;z-index:3}
 .pvd{display:none;position:fixed;inset:0;z-index:99;background:rgba(11,12,16,.96);color:#F5F4F0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:64px 16px 24px}
 .pvd.op{display:flex}
-.pvd video{display:block;max-width:100%;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+.pvd video{display:block;aspect-ratio:9/16;width:auto;height:min(calc(100vh - 150px),calc((100vw - 32px)*16/9));height:min(calc(100dvh - 150px),calc((100vw - 32px)*16/9));background:center/cover no-repeat}
 .pvd p{font-size:13px;line-height:1.5}
 .pvd .cl{position:absolute;right:8px;top:8px;min-width:64px;height:48px;border:0;background:none;color:#F5F4F0;font:700 16px/1 var(--sans);cursor:pointer}
 @media (max-width:700px){.pv .ic{width:84px;height:84px;margin:-42px 0 0 -42px}.pv .ic svg{width:40px;height:40px}}
@@ -2956,7 +2956,8 @@ f();window.addEventListener('resize',f);window.addEventListener('orientationchan
     if(!dlg){ dlg=document.createElement('div'); dlg.className='pvd'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','영상 재생');
       dlg.innerHTML='<button type="button" class="cl">닫기</button><div class="bx"></div><p>인애드 자체 제작 콘셉트 · 브랜드 의뢰 작업 아님</p>'; document.body.appendChild(dlg);
       dlg.addEventListener('click',function(e){ if(e.target===dlg||e.target.className==='cl') close(); }); }
-    var v=make(b), bx=dlg.querySelector('.bx'); v.controls=true; bx.innerHTML=''; bx.appendChild(v);
+    var v=make(b), bx=dlg.querySelector('.bx'); v.controls=true; var u=/url\(["']?(data:[^"')]+)/.exec(getComputedStyle(b).backgroundImage); if(u){ v.poster=u[1]; v.style.backgroundImage='url('+u[1]+')'; }   /* 통신이 느려도 빈 창 대신 사진이 먼저 보임 */
+    bx.innerHTML=''; bx.appendChild(v);
     v.addEventListener('error',function(){ if(v.isConnected) bx.innerHTML='<p>영상을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>'; });
     dlg.classList.add('op'); document.documentElement.style.overflow='hidden'; try{ history.pushState({pv:1},''); }catch(e){}
     dlg.querySelector('.cl').focus({preventScroll:true}); v.play().catch(function(){});
