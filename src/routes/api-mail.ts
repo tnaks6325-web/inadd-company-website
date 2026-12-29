@@ -1,7 +1,7 @@
 /**
  * Brevo Mail API — 상담 폼 이메일 발송
  *
- * POST /api/mail/contact   (일반 상담 - 에이전시/브랜드)
+ * POST /api/mail/contact   (일반 상담 - 에이전시/브랜드 → 직원 알림 + 손님 접수 확인 메일)
  * POST /api/mail/brochure  (회사소개서 요청)
  * POST /api/mail/estimate  (마케팅팀 구독 견적 조합 → 상담 신청 + 손님에게 조합 내역 메일)
  */
@@ -389,6 +389,8 @@ mail.post('/contact', async (c) => {
     // 인트라넷에도 쌓는다(회신 담당자 배치·리드 관리). 응답·메일을 기다리게 하지 않고, 실패해도 접수는 그대로 진행한다.
     const toIntranet = forwardInquiryToIntranet(c.env, leadKey, data)
     try { c.executionCtx.waitUntil(toIntranet) } catch { await toIntranet }
+    const toCustomer = sendContactReceipt(c.env, leadKey, data)
+    try { c.executionCtx.waitUntil(toCustomer) } catch { await toCustomer }
     const basics = inquiryBasics(data)
     await sendMail(
       c.env,
@@ -457,7 +459,6 @@ mail.post('/brochure', async (c) => {
 ───────────────────────────────────────────── */
 export function estimateReplyTemplate(est: Estimate, company: string, footerAddress: string, contactEmail: string, source: 'home' | 'subscription' = 'subscription'): string {
   const againUrl = source === 'home' ? 'https://www.inadcompany.co.kr/#homeEstimate' : 'https://www.inadcompany.co.kr/marketing/subscription#estimate'
-  const safeContactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ? escapeHtml(contactEmail) : ''
   const won = (n: number) => n.toLocaleString('ko-KR') + '만 원'
   const rows = ESTIMATE_ITEMS
     .filter(it => it.fixed || est.picked.includes(it))
@@ -467,15 +468,7 @@ export function estimateReplyTemplate(est: Estimate, company: string, footerAddr
         <td style="padding:12px 0;border-bottom:1px solid #E6E8EE;font-size:14px;color:#21306F;text-align:right;white-space:nowrap;">${it.free ? '' : escapeHtml(it.amount)}</td>
         <td style="padding:12px 0 12px 16px;border-bottom:1px solid #E6E8EE;font-size:14px;color:#5B5F6B;text-align:right;white-space:nowrap;">${it.fixed ? (it.free ? '무료' : '포함') : won(it.price)}</td>
       </tr>`).join('')
-  return `<!DOCTYPE html>
-<html lang="ko">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>마케팅 팀구독 견적 조합 내역</title></head>
-<body style="margin:0;padding:0;background:#F1F1F1;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F1;padding:40px 16px;">
-  <tr><td align="center">
-  <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:4px;overflow:hidden;">
-    <tr><td style="height:4px;background:#21306F;font-size:0;line-height:0;">&nbsp;</td></tr>
-    <tr><td style="padding:40px 40px 8px;font-size:15px;line-height:1.8;color:#111318;">
+  return customerMailFrame('마케팅 팀구독 견적 조합 내역', `    <tr><td style="padding:40px 40px 8px;font-size:15px;line-height:1.8;color:#111318;">
       ${company ? escapeHtml(company) + ' 담당자님, 안녕하세요.<br>' : '안녕하세요.<br>'}
       인애드컴퍼니입니다.<br>
       홈페이지에서 고르신 마케팅 팀구독 조합을 정리해 보내 드립니다.<br>
@@ -497,17 +490,142 @@ export function estimateReplyTemplate(est: Estimate, company: string, footerAddr
       <a href="${PROFILE_URL}/download" style="display:inline-block;padding:14px 24px;background:#21306F;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;border-radius:4px;">회사소개서 받기</a>
       <a href="${againUrl}" style="display:inline-block;margin-left:8px;padding:13px 24px;border:1px solid #CDD1DA;color:#21306F;font-size:14px;font-weight:700;text-decoration:none;border-radius:4px;">조합 다시 해 보기</a>
       <p style="margin:28px 0 0;font-size:15px;color:#111318;">인애드컴퍼니 드림</p>
-    </td></tr>
+    </td></tr>`, footerAddress, contactEmail, '본 메일은 inadcompany.co.kr 견적 조합에서 상담을 신청하셔서 자동 발송되었습니다.')
+}
+
+/* 손님에게 보내는 메일의 공용 틀(남색 윗선 · 흰 본문 · 회색 바닥글). rows 는 본문 <tr> 들이며 호출하는 쪽에서 escape 한다. */
+function customerMailFrame(title: string, rows: string, footerAddress: string, contactEmail: string, reason: string): string {
+  const safeContactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ? escapeHtml(contactEmail) : ''
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${title}</title></head>
+<body style="margin:0;padding:0;background:#F1F1F1;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F1;padding:40px 16px;">
+  <tr><td align="center">
+  <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:4px;overflow:hidden;">
+    <tr><td style="height:4px;background:#21306F;font-size:0;line-height:0;">&nbsp;</td></tr>
+${rows}
     <tr><td style="background:#EDEDED;padding:20px 40px;font-size:12px;line-height:1.7;color:#8A8A90;">
       인애드컴퍼니 · 대표 김수만${footerAddress ? '<br>' + escapeHtml(footerAddress) : ''}<br>
       문의 ${safeContactEmail ? `<a href="mailto:${safeContactEmail}" style="color:#21306F;">${safeContactEmail}</a> · ` : ''}010-9186-9944<br>
-      본 메일은 inadcompany.co.kr 견적 조합에서 상담을 신청하셔서 자동 발송되었습니다.
+      ${reason}
     </td></tr>
   </table>
   </td></tr>
   </table>
 </body>
 </html>`
+}
+
+async function readFooterAddress(kv: KVNamespace): Promise<string> {
+  const parts = await Promise.all([kvGet(kv, 'about_address'), kvGet(kv, 'about_address_detail')])
+  return parts.filter(Boolean).join(', ')
+}
+
+/* ─────────────────────────────────────────────
+   손님용 문의 접수 확인 메일 (/contact) — 문구는 대표 승인본 그대로
+   누구나 남의 주소를 적어 보낼 수 있으므로, 적어 낸 글은 링크를 지우고 길이를 잘라 싣는다.
+───────────────────────────────────────────── */
+const LINK_OMITTED = '(링크 생략)'
+const DOT = '[.。．｡]'
+// 도메인 한 마디. 한글 마디와 그 밖의 글자 마디를 나눠, 주소 앞에 붙여 쓴 한글("사이트는abc.com")은 남긴다.
+const HOST_LABEL = '(?:[\\p{Script=Hangul}0-9-]+|(?:(?!\\p{Script=Hangul})[\\p{L}\\p{M}\\p{N}_\\u200C\\u200D-])+)'
+const LINK_PATTERN = new RegExp([
+  '[a-z][a-z0-9+.-]*:\\/\\/\\S*',
+  '(?<![a-z])(?:mailto|tel|sms):\\S+', // 'Hotel:서울' 같은 평범한 말은 남긴다
+  `www${DOT}\\S+`,
+  // 주소만 적은 도메인(메일 주소 포함)
+  `(?:[a-z0-9._%+-]+@)?(?:${HOST_LABEL}${DOT})+(?:xn--[a-z0-9-]+|[a-z]{2,24}|(?:한국|닷컴|닷넷)(?!\\p{L}))(?![a-z0-9_-])(?::\\d+)?(?:[/?#]\\S*)?`,
+  '(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?!\\.?\\d)(?::\\d+)?(?:[/?#]\\S*)?',
+].join('|'), 'giu')
+
+// 링크를 찾기 전에 읽는 최대 글자 수 — 아주 긴 입력에 서버 시간을 쓰지 않게
+const RECEIPT_SCAN = 2000
+const firstChars = (text: string, max: number) => Array.from(text).slice(0, max).join('')
+
+function receiptText(value: unknown): { text: string; cut: boolean } {
+  const raw = String(value ?? '')
+  const head = firstChars(raw.slice(0, RECEIPT_SCAN * 2), RECEIPT_SCAN)
+  const text = head
+    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
+    .replace(/\t/g, ' ')
+    // 제어 문자와 보이지 않는 문자를 먼저 빼야 그 사이에 숨긴 주소도 잡힌다
+    .replace(/(?!\n)\p{Cc}|[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu, '')
+    .replace(LINK_PATTERN, LINK_OMITTED)
+    .trim()
+  return { text, cut: head.length < raw.length }
+}
+
+const receiptLine = (value: unknown, max: number) => firstChars(receiptText(value).text.replace(/\s+/g, ' '), max).trim()
+
+function receiptCompany(data: Record<string, unknown>): string {
+  return [data.company, data.brand].map(v => receiptLine(v, 100)).find(v => v && !FILLER_COMPANY.includes(v.toLowerCase())) || ''
+}
+
+export function contactReceiptSubject(data: Record<string, unknown>): string {
+  const company = firstChars(receiptCompany(data), 60).trim()
+  return `[인애드컴퍼니] ${company ? company + ' ' : ''}문의 접수 확인의 건`
+}
+
+export function contactReceiptTemplate(data: Record<string, unknown>, footerAddress: string, contactEmail: string, receivedAt: number): string {
+  const name = receiptLine(data.name, 50)
+  const position = receiptLine(data.position, 50)
+  const greeting = name ? [name, position].filter(Boolean).join(' ') + '님' : '담당자님'
+  const services = firstChars(readableValue(receiptText(data.services).text, RECEIPT_SCAN * 2, true), 200)
+  const { text, cut } = receiptText(data.message)
+  const shown = firstChars(text, 300)
+  const message = shown && (cut || shown.length < text.length) ? shown.trimEnd() + '…' : shown
+  const k = new Date(receivedAt + 9 * 60 * 60 * 1000)
+  const received = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${k.toISOString().slice(11, 16)}`
+  const list = [['접수일', received], ['회사', receiptCompany(data)], ['관심 서비스', services], ['문의 내용', message]]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `
+      &nbsp;- ${label}: ${escapeHtml(value).replace(/\n/g, '<br>')}<br>`)
+    .join('')
+  return customerMailFrame('문의 접수 확인', `    <tr><td style="padding:40px 40px 8px;font-size:15px;line-height:1.8;color:#111318;">
+      안녕하세요, ${escapeHtml(greeting)}.<br>
+      (주)인애드컴퍼니입니다.<br><br>
+      보내 주신 문의가 정상적으로 접수되었습니다.<br>
+      담당자가 내용을 확인한 뒤 이 메일 주소로 회신드리겠습니다.
+    </td></tr>
+    <tr><td style="padding:24px 40px 0;font-size:15px;line-height:1.8;color:#111318;">
+      <p style="margin:0 0 8px;font-size:18px;font-weight:800;color:#111318;">■ 접수하신 내용</p>
+      <p style="margin:0;padding:12px 0 0;border-top:2px solid #21306F;overflow-wrap:anywhere;word-break:break-word;">${list}
+      </p>
+    </td></tr>
+    <tr><td style="padding:28px 40px 36px;font-size:15px;line-height:1.8;color:#111318;">
+      본인이 문의하지 않으셨다면 이 메일은 무시하셔도 됩니다.<br><br>
+      감사합니다.<br>
+      (주)인애드컴퍼니 드림
+    </td></tr>`, footerAddress, contactEmail, '본 메일은 inadcompany.co.kr 문의 접수에 따라 자동 발송되었습니다.')
+}
+
+// 받는 사람은 정확히 한 명 — 쉼표·세미콜론·공백·꺾쇠가 섞이면 보내지 않는다
+const SINGLE_EMAIL = /^[^\s,;<>@\p{Cc}]+@[^\s,;<>@\p{Cc}]+\.[^\s,;<>@\p{Cc}]+$/u
+
+// 접수 백업 키에서 만든 UUID 모양의 중복 발송 방지 키
+async function idempotencyKeyFrom(seed: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed))
+  const h = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
+// 실패해도 접수에는 영향이 없다. 로그에는 주소·내용을 남기지 않는다(공급자 오류 문구에 주소가 섞일 수 있어 상태 번호만).
+async function sendContactReceipt(env: Bindings, leadKey: string, data: Record<string, unknown>): Promise<void> {
+  try {
+    const receivedAt = Date.now()
+    const email = typeof data.email === 'string' ? data.email.trim() : ''
+    if (email.length > 254 || !SINGLE_EMAIL.test(email)) return
+    await sendMailTo(
+      env,
+      email,
+      contactReceiptSubject(data),
+      contactReceiptTemplate(data, await readFooterAddress(env.ADMIN_KV), env.MAIL_REPLY_TO || env.RESEND_TO || '', receivedAt),
+      await idempotencyKeyFrom(leadKey),
+    )
+  } catch (e: any) {
+    console.error('[mail/contact] 접수 확인 메일 실패', String(e?.message).match(/^메일 발송 실패: (\d{3})/)?.[1] || '')
+  }
 }
 
 /* ─────────────────────────────────────────────
@@ -552,15 +670,12 @@ mail.post('/estimate', async (c) => {
 
     // 손님 메일은 실패해도 접수는 성공으로 둔다(회사 알림·백업이 우선)
     const toCustomer = (async () => {
-      const [rawAddress, rawAddressDetail] = await Promise.all([
-        kvGet(c.env.ADMIN_KV, 'about_address'),
-        kvGet(c.env.ADMIN_KV, 'about_address_detail'),
-      ])
+      const footerAddress = await readFooterAddress(c.env.ADMIN_KV)
       await sendMailTo(
         c.env,
         email,
         `[인애드컴퍼니] ${company} 마케팅 팀구독 견적 조합 내역`,
-estimateReplyTemplate(est, company, [rawAddress, rawAddressDetail].filter(Boolean).join(', '), c.env.MAIL_REPLY_TO || c.env.RESEND_TO || '', source)
+        estimateReplyTemplate(est, company, footerAddress, c.env.MAIL_REPLY_TO || c.env.RESEND_TO || '', source)
       )
     })().catch((e: any) => console.error('[mail/estimate] 손님 메일 실패', e?.message || e))
     try { c.executionCtx.waitUntil(toCustomer) } catch { await toCustomer }

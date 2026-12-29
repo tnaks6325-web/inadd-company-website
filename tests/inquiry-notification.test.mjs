@@ -41,7 +41,11 @@ async function submit(t, route, body, options = {}) {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://website.example.test' }, body: JSON.stringify(body),
   }, env, { waitUntil: promise => pending.push(promise) })
   await Promise.all(pending)
-  const mails = calls.filter(call => call.url === 'https://api.brevo.com/v3/smtp/email').map(call => call.body)
+  const sent = calls.filter(call => call.url === 'https://api.brevo.com/v3/smtp/email').map(call => call.body)
+  // 손님 접수 확인 메일(/contact)은 따로 둔다 — 내용은 contact-receipt-mail.test.mjs 에서 본다. 직원에게는 절대 가지 않는다.
+  const receipts = sent.filter(mail => mail.subject.includes('문의 접수 확인의 건'))
+  assert.ok(receipts.every(mail => mail.to.every(to => !staff.includes(to.email))), 'a receipt never goes to staff')
+  const mails = sent.filter(mail => !receipts.includes(mail))
   const leads = [...values].filter(([key]) => key.startsWith('lead_')).map(([key, value]) => ({ key, ...JSON.parse(value) }))
   const forwarded = calls.filter(call => call.url.startsWith('https://intranet.example.test'))
   if (process.env.MAIL_PREVIEW_DIR) {
@@ -50,7 +54,7 @@ async function submit(t, route, body, options = {}) {
       await writeFile(`${process.env.MAIL_PREVIEW_DIR}/${route}-${body.source || body.formType || 'default'}-${index}.html`, mail.htmlContent)
     }
   }
-  return { response, mails, leads, forwarded }
+  return { response, mails, receipts, leads, forwarded }
 }
 
 // Staff mail shares only basic metadata (사용자 결정 2026-11-25): company·brand, source, services,
@@ -85,10 +89,11 @@ const contactExpected = { companyBrand: 'FAKE_COMPANY_782 · FAKE_BRAND_782', se
 const estimateExpected = { companyBrand: 'FAKE_COMPANY_782', services: '마케팅팀 구독(견적 조합)', budget: '월 90만 원(부가세 별도, 견적 조합)', excerpt: 'FAKE_MESSAGE_782 <script>bad</script>' }
 
 test('contact handler shares only basic info with staff while preserving backup and forwarding', async t => {
-  const { response, mails, leads, forwarded } = await submit(t, 'contact', contact)
+  const { response, mails, receipts, leads, forwarded } = await submit(t, 'contact', contact)
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true })
   assert.equal(mails.length, 1)
+  assert.deepEqual(receipts.map(mail => mail.to), [[{ email: contact.email }]])
   assert.deepEqual(mails[0].to, staff.map(email => ({ email })))
   assert.deepEqual(mails[0].replyTo, { email: 'reply@example.test' })
   assert.equal(leads.length, 1)
@@ -109,10 +114,11 @@ const estimate = {
 
 for (const source of ['home', 'subscription']) {
   test(`estimate ${source} preserves customer quote, backup and forwarding but sends staff only basic info`, async t => {
-    const { response, mails, leads, forwarded } = await submit(t, 'estimate', { ...estimate, source })
+    const { response, mails, receipts, leads, forwarded } = await submit(t, 'estimate', { ...estimate, source })
     assert.equal(response.status, 200)
     assert.deepEqual(await response.json(), { ok: true, total: 90 })
     assert.equal(mails.length, 2)
+    assert.equal(receipts.length, 0)
     const customer = mails.find(mail => mail.to[0].email === contact.email)
     const internal = mails.find(mail => mail.to[0].email === staff[0])
     assert.equal(customer.subject, `[인애드컴퍼니] ${contact.company} 마케팅 팀구독 견적 조합 내역`)
