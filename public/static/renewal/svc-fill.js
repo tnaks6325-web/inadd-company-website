@@ -49,7 +49,7 @@
       ${H.kpi && H.kpi.length ? `<div class="kpis" data-hero-fade data-svc-kpi="${k}"><!--kpi-->${H.kpi.map(x => `<div><b>${x.num}</b><span>${x.label}</span></div>`).join('')}<!--/kpi--></div>` : ''}
     </div>
     <div class="sv-media${films ? ' is-films' : ' is-real'}" data-hero-media>
-      ${films ? `${heroFilms()}<span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span><div class="sv-now"><b data-hero-name>${(f => f.brand + ' · ' + f.scene)(window.FILMS.items.find(x => x.s === window.FILMS.hero[0]))}</b><button type="button" data-hero-open>소리와 함께 보기</button><button type="button" data-hero-hold>멈춤</button></div>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
+      ${films ? `${heroFilms()}<div class="sv-now"><span class="sv-concept">CONCEPT · 인애드 자체 제작 견본</span><b data-hero-name>${(f => f.brand + ' · ' + f.scene)(window.FILMS.items.find(x => x.s === window.FILMS.hero[0]))}</b><button type="button" data-hero-open>소리와 함께 보기</button><button type="button" data-hero-hold>멈춤</button></div>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
       ${films ? '' : `<span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>`}
     </div>
   </section>`)
