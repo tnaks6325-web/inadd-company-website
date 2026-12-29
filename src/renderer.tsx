@@ -219,7 +219,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                     <a href="/marketing/product" class="ndm-item">
                       <span class="ndm-text">
                         <strong>제품 콘텐츠 제작</strong>
-                        <em>제품 기획 이미지·3D 영상</em>
+                        <em>제품 기획 이미지·AI 광고영상</em>
                       </span>
                     </a>
                   </div>

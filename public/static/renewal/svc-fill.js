@@ -73,6 +73,12 @@
     <div class="pts${cols}">${its.map((x, i) => `<div class="pt">${x.img ? `<div class="ph" data-ph><img src="${x.img}" alt="${esc(x.alt || '')}"${x.alt ? IMG_FAIL : ''} loading="lazy" />${x.vid ? `<video data-src="${x.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}${x.tag ? `<span class="mono pt-tag">${x.tag}</span>` : ''}</div>` : ''}<span class="mono">${no(i)}</span><h3>${x.t}</h3><p>${x.d}</p>${x.href ? `<a class="lk pt-lk" href="${x.href}">${x.link || '견본 보기'}</a>` : ''}</div>`).join('')}</div>`)
     }
 
+    // ── 3-a. AI 광고영상 대표 3편(제품 콘텐츠 제작) — 카드는 films-data.js, 재생은 films.js ──
+    if (P.films) sec('paper', `
+    <div class="sec-h"><span class="mono">${label('FILMS')}</span><div><h2 data-reveal>${P.films.title}</h2><p>${P.films.lead}</p></div></div>
+    <div class="fm-row fm-in-col" data-films>${window.FILMS.pick.map(window.FILM_CARD).join('')}</div>
+    <a class="fm-all fm-in-col" href="/works#visuals-3d">AI 광고영상 ${window.FILMS.items.length}편 전체 보기</a>`, ' id="films"')
+
     // ── 3-0. 진행 방식 비교(인플루언서 섭외형·모집형) ──
     if (P.methods) {
       const M = P.methods

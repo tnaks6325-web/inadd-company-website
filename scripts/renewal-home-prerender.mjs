@@ -27,7 +27,7 @@ export const SRC = PAGES[0].src, OUT = PAGES[0].out
 export function generate(page = PAGES[0]) {
   const ctx = {}; ctx.window = ctx
   vm.createContext(ctx)
-  for (const f of ['data.js', 'base.js', 'home-fill.js', 'svc-data-1.js', 'svc-data-2.js', 'svc-fill.js', 'pkg-fill.js']) vm.runInContext(readFileSync(R + f, 'utf8'), ctx, { filename: f })
+  for (const f of ['data.js', 'base.js', 'home-fill.js', 'svc-data-1.js', 'svc-data-2.js', 'films-data.js', 'svc-fill.js', 'pkg-fill.js']) vm.runInContext(readFileSync(R + f, 'utf8'), ctx, { filename: f })
   const D = ctx.INAD, SITE = ctx.SITE, F = page.fill ? ctx.HOME_FILL(D) : {}
   let html = page.pkg ? ctx.PKG_FILL() : page.svc ? ctx.SVC_FILL(page.svc) + svcFaqLd(ctx, page.svc) : readFileSync(page.src, 'utf8')
   for (const [sel, inner] of Object.entries(F)) {

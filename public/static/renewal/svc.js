@@ -51,6 +51,9 @@ SITE.boot(ctx => {
     }
   }
 
+  // AI 광고영상 대표 3편(제품 콘텐츠 제작)
+  const picks = $('[data-films]'); if (picks) window.FILMS_UI(ctx)(picks);
+
   // 특징 사진: 아래에서 열리고 살짝 시차
   $$('[data-ph]').forEach(ph => {
     gsap.to(ph, { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: 'power4.inOut', scrollTrigger: { trigger: ph, start: 'top 85%' } });

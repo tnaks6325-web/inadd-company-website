@@ -7,7 +7,7 @@ import body from './works-body.gen.html?raw'
 import { REF_CASES } from '../svc-performance-ref'
 import type { WorkItem } from '../works'
 
-const V = '20261223d'
+const V = '20261229a'
 const css = (f: string) => <link rel="stylesheet" href={`/static/renewal/${f}?v=${V}`} />
 const js = (f: string) => <script src={`/static/renewal/${f}?v=${V}`}></script>
 
@@ -71,6 +71,7 @@ export const renewalWorksHead = (
     <link rel="stylesheet" href="/static/vendor/lenis-1.1.13/lenis.css" />
     {css('base.css')}
     {css('works.css')}
+    {css('films.css')}
   </>
 )
 
@@ -90,6 +91,8 @@ export const RenewalWorksPage = () => {
       <script src="/static/vendor/gsap-3.13.0/SplitText.min.js"></script>
       {js('base.js')}
       {js('visuals-data.js')}
+      {js('films-data.js')}
+      {js('films.js')}
       {js('works.js')}
     </>
   )
