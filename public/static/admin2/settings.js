@@ -79,7 +79,7 @@ export async function aboutView(el) {
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/;
 export async function inquiryView(el) {
   el.innerHTML = `<div class="view"><div class="hd"><div><span class="mono sub">문의 받기 설정</span><h1>문의 받기 설정</h1></div></div>
-    <p class="lead">사이트 '문의하기' 창으로 상담 신청이 오면 일어나는 일입니다: ① 아래 사람들에게 알림 메일 ② 신청한 분께 회사소개서 메일.</p><div data-body><p class="loading">불러오는 중…</p></div></div>`;
+    <p class="lead">사이트 '문의하기' 창으로 상담 신청이 오면 일어나는 일입니다: ① 아래 사람들에게 알림 메일 ② 신청한 분께 접수 확인과 회사소개서를 담은 메일 한 통.</p><div data-body><p class="loading">불러오는 중…</p></div></div>`;
   const [rc, hm, bm] = await Promise.all([api('GET', '/mail-recipients'), api('GET', '/home'), api('GET', '/brochure-mail')]);
   const orig = { recipients: rc.recipients.slice(), brochure: hm.brochure || '', subject: bm.subject || '', headline: bm.headline || '', body: bm.body || '', tags: (bm.tags || []).join(', ') };
   const cur = JSON.parse(JSON.stringify(orig));
@@ -92,9 +92,9 @@ export async function inquiryView(el) {
       <section class="blk"><div class="blk-h"><h2>② 회사소개서 메일</h2></div>
         <p class="where">신청한 분께 자동으로 가는 메일 — 소개서 링크 버튼이 들어갑니다</p>
         <label class="fld"><span>회사소개서 링크<em>구글 드라이브 등 '링크가 있는 모든 사용자' 공유 주소</em></span><input data-k="brochure" value="${esc(cur.brochure)}" placeholder="https://drive.google.com/…" /></label>
-        <label class="fld"><span>메일 제목 *<em>받은편지함에 보임 · 150자까지</em></span><input data-k="subject" value="${esc(cur.subject)}" maxlength="150" /></label>
-        <label class="fld"><span>메일 큰 제목 *<em>줄바꿈 그대로 보임</em></span><textarea data-k="headline" rows="2">${esc(cur.headline)}</textarea></label>
-        <label class="fld"><span>본문</span><textarea data-k="body" rows="4">${esc(cur.body)}</textarea></label>
+        <label class="fld"><span>메일 제목 *<em>문의 메일에는 반영되지 않음 · 150자까지</em></span><input data-k="subject" value="${esc(cur.subject)}" maxlength="150" /></label>
+        <label class="fld"><span>메일 큰 제목 *<em>문의 메일에 반영됨 · 줄바꿈 그대로 보임</em></span><textarea data-k="headline" rows="2">${esc(cur.headline)}</textarea></label>
+        <label class="fld"><span>본문<em>문의 메일에는 반영되지 않음</em></span><textarea data-k="body" rows="4">${esc(cur.body)}</textarea></label>
         <label class="fld"><span>서비스 이름표<em>쉼표로 나눔 · 6개까지 권장</em></span><input data-k="tags" value="${esc(cur.tags)}" /></label></section>`;
   };
   draw();
