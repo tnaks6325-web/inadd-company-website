@@ -121,10 +121,9 @@ SITE.boot(ctx => {
     }
     const vzBox = $('[data-visuals]'), moreBox = moreBtn.parentNode;
     // 제품 기획 이미지·제품 연출컷·AI 광고영상 탭: 사례 카드·더 보기 대신 견본 칸에서 고른 부분만 보여 줌(처음 열 때 그림을 채움)
-    let vzPart = 'img';
     function showVisuals(on, part) {
       if (!vzBox) return;
-      if (part) vzPart = vzBox.dataset.part = part;
+      if (part) vzBox.dataset.part = part;
       grid.hidden = on; moreBox.hidden = on; vzBox.hidden = !on;
       if (on) { buildVisuals(); ScrollTrigger.refresh(); }
     }
@@ -174,7 +173,7 @@ SITE.boot(ctx => {
       const drawFilms = cat => {
         const g = $('[data-fm-grid]');
         g.innerHTML = FM.items.filter(f => cat === 'all' || f.cat === cat).map(f => window.FILM_CARD(f.s)).join(''); g.scrollLeft = 0;
-        $$('[data-fm-cats] button').forEach(x => x.classList.toggle('on', x.dataset.c === cat));
+        $$('[data-fm-cats] button').forEach(x => { x.classList.toggle('on', x.dataset.c === cat); x.setAttribute('aria-pressed', x.dataset.c === cat); });
         film(g); upMove(); ScrollTrigger.refresh();
       };
       $('[data-vz-reel]').innerHTML = `<div class="vz-cats" data-fm-cats>${[['all', '전체'], ...FM.cats].map(([c, n]) => `<button type="button" data-c="${c}">${n}<sup>${c === 'all' ? FM.items.length : FM.items.filter(f => f.cat === c).length}</sup></button>`).join('')}</div><div class="fm-row" data-fm-grid></div><div class="fm-mv"><button type="button" data-fm-prev>이전 영상</button><button type="button" data-fm-next>다음 영상</button></div>`;
@@ -182,9 +181,9 @@ SITE.boot(ctx => {
       const row = $('[data-fm-grid]'), prev = $('[data-fm-prev]'), next = $('[data-fm-next]');
       const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
       const move = d => row.scrollBy({ left: d * row.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' });
-      const upMove = () => { const max = row.scrollWidth - row.clientWidth; prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft > max - 4; prev.parentNode.classList.toggle('none', max < 4); };
+      const upMove = () => { const max = row.scrollWidth - row.clientWidth; prev.setAttribute('aria-disabled', row.scrollLeft < 4); next.setAttribute('aria-disabled', row.scrollLeft > max - 4); prev.parentNode.classList.toggle('none', max < 4); };
       prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
-      row.addEventListener('scroll', upMove, { passive: true }); addEventListener('resize', upMove);
+      row.addEventListener('scroll', upMove, { passive: true }); new ResizeObserver(upMove).observe(row);   // 다른 견본 탭을 먼저 열면 이 줄이 숨은 채 만들어지므로, 보이게 될 때도 다시 잰다
       $$('[data-fm-cats] button').forEach(b => b.addEventListener('click', () => drawFilms(b.dataset.c)));
       drawFilms('all');
     }

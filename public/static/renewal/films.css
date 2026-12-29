@@ -20,8 +20,8 @@
 .fm-mv{display:flex;justify-content:flex-end;gap:4px;margin-top:6px}
 .fm-mv.none{visibility:hidden}
 .fm-mv button{min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font:600 15px var(--sans);cursor:pointer}
-.fm-mv button:disabled{opacity:.3;cursor:default}
-.fm-mv button:not(:disabled):hover{text-decoration:underline;text-underline-offset:5px}
+.fm-mv button[aria-disabled=true]{opacity:.3;cursor:default}
+.fm-mv button:not([aria-disabled=true]):hover{text-decoration:underline;text-underline-offset:5px}
 .fm-mv button:focus-visible{outline:2px solid currentColor}
 @media (min-width:861px){.fm-in-col{margin-left:calc(25% + 30px)}}  /* 제목 칸(3:9, 간격 40px)과 왼쪽 줄 맞춤 */
 .fm-all{display:inline-block;margin-top:36px;font-size:17px;font-weight:700;border-bottom:1px solid currentColor;padding-bottom:4px}
