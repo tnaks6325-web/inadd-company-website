@@ -60,7 +60,8 @@
 .sv-film.play video{opacity:1}
 .sv-now{position:absolute;left:0;bottom:0;z-index:2;padding:12px 14px 0;background:rgba(11,12,16,.78);color:#fff;max-width:100%}
 .sv-now b{display:block;font-size:14px;font-weight:600;letter-spacing:-.02em}
-.sv-now button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 14px var(--sans);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.sv-now button{min-height:44px;padding:0;margin-right:16px;border:0;background:none;color:inherit;font:700 14px var(--sans);text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.sv-now button[hidden]{display:none}
 .sv-now button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 @media (max-width:860px){
   .fm-row{gap:12px;margin:0 -20px;padding:0 20px 6px;scroll-padding:0 20px;scrollbar-width:none}

@@ -9,7 +9,7 @@
   const IMG_FAIL = ` onerror="this.style.visibility='hidden'"`
   // 첫 화면 영상(제품 콘텐츠 제작): 대표 6편의 6초 토막이 차례로 넘어감. 세로 영상을 자르지 않고 다음 편이 옆에 살짝 보임(움직임은 svc.js)
   const HERO_FILMS = { product: 1 }
-  const heroFilms = () => `<div class="sv-films" data-hero-films>${window.FILMS.hero.map((s, i) => { const f = window.FILMS.items.find(x => x.s === s), p = '/static/renewal/assets/films/hero/' + s; return `<div class="sv-film${i ? '' : ' on'}" data-s="${s}" data-name="${f.brand} · ${f.scene}"><img src="${p}.webp" alt=""${i > 1 ? ' loading="lazy"' : ''} width="608" height="1080" /><video data-src="${p}.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>` }).join('')}</div>`
+  const heroFilms = () => `<div class="sv-films" data-hero-films>${window.FILMS.hero.map((s, i) => { const f = window.FILMS.items.find(x => x.s === s), p = '/static/renewal/assets/films/hero/' + s; return `<div class="sv-film${i ? '' : ' on'}" data-s="${s}" data-name="${f.brand} · ${f.scene}"><img src="${p}.webp" alt=""${i > 2 ? ' loading="lazy"' : ''} width="608" height="1080" /><video data-src="${p}.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>` }).join('')}</div>`
   const CASES = { performance: 1, subscription: 1 }
   const TERMS_LIVE = k => k !== 'performance' && k !== 'product'   // 진행 조건은 운영 원본(src/routes/svc-terms.tsx SVC_TERMS)을 서버가 끼운다. 퍼포먼스 운영 조건만 여기 글(운영 페이지와 같음)   // 매체별 광고 성과 사례(운영 svc-performance-ref.tsx)를 넣는 서비스
   const esc = s => String(s).replace(/"/g, '&quot;')
@@ -49,7 +49,7 @@
       ${H.kpi && H.kpi.length ? `<div class="kpis" data-hero-fade data-svc-kpi="${k}"><!--kpi-->${H.kpi.map(x => `<div><b>${x.num}</b><span>${x.label}</span></div>`).join('')}<!--/kpi--></div>` : ''}
     </div>
     <div class="sv-media${films ? ' is-films' : ' is-real'}" data-hero-media>
-      ${films ? `${heroFilms()}<span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span><div class="sv-now"><b data-hero-name>${(f => f.brand + ' · ' + f.scene)(window.FILMS.items.find(x => x.s === window.FILMS.hero[0]))}</b><button type="button" data-hero-open>소리와 함께 보기</button></div>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
+      ${films ? `${heroFilms()}<span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span><div class="sv-now"><b data-hero-name>${(f => f.brand + ' · ' + f.scene)(window.FILMS.items.find(x => x.s === window.FILMS.hero[0]))}</b><button type="button" data-hero-open>소리와 함께 보기</button><button type="button" data-hero-hold>멈춤</button></div>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
       ${films ? '' : `<span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>`}
     </div>
   </section>`)
