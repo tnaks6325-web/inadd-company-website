@@ -321,7 +321,7 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
       title: '제품이 가장 돋보이는 장면,<br />기획부터 만들어 드립니다',
       titleMo: '제품이 가장|돋보이는 장면,|기획부터|만들어 드립니다',   // 휴대폰에서 '드립니다' 한 단어 줄이 생겨 따로 나눔
       sub: '상세페이지 첫 장, 광고 소재, SNS 피드에 쓸 제품 장면을 기획해 이미지와 AI&nbsp;광고영상으로 만듭니다.',
-      kpi: [{ num: '34컷', label: '제품 기획 이미지 견본' }, { num: '2쌍', label: '제품 연출컷 견본' }, { num: '17편', label: 'AI 광고영상 견본' }],
+      kpi: [{ num: '34컷', label: '제품 기획 이미지 견본' }, { num: '2쌍', label: '제품 연출컷 견본' }, { num: '23편', label: 'AI 광고영상 견본' }],
     },
     pains: {
       title: '제품은 좋은데<br />보여 줄 장면이 없을 때',
@@ -339,7 +339,7 @@ window.SVC_PAGES = Object.assign(window.SVC_PAGES || {}, {
       items: [
         { t: '제품 기획 이미지', d: '제품이 가장 돋보이는 순간을 골라 광고용 콘셉트 장면으로 만듭니다. 상세페이지 첫 장, 광고 소재, SNS 피드에 씁니다.', img: '/static/renewal/assets/visuals/neogen-orange.webp', alt: '오렌지 스플래시 장면의 제품 기획 이미지 견본(인애드 자체 콘셉트)', tag: 'CONCEPT', href: '/works#visuals', link: '견본 34컷 보기' },
         { t: '제품 연출컷', d: '흰 배경 제품 사진(누끼컷)을 실제로 쓰는 공간이나 원료 위에 놓인 장면으로 만듭니다. 같은 제품도 배경과 연출을 바꿔 채널·시즌마다 다르게 쓸 수 있습니다.', img: '/static/renewal/assets/visuals/ndp-rice-split.webp', alt: '같은 제품의 연출컷 두 장면을 나란히 보여 준 견본(인애드 자체 콘셉트)', tag: 'CONCEPT', href: '/works#visuals-pair', link: '두 장면 밀어서 비교하기' },
-        { t: 'AI 광고영상', d: '부품이 떠오르고 돌아가는 장면처럼, 실물 촬영으로 담기 어려운 움직임을 AI로 만들어 영상으로 보여 줍니다.', img: '/static/renewal/assets/films/dualsense.webp', vid: '/static/renewal/assets/films/dualsense.mp4', alt: '게임 컨트롤러 부품이 떠오르는 AI 광고영상 견본의 한 장면(인애드 자체 콘셉트)', tag: 'CONCEPT', href: '#films', link: '대표 영상 보기' },
+        { t: 'AI 광고영상', d: '제품의 질감을 가까이 보여 주는 제품광고와, 이야기를 입힌 컨셉광고를 만듭니다. 실물 촬영으로 담기 어려운 장면도 AI로 표현합니다.', img: '/static/renewal/assets/films/sabon.webp', vid: '/static/renewal/assets/films/sabon.mp4', alt: '햇빛이 드는 돌 위에 바디 스크럽을 놓은 AI 광고영상 견본의 한 장면(인애드 자체 콘셉트)', tag: 'CONCEPT', href: '#films', link: '대표 영상 보기' },
       ],
     },
     films: { title: 'AI로 만든<br />광고영상', lead: '인애드가 AI로 만든 자체 콘셉트입니다. 브랜드가 의뢰한 작업이 아닙니다.' },

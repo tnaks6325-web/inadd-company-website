@@ -33,7 +33,7 @@ test('개편 서비스 페이지 미리 채운 HTML이 최신이고, 운영 데�
     assert.ok(html.includes(`data-svc="${k}"`), k)
     assert.ok(html.includes('사업자등록번호') && html.includes('/marketing/viral'), k + ' 메뉴·바닥')
     if (k !== 'subscription' && k !== 'product') assert.ok(html.includes('<!--svc-hero-->'), k + ' 첫 화면 장면 자리')
-    if (k === 'product') assert.ok(html.includes('tapo-reel.mp4') && html.includes('상담 후 견적') && html.includes('인애드 자체 제작 콘셉트'), k + ' 첫 화면 영상·견적·견본 표기')
+    if (k === 'product') assert.ok(['rose', '3ce', 'sabon', 'monami', 'chanel', 'banana'].every(f => html.includes(`films/hero/${f}.mp4`) && html.includes(`data-film="${f}"`)) && html.includes('상담 후 견적') && html.includes('인애드 자체 제작 콘셉트'), k + ' 첫 화면 영상·견적·견본 표기')
     if (k !== 'performance' && k !== 'product') assert.ok(html.includes('<!--svc-terms-->') && html.includes('<!--svc-terms-lead-->'), k + ' 진행 조건 자리')
     if (k === 'performance' || k === 'subscription') assert.ok(html.includes('<!--svc-cases-->'), k + ' 성과 사례 자리')
     assert.ok(!/시안|가상 예시|추가 혜택/.test(html), k)
