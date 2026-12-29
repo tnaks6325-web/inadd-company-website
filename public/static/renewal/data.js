@@ -20,7 +20,7 @@ window.INAD = {
     // 2026-11-25 대표: 제품 기획 이미지·제품 연출컷·제품 3D 영상(2026-12-29 AI 광고영상으로 이름 변경)을 서비스 상품으로 신설(한 페이지에 3개, 가격은 상담 후 견적)
     { k: 'product', name: '제품 콘텐츠 제작', en: 'PRODUCT CONTENT', line: '제품이 가장 돋보이는 장면을 이미지와 AI 광고영상으로 만듭니다', href: '/marketing/product',
       // 홈 서비스 칸(세로)과 머리 메뉴 칸(가로)에 나오는 영상 = 대표 6편을 2초씩 이어 붙인 것(2026-12-30 대표). 브랜드 이름이 크게 보여 자체 제작 견본임을 함께 적는다
-      reel: '/static/renewal/assets/films/reel-home', reelMenu: '/static/renewal/assets/films/reel-menu', note: '영상은 인애드 자체 제작 견본입니다' },
+      reel: '/static/renewal/assets/films/reel2-home', reelMenu: '/static/renewal/assets/films/reel2-menu', note: '영상은 인애드 자체 제작 견본입니다' },
   ],
   // 광고 패키지(2026-12-23 대표: 구독을 서비스에서 빼 '패키지' 메뉴로, 목적별 패키지 4개 신설). 메뉴·문의 창에 쓰는 이름만 여기, 구성·금액은 pkg-fill.js
   packages: [

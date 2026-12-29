@@ -118,7 +118,7 @@
     // 표지·영상 주소는 그 장면을 처음 보여 줄 때 넣는다 — 예전에는 모든 페이지가 열리자마자 닫힌 메뉴의 표지 9장(약 0.8MB)을 받았음(2026-12-09).
     // 마우스가 머리 메뉴에 들어오면 처음 보여 줄 장면만 미리 받아 둠
     const mvids = D.services.map(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); $('[data-mpic]').appendChild(v); return v; });
-    const marm = i => { const v = mvids[i]; if (!v.getAttribute('src')) { const p = D.services[i].reelMenu || `/static/renewal/assets/svc-${i + 1}-v`; v.poster = p + '.webp'; v.src = p + '.mp4'; } return v; };
+    const marm = i => { const v = mvids[i]; if (!v.getAttribute('src')) { const p = D.services[i].reelMenu || `/static/renewal/assets/svc-${i + 1}-v`; v.poster = p + '.webp'; v.src = p + '.mp4'; if (D.services[i].reelMenu) v.classList.add('reel'); } return v; };
     const mdef = () => { const cur = SVC[new URLSearchParams(location.search).get('k')]; return cur ? cur.i : SVC.performance.i; };
     if (matchMedia('(hover:hover)').matches) hd.addEventListener('mouseenter', () => marm(mdef()), { once: true });
     let mshown = -1;

@@ -160,7 +160,7 @@ SITE.boot(ctx => {
   }
   function makeVids() {
     if (vids.length || !near || getComputedStyle(view).display === 'none') return;
-    vids = D.services.map((s, i) => { const v = document.createElement('video'), p = s.reel || `/static/renewal/assets/svc-${i + 1}-v`; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: p + '.webp', src: p + '.mp4' }); if (s.reel) v.style.objectPosition = '50% 8%'; /* 넓은 화면에서 위쪽 글자(3CE)가 잘리지 않게 */ pic.appendChild(v); return v; });
+    vids = D.services.map((s, i) => { const v = document.createElement('video'), p = s.reel || `/static/renewal/assets/svc-${i + 1}-v`; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: p + '.webp', src: p + '.mp4' }); if (s.reel) v.className = 'reel'; pic.appendChild(v); return v; });
     const cur = shown; shown = -1; show(cur < 0 ? 0 : cur);
   }
   show(0);
