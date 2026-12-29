@@ -1,10 +1,21 @@
-// AI 광고영상 견본 — 포트폴리오 'AI 광고영상' 탭(전체)과 제품 콘텐츠 제작 페이지(대표 3편, pick)가 같이 쓴다.
+// AI 광고영상 견본 — 포트폴리오 'AI 광고영상' 탭(전체)과 제품 콘텐츠 제작 페이지(첫 화면 hero, 대표 6편 picks)가 같이 쓴다.
 // 인애드가 AI로 만든 자체 콘셉트이며 브랜드가 맡긴 작업이 아니다 → 화면에 항상 그 사실을 밝힌다. 공개는 2026-12-29 대표 확인. 시술·피부 속 효과를 보여 주는 영상은 넣지 않는다.
 // 파일: /static/renewal/assets/films/<s>.mp4 · <s>.webp(대표 장면). wide = 가로 영상, sound = 소리 있음
 window.FILMS = {
-  cats: [['beauty', '뷰티·헬스'], ['home', '생활가전'], ['living', '리빙'], ['tech', '시계·디지털·자동차']],
-  pick: ['tissot', 'swell', 'vyra'],
+  cats: [['concept', '컨셉광고'], ['beauty', '뷰티·헬스'], ['home', '생활가전'], ['living', '리빙'], ['tech', '시계·디지털·자동차']],
+  // 2026-12-29 대표가 고른 대표 6편. 첫 화면은 6초 토막(assets/films/hero/)이 이 순서로 넘어간다
+  hero: ['rose', '3ce', 'sabon', 'monami', 'chanel', 'banana'],
+  picks: [
+    { t: 'AI 제품광고영상', d: '제품의 질감과 쓰는 순간을 짧은 컷으로 이어 보여 줍니다.', s: ['rose', 'sabon', 'chanel'] },
+    { t: 'AI 컨셉광고영상', d: '제품에 이야기를 입혀 한 편의 짧은 필름으로 만듭니다.', s: ['banana', 'monami', '3ce'] },
+  ],
   items: [
+    { s: 'rose', cat: 'beauty', brand: '프레쉬', scene: '장미 꽃잎과 젤 마스크', sec: 18, sound: 1 },
+    { s: '3ce', cat: 'concept', brand: '3CE', scene: '립을 입는다는 상상', sec: 19, sound: 1 },
+    { s: 'sabon', cat: 'beauty', brand: '사봉', scene: '소금과 오일 스크럽', sec: 18, sound: 1 },
+    { s: 'monami', cat: 'concept', brand: '모나미', scene: '선이 앵무새가 되기까지', sec: 17, sound: 1 },
+    { s: 'chanel', cat: 'beauty', brand: '샤넬', scene: '물처럼 번지는 블러쉬', sec: 18, sound: 1 },
+    { s: 'banana', cat: 'concept', brand: '바나나맛우유', scene: '목욕탕에 간 뚱바', sec: 20, sound: 1 },
     { s: 'tissot', cat: 'tech', brand: '티쏘 PRX', scene: '시계 속 무브먼트', sec: 20 },
     { s: 'swell', cat: 'living', brand: '스웰', scene: '보틀 단면과 얼음', sec: 18, sound: 1 },
     { s: 'vyra', cat: 'beauty', brand: 'VYRA', scene: '바람이 지나는 머릿결', sec: 18, sound: 1 },

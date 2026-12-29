@@ -3,7 +3,8 @@
 window.FILMS_UI = ({ lenis }) => {
   const F = window.FILMS, path = f => f.src || '/static/renewal/assets/films/' + f.s;
   const find = s => F.items.find(x => x.s === s);
-  let dlg, list = [], at = 0, opener;
+  let dlg, list = [], at = 0, opener, from;
+  addEventListener('films:from', e => { from = e.detail; });   // 카드가 아닌 곳(첫 화면 단추)에서 열면 닫을 때 그 단추로 초점을 돌려줌
   function build() {
     document.body.insertAdjacentHTML('beforeend', `<dialog class="fm-dlg" data-lenis-prevent aria-label="AI 광고영상">
       <div class="fm-in" tabindex="-1" autofocus><div class="fm-stage"><video controls playsinline loop controlslist="nodownload"></video></div>
@@ -20,7 +21,7 @@ window.FILMS_UI = ({ lenis }) => {
     dlg.addEventListener('keydown', e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
     // 휴대폰 뒤로 키·아이폰 가장자리 밀기 = 창만 닫기(문의 창 base.js quick 과 같은 방식: 열 때 기록 한 칸, 닫을 때 되돌림)
     addEventListener('popstate', () => { if (dlg.open && !(history.state && history.state.fm)) dlg.close(); });
-    dlg.addEventListener('close', () => { if (history.state && history.state.fm) history.back(); const v = dlg.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); lenis.start(); if (opener) opener.focus({ preventScroll: true }); });
+    dlg.addEventListener('close', () => { if (history.state && history.state.fm) history.back(); const v = dlg.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load(); lenis.start(); dispatchEvent(new Event('films:close')); if (opener) opener.focus({ preventScroll: true }); });
   }
   function show(i) {
     at = (i + list.length) % list.length;
@@ -38,7 +39,7 @@ window.FILMS_UI = ({ lenis }) => {
     root.querySelectorAll('[data-film]').forEach(c => {
       c.addEventListener('click', () => {
         if (!dlg) build();
-        opener = c; stop(c); list = [...root.querySelectorAll('[data-film]')].map(x => x.dataset.film);
+        opener = from || c; from = null; stop(c); dispatchEvent(new Event('films:open')); list = [...root.querySelectorAll('[data-film]')].map(x => x.dataset.film);
         if (!(history.state && history.state.fm)) { try { history.pushState(Object.assign({}, history.state, { fm: 1 }), ''); } catch (x) {} }
         lenis.stop(); dlg.showModal(); show(list.indexOf(c.dataset.film));
       });

@@ -7,8 +7,9 @@
   const HERO_ALT = { subscription: '마케팅팀 구독 — 월간 마케팅 계획을 화면에 띄우고 회의하는 팀' }
   // 사진 설명(alt)은 화면에 안 보이고 검색엔진·화면읽기 프로그램만 읽는다. 사진이 깨지면 설명 글이 사진 자리에 드러나므로 사진째 숨긴다
   const IMG_FAIL = ` onerror="this.style.visibility='hidden'"`
-  // 첫 화면 영상(제품 콘텐츠 제작: 견본 3D 영상 — 바탕이 어두워 is-real(밝은 바탕) 을 쓰지 않음)
-  const HERO_VID = { product: { src: '/static/renewal/assets/visuals/tapo-reel.mp4', poster: '/static/renewal/assets/visuals/tapo-reel.webp' } }
+  // 첫 화면 영상(제품 콘텐츠 제작): 대표 6편의 6초 토막이 차례로 넘어감. 세로 영상을 자르지 않고 다음 편이 옆에 살짝 보임(움직임은 svc.js)
+  const HERO_FILMS = { product: 1 }
+  const heroFilms = () => `<div class="sv-films" data-hero-films>${window.FILMS.hero.map((s, i) => { const f = window.FILMS.items.find(x => x.s === s), p = '/static/renewal/assets/films/hero/' + s; return `<div class="sv-film${i ? '' : ' on'}" data-s="${s}" data-name="${f.brand} · ${f.scene}"><img src="${p}.webp" alt=""${i > 2 ? ' loading="lazy"' : ''} width="608" height="1080" /><video data-src="${p}.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>` }).join('')}</div>`
   const CASES = { performance: 1, subscription: 1 }
   const TERMS_LIVE = k => k !== 'performance' && k !== 'product'   // 진행 조건은 운영 원본(src/routes/svc-terms.tsx SVC_TERMS)을 서버가 끼운다. 퍼포먼스 운영 조건만 여기 글(운영 페이지와 같음)   // 매체별 광고 성과 사례(운영 svc-performance-ref.tsx)를 넣는 서비스
   const esc = s => String(s).replace(/"/g, '&quot;')
@@ -27,7 +28,7 @@
     const sec = (bg, inner, attrs = '') => { lastBg = bg; html.push(`\n  <section class="sec wrap"${attrs} data-bg="${bg}">${inner}\n  </section>`) }
 
     // ── 1. 첫 화면 ──
-    const H = P.hero || {}, img = HERO_IMG[k], vid = HERO_VID[k]
+    const H = P.hero || {}, img = HERO_IMG[k], films = HERO_FILMS[k]
     html.push(`
   <section class="sv-hero wrap has-real" data-bg="ink">
     <div class="l">
@@ -47,9 +48,9 @@
       </div>
       ${H.kpi && H.kpi.length ? `<div class="kpis" data-hero-fade data-svc-kpi="${k}"><!--kpi-->${H.kpi.map(x => `<div><b>${x.num}</b><span>${x.label}</span></div>`).join('')}<!--/kpi--></div>` : ''}
     </div>
-    <div class="sv-media${vid ? '' : ' is-real'}" data-hero-media>
-      ${vid ? `<video src="${vid.src}" poster="${vid.poster}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video><span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
-      <span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>
+    <div class="sv-media${films ? ' is-films' : ' is-real'}" data-hero-media>
+      ${films ? `${heroFilms()}<span class="mono sv-concept">CONCEPT · 인애드 자체 제작 견본</span><div class="sv-now"><b data-hero-name>${(f => f.brand + ' · ' + f.scene)(window.FILMS.items.find(x => x.s === window.FILMS.hero[0]))}</b><button type="button" data-hero-open>소리와 함께 보기</button><button type="button" data-hero-hold>멈춤</button></div>` : img ? `<img src="${img}" alt="${esc(HERO_ALT[k] || '')}"${IMG_FAIL} />` : '<!--svc-hero-->'}
+      ${films ? '' : `<span class="mono tag">${k === 'subscription' ? S.en : `${no(S.i)} — ${S.en}`}</span>`}
     </div>
   </section>`)
 
@@ -73,10 +74,10 @@
     <div class="pts${cols}">${its.map((x, i) => `<div class="pt">${x.img ? `<div class="ph" data-ph><img src="${x.img}" alt="${esc(x.alt || '')}"${x.alt ? IMG_FAIL : ''} loading="lazy" />${x.vid ? `<video data-src="${x.vid}" muted playsinline preload="none" aria-hidden="true"></video>` : ''}${x.tag ? `<span class="mono pt-tag">${x.tag}</span>` : ''}</div>` : ''}<span class="mono">${no(i)}</span><h3>${x.t}</h3><p>${x.d}</p>${x.href ? `<a class="lk pt-lk" href="${x.href}">${x.link || '견본 보기'}</a>` : ''}</div>`).join('')}</div>`)
     }
 
-    // ── 3-a. AI 광고영상 대표 3편(제품 콘텐츠 제작) — 카드는 films-data.js, 재생은 films.js ──
+    // ── 3-a. AI 광고영상 대표 6편(제품 콘텐츠 제작) — 카드는 films-data.js, 재생은 films.js ──
     if (P.films) sec('paper', `
     <div class="sec-h"><span class="mono">${label('FILMS')}</span><div><h2 data-reveal>${P.films.title}</h2><p>${P.films.lead}</p></div></div>
-    <div class="fm-row fm-in-col" data-films>${window.FILMS.pick.map(window.FILM_CARD).join('')}</div>
+    <div data-films>${window.FILMS.picks.map(g => `<div class="fm-set"><div><h3>${g.t}</h3><p>${g.d}</p></div><div class="fm-row">${g.s.map(window.FILM_CARD).join('')}</div></div>`).join('')}</div>
     <a class="fm-all fm-in-col" href="/works#visuals-3d">AI 광고영상 ${window.FILMS.items.length}편 전체 보기</a>`, ' id="films"')
 
     // ── 3-0. 진행 방식 비교(인플루언서 섭외형·모집형) ──
