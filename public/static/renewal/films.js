@@ -9,15 +9,15 @@ window.FILMS_UI = ({ lenis }) => {
   const alt = u => location.hostname === 'www.inadcompany.co.kr' ? u.replace('/static/renewal/assets/', 'https://inadd-company-website.pages.dev/film-range/') : u;
   function keep(v, u) {
     clearInterval(watch); resume = 0; let n = 0, other = Date.now() - away < 60000;
-    const load = o => { other = o; v._got = Date.now(); v.src = (o ? alt(u) : u) + (n ? '?r=' + n : ''); v.play().catch(() => {}); };
-    const again = o => { n++; resume = v.currentTime || resume; load(o); };
-    load(other);
+    const load = o => { other = o; v._got = Date.now(); v.src = (o ? alt(u) : u) + (n ? '?r=' + n : ''); };
+    const again = o => { n++; resume = v.currentTime || resume; load(o); v.play().catch(() => {}); };
+    load(other); v.play().catch(() => {});
     watch = setInterval(() => {
-      if (v.readyState > 2 || v.paused || v.error || document.hidden) { v._got = Date.now(); return; }
+      if (v.paused || v.error || document.hidden) { v._got = Date.now(); return; }
       if (n > 2 || Date.now() - v._got < 4000 * (n + 1)) return;
       if (!other) away = Date.now(); again(!other);
     }, 500);
-    back = () => { if (other) { away = 0; again(false); } };   // 다른 주소가 막혔거나 없으면 바로 원래 주소로
+    back = () => { if (other) { away = 0; again(false); } else if (!n) again(true); };   // 한쪽 주소가 오류면 바로 다른 쪽으로
   }
   addEventListener('films:from', e => { from = e.detail; });   // 카드가 아닌 곳(첫 화면 단추)에서 열면 닫을 때 그 단추로 초점을 돌려줌
   function build() {

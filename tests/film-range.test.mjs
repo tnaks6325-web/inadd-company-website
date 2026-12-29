@@ -10,5 +10,5 @@ test('영상을 다른 주소로 다시 부를 때 나눠 보내는 통로를 �
     const urls = read(p).match(/https:\/\/inadd-company-website\.pages\.dev[^'"]*/g) || []
     assert.deepEqual([...new Set(urls)], ['https://inadd-company-website.pages.dev/film-range/'], p)
   }
-  assert.match(read('src/index.tsx'), /app\.get\('\/film-range\/:dir\{films\|visuals\}/)
+  assert.match(read('src/index.tsx'), /app\.get\('\/film-range\/:dir\{\(\?:films\|visuals\)\}/)
 })

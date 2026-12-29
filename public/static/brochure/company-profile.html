@@ -2951,13 +2951,13 @@ f();window.addEventListener('resize',f);window.addEventListener('orientationchan
     function again(o){ n++; v._at=v.currentTime||v._at; load(o); v.play().catch(function(e){ if(e.name==='NotAllowedError'&&cur&&cur.contains(v)){ cur.classList.remove('wt'); cur.classList.add('ps'); } }); }
     load(other);
     ['progress','loadedmetadata','timeupdate'].forEach(function(e){ v.addEventListener(e,function(){ at=Date.now(); }); });
-    v._k=setInterval(function(){ if(v.readyState>2||v.paused||v.error||document.hidden){ at=Date.now(); return; } if(n>2||Date.now()-at<4000*(n+1)) return; if(!other) away=Date.now(); again(!other); },500);
-    v._back=function(){ if(!other) return false; away=0; again(false); return true; };   /* 다른 주소가 막혔거나 없으면 바로 원래 주소로 */
+    v._k=setInterval(function(){ if(v.paused||v.error||document.hidden){ at=Date.now(); return; } if(n>2||Date.now()-at<4000*(n+1)) return; if(!other) away=Date.now(); again(!other); },500);
+    v._back=function(){ if(other){ away=0; again(false); return true; } if(!n){ again(true); return true; } return false; };   /* 한쪽 주소가 오류면 바로 다른 쪽으로 */
   }
   function inline(b){
     if(cur===b){ var c=b.querySelector('video'); if(c.paused){ c.play(); b.classList.remove('ps'); } else { c.pause(); b.classList.add('ps'); } return; }
     stop(); cur=b; var v=make(b); b.classList.add('on','wt'); b.appendChild(v);
-    v.addEventListener('playing',function(){ b.classList.remove('wt'); });
+    v.addEventListener('playing',function(){ b.classList.remove('wt','ps'); });
     v.addEventListener('error',function(){ if(v.error&&cur===b&&!v._back()) fail(b); });
     v.play().catch(function(e){ if(cur===b&&e.name==='NotAllowedError'){ b.classList.remove('wt'); b.classList.add('ps'); } });
   }
