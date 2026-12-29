@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { newAdminHTML } from './admin/new-admin-html'
 import { OFFERS, pageSchema } from './lib/page-schema'
 import { serveStatic } from 'hono/cloudflare-workers'
@@ -46,14 +46,20 @@ app.get('/hero-video/:name', async (c) => {
   const name = c.req.param('name')
   const ppl = /^ppl-onair-(set|scene)\.mp4$/.exec(name)
   if (!ppl && !/^hero-kinetic-[\w-]+\.mp4$/.test(name)) return c.notFound()
-  const res = await fetch(new URL(ppl ? `/static/ppl-onair/${ppl[1]}.mp4` : `/static/hero/${name}`, c.req.url).toString())
-  if (!res.ok) return c.notFound()
+  return sendRange(c, ppl ? `/static/ppl-onair/${ppl[1]}.mp4` : `/static/hero/${name}`, 'public, max-age=31536000, immutable')   // 파일명에 버전이 있어 바뀌면 이름도 바뀜
+})
+// AI 광고영상·회사소개서 영상 — 홈페이지와의 연결이 묶였을 때 pages.dev 주소로 다시 부르는 통로(films.js, 회사소개서). pages.dev 는 정적 파일을 잘라 보내지 않아 여기로 받는다
+app.get('/film-range/:dir{films|visuals}/:name{[\\w-]+\\.mp4}', (c) => sendRange(c, `/static/renewal/assets/${c.req.param('dir')}/${c.req.param('name')}`, 'public, max-age=14400'))
+
+async function sendRange(c: Context, path: string, cache: string) {
+  const res = await fetch(new URL(path, c.req.url).toString())
+  if (!res.ok || !(res.headers.get('Content-Type') || '').startsWith('video/')) return c.notFound()
   const buf = await res.arrayBuffer()
   const size = buf.byteLength
   const headers: Record<string, string> = {
     'Content-Type': 'video/mp4',
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'public, max-age=31536000, immutable',   // 파일명에 버전이 있어 바뀌면 이름도 바뀜
+    'Cache-Control': cache,
   }
   const m = /^bytes=(\d*)-(\d*)$/.exec(c.req.header('Range') || '')
   if (!m || (m[1] === '' && m[2] === '')) {
@@ -69,7 +75,7 @@ app.get('/hero-video/:name', async (c) => {
     status: 206,
     headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) },
   })
-})
+}
 
 // Admin API
 app.route('/api/admin', admin)

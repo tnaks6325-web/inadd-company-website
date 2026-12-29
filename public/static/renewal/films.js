@@ -3,19 +3,21 @@
 window.FILMS_UI = ({ lenis }) => {
   const F = window.FILMS, path = f => f.src || '/static/renewal/assets/films/' + f.s;
   const find = s => F.items.find(x => x.s === s);
-  let dlg, list = [], at = 0, opener, from, watch, away = 0, other = false;   // away = 연결이 묶인 시각. 그 뒤 1분은 처음부터 다른 서버 주소로
+  let dlg, list = [], at = 0, opener, from, watch, back, resume = 0, away = 0;   // away = 연결이 묶인 시각. 그 뒤 1분은 처음부터 다른 서버 주소로
   // 홈페이지와의 연결(HTTP/3)이 끊긴 채 30초쯤 묶이는 일이 드물게 있다. 그동안은 같은 주소로 다시 불러도 묶이므로,
   // 데이터가 4초 넘게 전혀 안 오면 같은 파일이 있는 다른 서버 주소로 다시 요청(3번까지). 느려도 받는 중이면 그대로 둔다
-  const alt = location.hostname === 'www.inadcompany.co.kr' ? 'https://inadd-company-website.pages.dev' : '';
+  const alt = u => location.hostname === 'www.inadcompany.co.kr' ? u.replace('/static/renewal/assets/', 'https://inadd-company-website.pages.dev/film-range/') : u;
   function keep(v, u) {
-    clearInterval(watch); let n = 0, pos = 0; v._got = Date.now();
+    clearInterval(watch); resume = 0; let n = 0, other = Date.now() - away < 60000;
+    const load = o => { other = o; v._got = Date.now(); v.src = (o ? alt(u) : u) + (n ? '?r=' + n : ''); v.play().catch(() => {}); };
+    const again = o => { n++; resume = v.currentTime || resume; load(o); };
+    load(other);
     watch = setInterval(() => {
       if (v.readyState > 2 || v.paused || v.error || document.hidden) { v._got = Date.now(); return; }
       if (n > 2 || Date.now() - v._got < 4000 * (n + 1)) return;
-      n++; v._got = Date.now(); if (!other) away = v._got; pos = v.currentTime || pos;
-      if (pos) v.addEventListener('loadedmetadata', () => { if (v.src.includes('?r=')) v.currentTime = pos; }, { once: true });
-      v.src = ((n % 2 === 1) !== other ? alt : '') + u + '?r=' + n; v.play().catch(() => {});
+      if (!other) away = Date.now(); again(!other);
     }, 500);
+    back = () => { if (other) { away = 0; again(false); } };   // 다른 주소가 막혔거나 없으면 바로 원래 주소로
   }
   addEventListener('films:from', e => { from = e.detail; });   // 카드가 아닌 곳(첫 화면 단추)에서 열면 닫을 때 그 단추로 초점을 돌려줌
   function build() {
@@ -24,7 +26,10 @@ window.FILMS_UI = ({ lenis }) => {
       <div class="fm-bar"><p aria-live="polite"><b></b><span></span></p><div class="fm-nav"><button type="button" data-prev>이전</button><span class="mono" data-pos></span><button type="button" data-next>다음</button><button type="button" data-close>닫기</button></div>
       <small>인애드가 AI로 만든 자체 콘셉트 · 브랜드 의뢰 작업 아님</small></div></div></dialog>`);
     dlg = document.body.lastElementChild;
-    ['progress', 'loadedmetadata', 'timeupdate'].forEach(e => dlg.querySelector('video').addEventListener(e, x => { x.target._got = Date.now(); }));
+    const vd = dlg.querySelector('video');
+    ['progress', 'loadedmetadata', 'timeupdate'].forEach(e => vd.addEventListener(e, () => { vd._got = Date.now(); }));
+    vd.addEventListener('loadedmetadata', () => { if (resume) vd.currentTime = resume; });
+    vd.addEventListener('error', () => { if (vd.error && dlg.open) back(); });
     dlg.querySelector('[data-prev]').onclick = () => show(at - 1);
     dlg.querySelector('[data-next]').onclick = () => show(at + 1);
     dlg.querySelector('[data-close]').onclick = () => dlg.close();
@@ -41,8 +46,7 @@ window.FILMS_UI = ({ lenis }) => {
     at = (i + list.length) % list.length;
     const f = find(list[at]), v = dlg.querySelector('video');
     dlg.classList.toggle('wide', !!f.wide);
-    v.poster = path(f) + '.webp'; other = Date.now() - away < 60000; v.src = (other ? alt : '') + path(f) + '.mp4';   // 음소거는 건드리지 않음 — 손님이 끈 소리가 다음 영상에서 다시 켜지지 않게
-    v.play().catch(() => {}); keep(v, path(f) + '.mp4');
+    v.poster = path(f) + '.webp'; keep(v, path(f) + '.mp4');   // 음소거는 건드리지 않음 — 손님이 끈 소리가 다음 영상에서 다시 켜지지 않게
     dlg.querySelector('.fm-bar b').textContent = f.brand; dlg.querySelector('.fm-bar p span').textContent = f.scene + (f.sound ? '' : ' · 소리 없는 영상');
     dlg.querySelector('[data-pos]').textContent = `${at + 1} / ${list.length}`;
   }
