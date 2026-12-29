@@ -2923,7 +2923,7 @@ ul{list-style:none}
   </div>
   <div class="ct">
     <b>대표 김수만 · 010-9186-9944</b>
-    tnaks6325@inadcompany.com · www.inadcompany.co.kr<br>
+    <!--email_off-->tnaks6325@inadcompany.com<!--/email_off--> · www.inadcompany.co.kr<br>
     경기도 안산시 단원구 고잔로 51, 타워아이즈빌 2층 204호<br>
     응대 평일 09:30~18:00, 문의 접수 24시간<br>
     (주)인애드컴퍼니 · 사업자등록번호 311-87-02345
@@ -2937,12 +2937,18 @@ f();window.addEventListener('resize',f);window.addEventListener('orientationchan
 <script>
 /* 34·35쪽 영상: 사진을 누르면 홈페이지의 영상을 불러와 재생. PC는 그 자리에서, 작은 화면은 큰 창으로 */
 (function(){
-  var cur=null, dlg=null, last=null, w0=0;
+  var cur=null, dlg=null, last=null, w0=0, away=0;   /* away = 연결이 묶인 시각. 그 뒤 1분은 처음부터 다른 서버 주소로 */
+  function alt(u){ return u.replace('//www.inadcompany.co.kr/','//inadd-company-website.pages.dev/'); }
   if(history.state&&history.state.pv) history.back();   /* 큰 창을 연 채 새로고침한 경우 남은 기록 한 칸을 치움 */
-  function kill(v){ if(v){ v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } }   /* 주소까지 비워야 내려받기가 끊긴다 */
+  function kill(v){ if(v){ clearInterval(v._k); v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } }   /* 주소까지 비워야 내려받기가 끊긴다 */
   function stop(){ if(!cur) return; kill(cur.querySelector('video')); cur.classList.remove('on','ps','wt'); cur=null; }
   function fail(b){ if(cur===b) stop(); b.classList.add('er'); setTimeout(function(){ b.classList.remove('er'); },4000); }
-  function make(b){ var v=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); v.loop=true; v.preload='auto'; var t=+b.dataset.t||0; if(t) v.addEventListener('loadedmetadata',function(){ v.currentTime=t; },{once:true}); v.src=b.dataset.v; return v; }
+  function make(b){ var v=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); v.loop=true; v.preload='auto'; v._at=+b.dataset.t||0; v.addEventListener('loadedmetadata',function(){ if(v._at) v.currentTime=v._at; }); v._o=Date.now()-away<60000; v.src=v._o?alt(b.dataset.v):b.dataset.v; keep(v,b.dataset.v); return v; }
+  /* 홈페이지와의 연결(HTTP/3)이 끊긴 채 30초쯤 묶이는 일이 드물게 있다. 그동안은 같은 주소로 다시 불러도 묶이므로,
+     데이터가 4초 넘게 전혀 안 오면 같은 파일이 있는 다른 서버 주소로 다시 요청(3번까지). 느려도 받는 중이면 그대로 둔다 */
+  function keep(v,u){ var n=0, at=Date.now(); ['progress','loadedmetadata','timeupdate'].forEach(function(e){ v.addEventListener(e,function(){ at=Date.now(); }); });
+    v._k=setInterval(function(){ if(v.readyState>2||v.paused||v.error||document.hidden){ at=Date.now(); return; } if(n>2||Date.now()-at<4000*(n+1)) return;
+      n++; at=Date.now(); v._at=v.currentTime||v._at; if(!v._o) away=at; v.src=((n%2===1)!==v._o?alt(u):u)+'?r='+n; v.play().catch(function(){}); },500); }
   function inline(b){
     if(cur===b){ var c=b.querySelector('video'); if(c.paused){ c.play(); b.classList.remove('ps'); } else { c.pause(); b.classList.add('ps'); } return; }
     stop(); cur=b; var v=make(b); b.classList.add('on','wt'); b.appendChild(v);
