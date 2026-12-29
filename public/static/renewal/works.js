@@ -98,10 +98,10 @@ SITE.boot(ctx => {
     // ── 4. 사례 목록: 밑줄 탭으로 거르고 16개씩 더 보기 ──
     const cards = $$('.wk-card', grid);
     const count = f => cards.filter(c => f === 'all' || (c.dataset.cat || '').split(' ').includes(f)).length;
-    const VZ = window.VISUALS;
+    const VZ = window.VISUALS, FM = window.FILMS;
     $('[data-tabs]').innerHTML = FILTERS.filter(([f]) => f === 'all' || count(f) > 0).map(([f, n], i) => `<button type="button" class="${i ? '' : 'on'}" data-f="${f}">${n}<sup>${count(f)}</sup></button>`).join('')
-      // 2026-11-25 대표: 제품 기획 이미지 · 제품 연출컷(처음 이름 '같은 제품, 다른 장면') · 제품 3D 영상을 각각 따로 된 탭으로(같은 견본 칸에서 해당 부분만 보여 줌)
-      + (VZ ? [['img', '제품 기획 이미지', VZ.items.length], ['pair', '제품 연출컷', VZ.pairs.length], ['3d', '제품 3D 영상', 1]]
+      // 2026-11-25 대표: 제품 기획 이미지 · 제품 연출컷(처음 이름 '같은 제품, 다른 장면') · 제품 3D 영상(2026-12-29 'AI 광고영상'으로 바꾸고 films-data.js 전체 목록)을 각각 따로 된 탭으로(같은 견본 칸에서 해당 부분만 보여 줌)
+      + (VZ ? [['img', '제품 기획 이미지', VZ.items.length], ['pair', '제품 연출컷', VZ.pairs.length], ['3d', 'AI 광고영상', FM.items.length]]
         .map(([v, n, k], i) => `<button type="button" class="vz-tab${i ? '' : ' vz-first'}" data-f="visuals" data-v="${v}">${n}<sup>${k}</sup></button>`).join('') : '');
     const STEP = mobile ? 8 : 16; let limit = STEP, cur = 'all';
     const moreBtn = $('[data-more]'), endNote = $('[data-end]');
@@ -120,14 +120,12 @@ SITE.boot(ctx => {
       ScrollTrigger.refresh();
     }
     const vzBox = $('[data-visuals]'), moreBox = moreBtn.parentNode;
-    // 제품 기획 이미지·제품 연출컷·제품 3D 영상 탭: 사례 카드·더 보기 대신 견본 칸에서 고른 부분만 보여 줌(처음 열 때 그림을 채움)
-    let vzPart = 'img';
+    // 제품 기획 이미지·제품 연출컷·AI 광고영상 탭: 사례 카드·더 보기 대신 견본 칸에서 고른 부분만 보여 줌(처음 열 때 그림을 채움)
     function showVisuals(on, part) {
       if (!vzBox) return;
-      if (part) vzPart = vzBox.dataset.part = part;
+      if (part) vzBox.dataset.part = part;
       grid.hidden = on; moreBox.hidden = on; vzBox.hidden = !on;
       if (on) { buildVisuals(); ScrollTrigger.refresh(); }
-      vzPlay();
     }
     $$('[data-tabs] button').forEach(b => b.addEventListener('click', () => {
       $$('[data-tabs] button').forEach(x => x.classList.toggle('on', x === b));
@@ -144,7 +142,7 @@ SITE.boot(ctx => {
     }));
     moreBtn.addEventListener('click', () => { limit += STEP; apply(true); });
 
-    // ── 4-2. 제품 기획 이미지(visuals-data.js) — 업종 밑줄 탭, 견본 격자, 제품 연출컷(같은 제품 두 장면 밀어 비교), 제품 3D 영상 ──
+    // ── 4-2. 제품 기획 이미지(visuals-data.js) — 업종 밑줄 탭, 견본 격자, 제품 연출컷(같은 제품 두 장면 밀어 비교), AI 광고영상 ──
     const VPATH = '/static/renewal/assets/visuals/';
     let vzBuilt = false, vzCat = 'beauty';
     const vzCard = ([, s, brand, scene]) => `<figure class="vz-card"><div class="vz-pic"><img src="${VPATH}${s}.webp" alt="${esc(brand)} ${esc(scene)} 제품 기획 이미지(인애드 자체 콘셉트)" loading="lazy" width="960" height="1283" /><span class="mono">CONCEPT</span></div><figcaption><b>${esc(brand)}</b><span>${esc(scene)}</span></figcaption></figure>`;
@@ -170,15 +168,25 @@ SITE.boot(ctx => {
       setPair(0);
       $('[data-range]', cmp).addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%'));
       $$('[data-p]').forEach(b => b.addEventListener('click', () => { $$('[data-p]').forEach(x => x.classList.toggle('on', x === b)); setPair(+b.dataset.p); }));
-      // 제품 3D 영상: 보일 때만 소리 없이 재생
-      const R = VZ.reel;
-      $('[data-vz-reel]').innerHTML = `<div class="vz-sub"><span class="mono">PRODUCT 3D VIDEO</span><b>제품 3D 영상</b></div>
-        <div class="vz-vid"><video muted loop playsinline preload="none" poster="${VPATH}${R.poster}" data-vid><source src="${VPATH}${R.src}" type="video/mp4" /></video><span class="mono">CONCEPT</span></div>
-        <p class="vz-cap"><b>${esc(R.brand)}</b><span>${esc(R.scene)}</span></p>`;
-      ScrollTrigger.create({ trigger: '[data-vz-reel]', start: 'top 85%', end: 'bottom 15%', onToggle: st => { vzSeen = st.isActive; vzPlay(); } });
+      // AI 광고영상: 업종 밑줄 탭 + 카드(누르면 큰 창 재생, films.js)
+      const film = window.FILMS_UI(ctx);
+      const drawFilms = cat => {
+        const g = $('[data-fm-grid]');
+        g.innerHTML = FM.items.filter(f => cat === 'all' || f.cat === cat).map(f => window.FILM_CARD(f.s)).join(''); g.scrollLeft = 0;
+        $$('[data-fm-cats] button').forEach(x => { x.classList.toggle('on', x.dataset.c === cat); x.setAttribute('aria-pressed', x.dataset.c === cat); });
+        film(g); upMove(); ScrollTrigger.refresh();
+      };
+      $('[data-vz-reel]').innerHTML = `<div class="vz-cats" data-fm-cats>${[['all', '전체'], ...FM.cats].map(([c, n]) => `<button type="button" data-c="${c}">${n}<sup>${c === 'all' ? FM.items.length : FM.items.filter(f => f.cat === c).length}</sup></button>`).join('')}</div><div class="fm-row" data-fm-grid></div><div class="fm-mv"><button type="button" data-fm-prev>이전 영상</button><button type="button" data-fm-next>다음 영상</button></div>`;
+      // 한 줄 목록 넘기기(PC 버튼, 휴대폰은 손가락으로): 끝에 닿으면 버튼을 흐리게, 넘길 게 없으면 숨김
+      const row = $('[data-fm-grid]'), prev = $('[data-fm-prev]'), next = $('[data-fm-next]');
+      const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const move = d => row.scrollBy({ left: d * row.clientWidth * .8, behavior: calm ? 'auto' : 'smooth' });
+      const upMove = () => { const max = row.scrollWidth - row.clientWidth; prev.setAttribute('aria-disabled', row.scrollLeft < 4); next.setAttribute('aria-disabled', row.scrollLeft > max - 4); prev.parentNode.classList.toggle('none', max < 4); };
+      prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
+      row.addEventListener('scroll', upMove, { passive: true }); new ResizeObserver(upMove).observe(row);   // 다른 견본 탭을 먼저 열면 이 줄이 숨은 채 만들어지므로, 보이게 될 때도 다시 잰다
+      $$('[data-fm-cats] button').forEach(b => b.addEventListener('click', () => drawFilms(b.dataset.c)));
+      drawFilms('all');
     }
-    let vzSeen = false;
-    function vzPlay() { const v = $('[data-vid]'); if (!v) return; if (vzSeen && vzBox && !vzBox.hidden && vzPart === '3d') v.play().catch(() => {}); else v.pause(); }
     // 다른 페이지(견적 혜택의 '견본 보기', 제품 콘텐츠 제작 서비스)에서 #visuals·#visuals-pair·#visuals-3d 로 들어오면 그 탭을 열어 둠
     const vzHash = { '#visuals': 'img', '#visuals-pair': 'pair', '#visuals-3d': '3d' }[location.hash];
     if (VZ && vzHash) { const b = $(`[data-tabs] [data-v="${vzHash}"]`); $$('[data-tabs] button').forEach(x => x.classList.toggle('on', x === b)); showVisuals(true, vzHash); requestAnimationFrame(() => lenis.scrollTo('#cases', { immediate: true, offset: 40 })); }
