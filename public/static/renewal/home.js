@@ -151,7 +151,7 @@ SITE.boot(ctx => {
     if (i === shown) return;
     const prev = shown; shown = i;
     $('[data-cap-n]').textContent = `0${i + 1} / 0${D.services.length} — ${D.services[i].en}`;
-    $('[data-cap-t]').textContent = D.services[i].line;
+    $('[data-cap-t]').innerHTML = D.services[i].line + (D.services[i].note ? `<small class="reel-note">${D.services[i].note}</small>` : '');
     if (!vids.length) return;
     vids.forEach((v, k) => v.classList.toggle('on', k === i));
     gsap.fromTo(vids[i], { clipPath: prev < i ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: 1.1 }, { clipPath: 'inset(0% 0 0% 0)', scale: 1, duration: .9, ease: 'power3.inOut', overwrite: true,
@@ -160,7 +160,7 @@ SITE.boot(ctx => {
   }
   function makeVids() {
     if (vids.length || !near || getComputedStyle(view).display === 'none') return;
-    vids = D.services.map((s, i) => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: `/static/renewal/assets/svc-${i + 1}-v.webp`, src: `/static/renewal/assets/svc-${i + 1}-v.mp4` }); pic.appendChild(v); return v; });
+    vids = D.services.map((s, i) => { const v = document.createElement('video'), p = s.reel || `/static/renewal/assets/svc-${i + 1}-v`; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: p + '.webp', src: p + '.mp4' }); if (s.reel) v.style.objectPosition = '50% 8%'; /* 넓은 화면에서 위쪽 글자(3CE)가 잘리지 않게 */ pic.appendChild(v); return v; });
     const cur = shown; shown = -1; show(cur < 0 ? 0 : cur);
   }
   show(0);
