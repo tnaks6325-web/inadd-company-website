@@ -40,9 +40,11 @@ SITE.boot(ctx => {
     const idle = () => calm || held || player || !seen;
     const vid = c => c.querySelector('video');
     const load = c => { const v = vid(c); if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; } return v; };
+    const wait = ms => { clearTimeout(timer); timer = setTimeout(next, ms); };
     const play = () => {
       if (busy || idle()) return;
       const c = reel.firstElementChild, v = load(c);
+      wait(8000);   // 통신이 느려 8초 안에 시작하지 못하면 다음 편으로(시작하면 바로 풀림)
       v.play().then(() => { clearTimeout(timer); c.classList.add('play'); load(reel.children[1]); }).catch(() => skip(c));
     };
     // 재생이 막혔거나 영상을 못 받은 편은 사진으로 5초 보여 주고 다음 편으로. 못 받은 영상은 다음 바퀴에 다시 받음
@@ -50,7 +52,7 @@ SITE.boot(ctx => {
       const v = vid(c); if (v.error) { c.classList.remove('play'); v.removeAttribute('src'); v.load(); }
       else if (!v.paused) return;
       if (c !== reel.firstElementChild || idle()) return;
-      clearTimeout(timer); timer = setTimeout(next, 5000);
+      wait(5000);
     }
     const stop = () => { clearTimeout(timer); vid(reel.firstElementChild).pause(); };
     function next() {
@@ -62,7 +64,10 @@ SITE.boot(ctx => {
         reel.append(c); gsap.set(reel, { x: 0 }); c.classList.remove('play'); vid(c).pause(); vid(c).currentTime = 0; busy = false; play();
       } });
     }
-    $$('video', reel).forEach(v => { v.addEventListener('ended', next); v.addEventListener('error', () => { if (v.getAttribute('src')) skip(v.parentElement); }); });
+    $$('video', reel).forEach(v => { v.addEventListener('ended', next); v.addEventListener('error', () => { if (v.getAttribute('src')) skip(v.parentElement); });
+      // 재생 도중 끊긴 경우도 8초까지만 기다림
+      const cur = () => v.parentElement === reel.firstElementChild && !busy && !idle();
+      v.addEventListener('waiting', () => { if (cur()) wait(8000); }); v.addEventListener('playing', () => { if (cur()) clearTimeout(timer); }); });
     $('[data-hero-open]').addEventListener('click', () => { const s = $('.on', reel).dataset.s; window.dispatchEvent(new CustomEvent('films:from', { detail: $('[data-hero-open]') })); $(`[data-films] [data-film="${s}"]`).click(); });
     const hold = $('[data-hero-hold]'); hold.hidden = calm;
     hold.addEventListener('click', () => { held = !held; hold.textContent = held ? '이어서 재생' : '멈춤'; held ? stop() : play(); });
