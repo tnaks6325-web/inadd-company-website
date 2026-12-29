@@ -2937,7 +2937,8 @@ f();window.addEventListener('resize',f);window.addEventListener('orientationchan
 <script>
 /* 34·35쪽 영상: 사진을 누르면 홈페이지의 영상을 불러와 재생. PC는 그 자리에서, 작은 화면은 큰 창으로 */
 (function(){
-  var cur=null, dlg=null, last=null;
+  var cur=null, dlg=null, last=null, w0=0;
+  if(history.state&&history.state.pv) history.back();   /* 큰 창을 연 채 새로고침한 경우 남은 기록 한 칸을 치움 */
   function stop(){ if(!cur) return; var v=cur.querySelector('video'); if(v){ v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } cur.classList.remove('on','ps','wt'); cur=null; }
   function fail(b){ if(cur===b) stop(); b.classList.add('er'); setTimeout(function(){ b.classList.remove('er'); },4000); }
   function make(b){ var v=document.createElement('video'); v.playsInline=true; v.setAttribute('playsinline',''); v.loop=true; v.preload='auto'; var t=+b.dataset.t||0; if(t) v.addEventListener('loadedmetadata',function(){ v.currentTime=t; },{once:true}); v.src=b.dataset.v; return v; }
@@ -2948,10 +2949,10 @@ f();window.addEventListener('resize',f);window.addEventListener('orientationchan
     v.addEventListener('error',function(){ if(cur===b) fail(b); });
     v.play().catch(function(e){ if(cur===b&&e.name==='NotAllowedError'){ b.classList.remove('wt'); b.classList.add('ps'); } });
   }
-  function shut(){ if(!dlg||!dlg.classList.contains('op')) return; dlg.classList.remove('op'); dlg.querySelector('.bx').innerHTML=''; document.documentElement.style.overflow=''; if(last) last.focus({preventScroll:true}); }
-  function close(){ if(history.state&&history.state.pv) history.back(); else shut(); }
+  function shut(){ if(!dlg||!dlg.classList.contains('op')) return; dlg.classList.remove('op'); dlg.querySelector('.bx').innerHTML=''; document.documentElement.style.overflow=''; if(last){ last.focus({preventScroll:true}); if(window.innerWidth!==w0){ var b=last; setTimeout(function(){ b.scrollIntoView({block:'center'}); },80); } } }
+  function close(){ if(!dlg||!dlg.classList.contains('op')) return; shut(); if(history.state&&history.state.pv) history.back(); }
   function big(b){
-    stop(); last=b;
+    stop(); last=b; w0=window.innerWidth;
     if(!dlg){ dlg=document.createElement('div'); dlg.className='pvd'; dlg.setAttribute('role','dialog'); dlg.setAttribute('aria-modal','true'); dlg.setAttribute('aria-label','영상 재생');
       dlg.innerHTML='<button type="button" class="cl">닫기</button><div class="bx"></div><p>인애드 자체 제작 콘셉트 · 브랜드 의뢰 작업 아님</p>'; document.body.appendChild(dlg);
       dlg.addEventListener('click',function(e){ if(e.target===dlg||e.target.className==='cl') close(); }); }
