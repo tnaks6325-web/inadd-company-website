@@ -67,11 +67,11 @@ img,video{display:block;max-width:100%}
 /* 제품 콘텐츠 제작 영상의 '자체 제작 견본' 안내 — 홈 서비스 칸과 머리 메뉴가 같이 쓴다. 높이를 0으로 두어서 이 줄이 나와도 영상 칸 크기가 변하지 않는다 */
 .reel-note{display:block;height:0;position:relative;top:2px;font-size:12px;line-height:1.5;opacity:.82}
 /* 대표 6편 영상은 칸보다 세로로 길게 만들어 둔 파일(위아래 배경을 늘림)이라, 칸이 좁고 길어져도 양옆 글자가 잘리지 않는다.
-   칸이 커지고 작아져도 제품이 제자리에 오도록 세로 위치를 칸 크기로 계산한다(파일 폭 720 기준: 홈은 그림 시작 902, 메뉴는 가운데 282). 칸 높이 단위(cqh)는 크롬이 메뉴 칸에서 0으로 계산해 쓰지 않는다 */
+   칸이 커지고 작아져도 제품이 제자리에 오도록 세로 위치를 칸 크기로 계산한다(파일 폭 720 기준: 홈은 그림 시작 902, 메뉴는 가운데 282). 칸 높이 단위(cqh)는 크롬이 메뉴 칸에서 0으로 계산해 쓰지 않는다. 앞의 44%·4%는 cqw를 모르는 옛 브라우저용 */
 .svc-pic{container-type:size}
 .mega-pic{container-type:inline-size}
-.svc-pic video.reel{object-position:50% max(-125.28cqw,50%)}
-.mega-pic video.reel{object-position:50% min(0px,calc(50% + 44.17cqw))}
+.svc-pic video.reel{object-position:50% 44%;object-position:50% max(-125.28cqw,50%)}
+.mega-pic video.reel{object-position:50% 4%;object-position:50% min(0px,calc(50% + 44.17cqw))}
 @container (max-aspect-ratio:1/4){.svc-pic video.reel{object-fit:contain;object-position:50% 50%}}
 .mega-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:rgba(245,244,240,.82)}
 .mega-foot a{color:var(--white);border-bottom:1px solid currentColor;padding-bottom:2px}
