@@ -102,17 +102,18 @@ SITE.boot(ctx => {
   // 마우스를 떼면 사진으로 돌아간다. 터치 기기·움직임 줄이기 설정에서는 사진만. 영상 파일은 컴퓨터에서 카드가 가까워질 때 받는다.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     $$('[data-ph] video[data-src]').forEach(v => {
-      const ph = v.parentElement; let wait;
+      const ph = v.parentElement, K = window.FILMS_KEEP; let wait, over = false;   // K = 안 뜰 때 다시 부르기(films.js, 제품 콘텐츠 제작에만 있음)
+      if (K) { v.addEventListener('playing', () => { if (over) ph.classList.add('play'); }); v.addEventListener('emptied', () => ph.classList.remove('play')); }
       const load = () => { if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; } };
       ScrollTrigger.create({ trigger: ph, start: 'top 150%', once: true, onEnter: load });
       ph.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
-        load(); clearTimeout(wait);
-        wait = setTimeout(() => { v.currentTime = 0; v.play().then(() => ph.classList.add('play')).catch(() => {}); }, 300);
+        if (!K) load(); clearTimeout(wait);
+        wait = setTimeout(() => { v.currentTime = 0; if (K) { over = true; K.play(v, v.dataset.src, 2500); return; } v.play().then(() => ph.classList.add('play')).catch(() => {}); }, 300);
       });
       ph.addEventListener('pointerleave', () => {
-        clearTimeout(wait); ph.classList.remove('play');
-        wait = setTimeout(() => v.pause(), 450);
+        clearTimeout(wait); over = false; ph.classList.remove('play');
+        wait = setTimeout(() => { if (K) K.leave(v); else v.pause(); }, 450);
       });
     });
   }
