@@ -11,7 +11,7 @@ window.FILMS_KEEP = (() => {
   const stop = v => { const k = v._k; if (k) { clearInterval(k.timer); k.timer = 0; } };
   const drop = v => { stop(v); v.removeAttribute('src'); v.load(); };
   const load = (v, other) => { const k = v._k; k.other = other; k.got = Date.now(); v.src = (other ? alt(k.u) : k.u) + (k.n ? '?r=' + k.n : ''); };
-  const again = (v, other) => { const k = v._k; k.n++; k.resume = v.currentTime || k.resume; load(v, other); go(v); };
+  const again = (v, other) => { const k = v._k; k.n++; k.resume = v.currentTime || k.resume; load(v, other); if (!k.held) go(v); };   // held = 손님이 멈춰 둠(오류가 나면 브라우저가 스스로 멈춤으로 바꾸므로 오류 전에 봐 둔 값을 쓴다)
   function state(v) {
     if (v._k) return v._k;
     const k = v._k = { n: 0, resume: 0, other: false, timer: 0 };
@@ -22,22 +22,23 @@ window.FILMS_KEEP = (() => {
     return k;
   }
   function tick(v) {
-    const k = v._k;
+    const k = v._k, now = Date.now(), slept = now - k.seen > 2000; k.seen = now;   // slept = 절전·숨은 탭에서 막 돌아옴
+    if (!v.error) k.held = !k.left && v.paused;
     if (k.left && v.readyState) return stop(v);   // 마우스는 떠났지만 영상이 오기 시작함 = 연결은 정상
-    if (document.hidden || (!k.left && (v.paused || v.error))) { k.got = Date.now(); return; }
-    if (Date.now() - k.got < k.limit * (k.n + 1)) return;
+    if (slept || document.hidden || (!k.left && (v.paused || v.error))) { k.got = now; return; }
+    if (now - k.got < k.limit * (k.n + 1)) return;
     if (!k.left && k.n > 2) return;
-    if (!k.other) away = Date.now();
+    if (!k.other) away = now;
     if (k.left) drop(v); else again(v, !k.other);   // 떠난 뒤 묶인 것을 알면 요청을 버림 → 다음에 올릴 때 바로 다른 주소로
   }
-  const watch = v => { stop(v); v._k.timer = setInterval(() => tick(v), 500); };
+  const watch = v => { stop(v); v._k.held = false; v._k.seen = Date.now(); v._k.timer = setInterval(() => tick(v), 500); };
   // 처음부터 부르기
   function start(v, u, limit = 4000) { Object.assign(state(v), { u, limit, n: 0, resume: 0, left: false }); load(v, Date.now() - away < 60000); go(v); watch(v); }
   // 미리보기: 받아 둔 것이 있으면 이어서, 없으면 처음부터
   function play(v, u, limit) {
     const k = state(v);
     if (!v.getAttribute('src') || v.error || (k.n > 2 && v.readyState < 3)) return start(v, u, limit);
-    Object.assign(k, { u, limit, left: false, got: Date.now() }); if (v.readyState > 2) k.n = 0; go(v); watch(v);
+    Object.assign(k, { u, limit, left: false, got: Date.now(), resume: v.currentTime }); if (v.readyState > 2) k.n = 0; go(v); watch(v);
   }
   const leave = v => { if (v._k) v._k.left = true; v.pause(); };
   return { start, stop, play, leave };

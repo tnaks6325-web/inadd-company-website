@@ -109,7 +109,7 @@ SITE.boot(ctx => {
       ph.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse') return;
         if (!K) load(); clearTimeout(wait);
-        wait = setTimeout(() => { v.currentTime = 0; if (K) { over = true; K.play(v, v.dataset.src, 2500); return; } v.play().then(() => ph.classList.add('play')).catch(() => {}); }, 300);
+        wait = setTimeout(() => { v.currentTime = 0; if (K) { over = true; if (!v.paused && v.readyState > 2) ph.classList.add('play'); K.play(v, v.dataset.src, 2500); return; } v.play().then(() => ph.classList.add('play')).catch(() => {}); }, 300);
       });
       ph.addEventListener('pointerleave', () => {
         clearTimeout(wait); over = false; ph.classList.remove('play');
