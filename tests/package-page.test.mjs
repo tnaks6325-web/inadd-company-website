@@ -27,7 +27,7 @@ test('시작 금액: 런칭 80 · 인지 110 · 인스타 100 · 유튜브 200',
   assert.deepEqual(['launch', 'awareness', 'instagram', 'youtube'].map(k => ctx.PKG_TOTAL(k)), [80, 110, 100, 200])
 })
 
-test('인스타·유튜브 세트는 단품 N번 값·인원과 정확히 같고, 상품표 금액이 화면과 AI 안내 글에 나온다', () => {
+test('인스타·유튜브 올인원은 기본형 N번 값·인원과 정확히 같고, 상품표 금액이 화면과 AI 안내 글에 나온다', () => {
   const llms = read('public/llms.txt')
   const want = { instagram: [100, 3, 500, 15], youtube: [200, 1, 600, 3] }
   for (const [k, w] of Object.entries(want)) {
@@ -38,7 +38,8 @@ test('인스타·유튜브 세트는 단품 N번 값·인원과 정확히 같고
     const sec = html.slice(html.indexOf(`<section class="sec wrap pk-sec" id="${k}"`)).split('</section>')[0]
     for (const v of [`${single.price}만 원`, `${set.price}만 원`, ...bonus.map(b => '+ ' + b[2])]) assert.ok(sec.includes(v), `${k} ${v}`)
     assert.ok(!/진행 기간|3~6주/.test(sec), k + ' 기간 약속 없음')
-    assert.ok(llms.includes(`단품 ${single.price}만 원`) && llms.includes(`세트 ${set.price}만 원`), k + ' llms')
+    assert.ok(sec.includes('기본형') && sec.includes('올인원') && !/단품|세트/.test(sec), k + ' 상품 이름')
+    assert.ok(llms.includes(`기본형 ${single.price}만 원`) && llms.includes(`올인원 ${set.price}만 원`), k + ' llms')
   }
   assert.ok(!/125만 원|상담 후 견적/.test(html.slice(html.indexOf('data-pkg'), html.indexOf('data-site-end'))))
 })
