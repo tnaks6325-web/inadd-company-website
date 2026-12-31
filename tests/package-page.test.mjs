@@ -37,6 +37,7 @@ test('인스타·유튜브 세트는 단품 N번 값·인원과 정확히 같고
     assert.equal(set.qty, single.qty * set.times, k + ' 인원')
     const sec = html.slice(html.indexOf(`<section class="sec wrap pk-sec" id="${k}"`)).split('</section>')[0]
     for (const v of [`${single.price}만 원`, `${set.price}만 원`, ...bonus.map(b => '+ ' + b[2])]) assert.ok(sec.includes(v), `${k} ${v}`)
+    assert.ok(!/진행 기간|3~6주/.test(sec), k + ' 기간 약속 없음')
     assert.ok(llms.includes(`단품 ${single.price}만 원`) && llms.includes(`세트 ${set.price}만 원`), k + ' llms')
   }
   assert.ok(!/125만 원|상담 후 견적/.test(html.slice(html.indexOf('data-pkg'), html.indexOf('data-site-end'))))
