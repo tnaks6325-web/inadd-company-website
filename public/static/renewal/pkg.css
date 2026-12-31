@@ -21,10 +21,44 @@
 .pk-cmp p{font-size:17px;line-height:1.55;word-break:keep-all}
 .pk-more{margin-top:24px}
 .pk-more a{font-size:15px;font-weight:600;border-bottom:1px solid currentColor;padding-bottom:3px}
+/* 표·패키지 문의 버튼이 보이는 동안 떠 있는 문의 버튼 숨김(pkg.js) */
+.fcta.on.pk-off:not(.docked){opacity:0;transform:translateY(24px);pointer-events:none}
+/* 인스타·유튜브 단품·세트 비교표 — 세트 칸 바탕이 위에서 아래까지 한 줄로 이어지게 칸 사이 간격 대신 칸 안쪽 여백을 쓴다 */
+.pk-plan{border-top:1px solid currentColor}
+.pk-plan > div{display:grid;grid-template-columns:1.5fr .7fr 1.6fr;border-bottom:1px solid var(--line-d)}
+.pk-plan > div > *{padding:18px 20px 18px 0;min-width:0}
+.pk-plan .s{padding-left:24px;background:rgba(20,40,110,.07)}
+.pk-plan b{display:block;font-size:clamp(17px,1.35vw,21px);font-weight:700;letter-spacing:-.03em}
+.pk-plan em{display:block;margin-top:5px;font-style:normal;font-size:14px;line-height:1.5;opacity:.75;word-break:keep-all}
+.pk-plan p{font-size:clamp(17px,1.35vw,21px);font-weight:700;letter-spacing:-.03em;line-height:1.4;word-break:keep-all}
+.pk-plan .s p{color:var(--navy)}
+.pk-plan .no{font-weight:400;opacity:.62}
+.pk-plan .h span{font-size:15px;font-weight:600}
+.pk-plan .h i{margin-left:6px;font-style:normal;font-weight:700;color:var(--navy)}
+.pk-plan .h strong{display:block;margin-top:6px;font-size:clamp(22px,2vw,32px);font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.pk-plan .h .s strong{font-size:clamp(28px,2.7vw,42px);line-height:1.15;color:var(--navy)}
+.pk-plan .cut > *{padding-top:9px;padding-bottom:9px}
+.pk-plan .cut .s{background:var(--butter);color:var(--ink);font-size:14px}
+.pk-sec[data-bg="ink"] .pk-plan > div{border-color:var(--line)}
+.pk-sec[data-bg="ink"] .pk-plan .s{background:rgba(245,244,240,.09)}
+.pk-sec[data-bg="ink"] .pk-plan :is(.s p,.h i,.h .s strong){color:var(--butter)}
+.pk-sec[data-bg="ink"] .pk-plan .cut .s{background:var(--butter);color:var(--ink)}
 @media (max-width:860px){
   .pk-hero{grid-template-columns:1fr;gap:36px;align-items:start;min-height:0;padding-top:104px}
   .pk-idx a{padding:15px 0}
   .pk-cmp > div{grid-template-columns:56px 1fr 1fr;gap:14px;padding:16px 0}
   .pk-cmp p{font-size:15px}
   .pk-cmp span{font-size:13px;padding-top:2px}
+  .pk-plan > div{grid-template-columns:1.25fr .72fr 1.45fr}
+  .pk-plan > div > *{padding:14px 10px 14px 0}
+  .pk-plan .s{padding-left:12px}
+  .pk-plan :is(b,p){font-size:15.5px}
+  .pk-plan em{font-size:12.5px}
+  .pk-plan .h strong{font-size:18px}
+  .pk-plan .h .s strong{font-size:25px}
+  .pk-plan .cut .s{font-size:12.5px}
+}
+@media (max-width:350px){
+  .pk-plan .h strong{font-size:15px}
+  .pk-plan .h .s strong{font-size:20px}
 }
