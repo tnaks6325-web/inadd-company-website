@@ -102,7 +102,7 @@ SITE.boot(ctx => {
   // 마우스를 떼면 사진으로 돌아간다. 터치 기기·움직임 줄이기 설정에서는 사진만. 영상 파일은 컴퓨터에서 카드가 가까워질 때 받는다.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     $$('[data-ph] video[data-src]').forEach(v => {
-      const ph = v.parentElement, K = window.FILMS_KEEP; let wait, over = false;   // K = 안 뜰 때 다시 부르기(films.js, 제품 콘텐츠 제작에만 있음)
+      const ph = v.parentElement, K = window.FILMS_KEEP; let wait, over = false;   // K = 안 뜰 때 다시 부르기(base.js)
       if (K) { v.addEventListener('playing', () => { if (over) ph.classList.add('play'); }); v.addEventListener('emptied', () => ph.classList.remove('play')); }
       const load = () => { if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; } };
       ScrollTrigger.create({ trigger: ph, start: 'top 150%', once: true, onEnter: load });

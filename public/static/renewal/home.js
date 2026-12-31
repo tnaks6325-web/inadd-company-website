@@ -147,6 +147,7 @@ SITE.boot(ctx => {
   // 휴대폰 폭(이 칸이 숨겨짐, home.css)에서는 만들지 않는다. 창을 넓혀 칸이 보이게 되면 그때 만든다(2026-12-09)
   const view = $('.svc-view');
   let vids = [], shown = -1, near = false;
+  const K = window.FILMS_KEEP, vsrc = i => D.services[i].reel || `/static/renewal/assets/svc-${i + 1}-v`;   // K = 안 뜰 때 다시 부르기(base.js)
   function show(i) {
     if (i === shown) return;
     const prev = shown; shown = i;
@@ -155,12 +156,13 @@ SITE.boot(ctx => {
     if (!vids.length) return;
     vids.forEach((v, k) => v.classList.toggle('on', k === i));
     gsap.fromTo(vids[i], { clipPath: prev < i ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)', scale: 1.1 }, { clipPath: 'inset(0% 0 0% 0)', scale: 1, duration: .9, ease: 'power3.inOut', overwrite: true,
-      onComplete: () => vids.forEach((v, k) => { if (k !== shown) { gsap.set(v, { clipPath: 'inset(100% 0 0 0)' }); v.pause(); } }) });
-    vids[i].play().catch(() => {});
+      onComplete: () => vids.forEach((v, k) => { if (k !== shown) { gsap.set(v, { clipPath: 'inset(100% 0 0 0)' }); K.leave(v); } }) });
+    K.play(vids[i], vsrc(i) + '.mp4', 2500);
   }
   function makeVids() {
     if (vids.length || !near || getComputedStyle(view).display === 'none') return;
-    vids = D.services.map((s, i) => { const v = document.createElement('video'), p = s.reel || `/static/renewal/assets/svc-${i + 1}-v`; Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', poster: p + '.webp', src: p + '.mp4' }); if (s.reel) v.className = 'reel'; pic.appendChild(v); return v; });
+    // 사진은 9장을 한꺼번에 받으므로, 느릴 뿐인데 두 번 받지 않게 6초까지 기다림
+    vids = D.services.map((s, i) => { const v = document.createElement('video'), p = vsrc(i); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'metadata', src: p + '.mp4' }); K.poster(v, p + '.webp', 6000); if (s.reel) v.className = 'reel'; pic.appendChild(v); return v; });
     const cur = shown; shown = -1; show(cur < 0 ? 0 : cur);
   }
   show(0);

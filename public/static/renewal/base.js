@@ -3,6 +3,61 @@
 // 페이지는 SITE.boot(ctx => { ... }) 안에서 자기 연출만 만든다. 바탕색 전환·위치 계산은 그 뒤에 여기서 한 번에 한다.
 // 필요한 것: gsap, ScrollTrigger, SplitText, Lenis, common/data.js(window.INAD) 를 먼저 불러올 것.
 // 운영 홈페이지(2026-11-06 이식): window.INAD_LIVE 가 켜진 페이지는 링크를 실제 주소로 그대로 열고, 간편 문의 창은 실제로 접수한다(/api/mail/contact).
+
+// 영상이 안 뜰 때 다시 부르기(AI 광고영상 재생 창, 마우스를 올리면 나오는 미리보기, 홈 서비스 목록·상단 메뉴 장면 공용).
+// 홈페이지와의 연결(HTTP/3)이 끊긴 채 30초쯤 묶이는 일이 드물게 있다. 그동안은 같은 주소로 다시 불러도 묶이므로,
+// 데이터가 limit 넘게 전혀 안 오면 같은 파일이 있는 다른 서버 주소로 다시 요청(3번까지). 느려도 받는 중이면 그대로 둔다
+window.FILMS_KEEP = (() => {
+  let away = 0;   // 연결이 묶인 시각. 그 뒤 1분은 처음부터 다른 서버 주소로
+  const HOST = 'https://inadd-company-website.pages.dev', live = () => location.hostname === 'www.inadcompany.co.kr', dead = () => Date.now() - away < 60000;
+  // 영상은 나눠 보내는 통로(/film-range/, src/index.tsx)로만: 폴더가 없는 서비스 장면은 svc, 바이럴 라인업은 viral
+  const alt = u => live() ? HOST + u.replace('/static/viral-products/', '/film-range/viral/').replace(/^\/static\/renewal\/assets\/(?=[^/]+$)/, '/film-range/svc/').replace('/static/renewal/assets/', '/film-range/') : u;
+  const altPic = u => live() ? HOST + u : u;
+  // 영상이 뜨기 전에 보이는 사진도 2.5초 안에 안 오면 다른 주소로(빈 칸이 남지 않게). 늦게라도 오면 원래 사진
+  function poster(v, u, limit = 2500) {
+    v.poster = dead() ? altPic(u) : u; if (dead()) return;
+    const im = new Image(), t = setTimeout(() => { v.poster = altPic(u); }, limit);
+    im.onload = () => { clearTimeout(t); v.poster = u; }; im.onerror = () => { clearTimeout(t); v.poster = altPic(u); }; im.src = u;
+  }
+  const go = v => v.play().catch(() => {});
+  const stop = v => { const k = v._k; if (k) { clearInterval(k.timer); k.timer = 0; } };
+  const drop = v => { stop(v); v.removeAttribute('src'); v.load(); };
+  const load = (v, other) => { const k = v._k; k.other = other; k.got = Date.now(); v.src = (other ? alt(k.u) : k.u) + (k.n ? '?r=' + k.n : ''); };
+  const again = (v, other) => { const k = v._k; k.n++; k.resume = v.currentTime || k.resume; load(v, other); if (!k.held) go(v); };   // held = 손님이 멈춰 둠(오류가 나면 브라우저가 스스로 멈춤으로 바꾸므로 오류 전에 봐 둔 값을 쓴다)
+  function state(v) {
+    if (v._k) return v._k;
+    const k = v._k = { n: 0, resume: 0, other: false, timer: 0 };
+    ['progress', 'loadedmetadata', 'timeupdate'].forEach(e => v.addEventListener(e, () => { k.got = Date.now(); }));
+    v.addEventListener('loadedmetadata', () => { if (k.resume) v.currentTime = k.resume; });
+    // 한쪽 주소가 오류면 바로 다른 쪽으로
+    v.addEventListener('error', () => { if (!v.error || !k.timer) return; if (k.left) drop(v); else if (k.other) { away = 0; again(v, false); } else if (!k.n) again(v, true); });
+    return k;
+  }
+  function tick(v) {
+    const k = v._k, now = Date.now(), slept = now - k.seen > 2000; k.seen = now;   // slept = 절전·숨은 탭에서 막 돌아옴
+    if (!v.error) k.held = !k.left && v.paused;
+    if (k.left && v.readyState) return stop(v);   // 마우스는 떠났지만 영상이 오기 시작함 = 연결은 정상
+    if (slept || document.hidden || (!k.left && (v.paused || v.error))) { k.got = now; return; }
+    // 영상 정보가 이미 왔으면 연결은 살아 있음 → 첫 장면까지는 10초 기다림(사파리는 느리게 받는 동안 progress 를 보내지 않아 끊긴 것과 구분이 안 된다)
+    const lim = v.readyState && v.currentTime <= k.resume ? Math.max(k.limit, 10000) : k.limit;
+    if (now - k.got < lim * (k.n + 1)) return;
+    if (!k.left && k.n > 2) return;
+    if (!k.other) away = now;
+    if (k.left) drop(v); else again(v, !k.other);   // 떠난 뒤 묶인 것을 알면 요청을 버림 → 다음에 올릴 때 바로 다른 주소로
+  }
+  const watch = v => { stop(v); v._k.held = false; v._k.seen = Date.now(); v._k.timer = setInterval(() => tick(v), 500); };
+  // 처음부터 부르기
+  function start(v, u, limit = 4000) { Object.assign(state(v), { u, limit, n: 0, resume: 0, left: false }); load(v, dead()); go(v); watch(v); }
+  // 미리보기: 받아 둔 것이 있으면 이어서, 없으면 처음부터
+  function play(v, u, limit) {
+    const k = state(v);
+    if (!v.getAttribute('src') || v.error || (k.n > 2 && v.readyState < 3) || (v.readyState < 3 && !k.other && dead())) return start(v, u, limit);
+    Object.assign(k, { u, limit, left: false, got: Date.now(), resume: v.currentTime }); if (v.readyState > 2) k.n = 0; go(v); watch(v);
+  }
+  const leave = v => { if (v._k) v._k.left = true; v.pause(); };
+  return { start, stop, play, leave, poster };
+})();
+
 (() => {
   const LIVE = !!window.INAD_LIVE;
   const D = window.INAD, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -118,7 +173,9 @@
     // 표지·영상 주소는 그 장면을 처음 보여 줄 때 넣는다 — 예전에는 모든 페이지가 열리자마자 닫힌 메뉴의 표지 9장(약 0.8MB)을 받았음(2026-12-09).
     // 마우스가 머리 메뉴에 들어오면 처음 보여 줄 장면만 미리 받아 둠
     const mvids = D.services.map(() => { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); $('[data-mpic]').appendChild(v); return v; });
-    const marm = i => { const v = mvids[i]; if (!v.getAttribute('src')) { const p = D.services[i].reelMenu || `/static/renewal/assets/svc-${i + 1}-v`; v.poster = p + '.webp'; v.src = p + '.mp4'; if (D.services[i].reelMenu) v.classList.add('reel'); } return v; };
+    const K = window.FILMS_KEEP, msrc = i => D.services[i].reelMenu || `/static/renewal/assets/svc-${i + 1}-v`;
+    const marm = i => { const v = mvids[i]; if (!v._pic) { v._pic = 1; K.poster(v, msrc(i) + '.webp'); if (D.services[i].reelMenu) v.classList.add('reel'); } };
+    const mplay = i => K.play(mvids[i], msrc(i) + '.mp4', 2500);
     const mdef = () => { const cur = SVC[new URLSearchParams(location.search).get('k')]; return cur ? cur.i : SVC.performance.i; };
     if (matchMedia('(hover:hover)').matches) hd.addEventListener('mouseenter', () => marm(mdef()), { once: true });
     let mshown = -1;
@@ -128,8 +185,8 @@
       const prev = mshown; mshown = i;
       mvids.forEach((v, k) => v.classList.toggle('on', k === i));
       gsap.fromTo(mvids[i], { clipPath: prev < i ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: .7, ease: 'power3.inOut', overwrite: true,
-        onComplete: () => mvids.forEach((v, k) => { if (k !== mshown) { gsap.set(v, { clipPath: 'inset(100% 0 0 0)' }); v.pause(); } }) });
-      mvids[i].play().catch(() => {});
+        onComplete: () => mvids.forEach((v, k) => { if (k !== mshown) { gsap.set(v, { clipPath: 'inset(100% 0 0 0)' }); K.leave(v); } }) });
+      mplay(i);
       $('[data-mcap-n]').textContent = `0${i + 1} — ${D.services[i].en}`;
       $('[data-mcap-t]').innerHTML = D.services[i].line + (D.services[i].note ? `<small class="reel-note">${D.services[i].note}</small>` : '');
       $$('.mg a').forEach(a => a.classList.toggle('on', +a.dataset.mi === i));
@@ -149,14 +206,14 @@
       gsap.set(P.el, { visibility: 'visible' });
       gsap.to(P.el, { clipPath: 'inset(0 0 0% 0)', duration: name === 'mega' ? .7 : .45, ease: 'power3.inOut', overwrite: true });
       if (name === 'mega') {
-        if (mshown < 0) mshow(mdef()); else mvids[mshown].play().catch(() => {});
+        if (mshown < 0) mshow(mdef()); else mplay(mshown);
         gsap.fromTo('.mg .mono, .mg a, .mega-view, .mega-foot', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .03, ease: 'power3.out', delay: .2, overwrite: true });
       }
     }
     function closeP(name, now) {
       const P = panels[name]; if (!P.open) return; P.open = false;
       P.t.classList.remove('is-open');
-      gsap.to(P.el, { clipPath: 'inset(0 0 100% 0)', duration: now ? .25 : .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(P.el, { visibility: 'hidden' }); if (name === 'mega') mvids.forEach(v => v.pause()); } });
+      gsap.to(P.el, { clipPath: 'inset(0 0 100% 0)', duration: now ? .25 : .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(P.el, { visibility: 'hidden' }); if (name === 'mega') mvids.forEach(K.leave); } });
     }
     const later = () => { clearTimeout(closeTimer); closeTimer = setTimeout(closeAll, 180); };
     if (matchMedia('(hover:hover)').matches) {

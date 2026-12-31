@@ -62,7 +62,7 @@
     // ── 2. 고민 ──
     if (P.pains && P.pains.items && P.pains.items.length) sec('paper', `
     <div class="sec-h"><span class="mono">${label('WHEN')}</span><div><h2 data-reveal>${P.pains.title}</h2></div></div>
-    <div class="prows" data-hrows>${P.pains.items.map((x, i) => `<div class="prow"><span class="mono">${no(i)}</span><div><b class="t">${x.t}</b>${x.d ? `<span class="d">${x.d}</span>` : ''}</div></div>`).join('')}</div>`)
+    <div class="prows" data-hrows>${P.pains.items.map((x, i) => `<div class="prow"><span class="mono">${no(i)}</span><div><b class="t">${x.t}</b>${x.d ? `<span class="d">${x.d}</span>` : ''}</div></div>`).join('')}</div>`, P.pains.left ? ' data-left' : '')
 
     // ── 3. 특징 ──
     if (P.points && P.points.items && P.points.items.length) {
