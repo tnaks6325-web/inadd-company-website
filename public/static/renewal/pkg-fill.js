@@ -14,9 +14,9 @@
       rows: [['커뮤니티 바이럴', '5건', 50], ['카페 바이럴', '10건', 30], ['언론 바이럴(기사)', '3건', 30]],
       terms: [['첫 반응', '게시 후 48~72시간 안에 초기 반응을 확인하고 검색량 변화는 보통 2~4주 안에 나타납니다.'], ['보고', '게시 링크와 반응은 실시간 공유 시트로 확인합니다.']],
     },
-    // 인스타·유튜브는 인플루언서 상품표(2026-12-28 대표 제공 PDF) 그대로 — 단품·세트 두 가지, 확정 금액. 세트 = 단품 times 번 값·인원이고 bonus 는 전부 덤. 진행 기간은 적지 않고 상담 때 안내(2026-12-31 대표)
+    // 인스타·유튜브는 인플루언서 상품표(2026-12-28 대표 제공 PDF) 내용 — 기본형(상품표의 단품)·올인원(상품표의 세트) 두 가지, 확정 금액. 이름은 2026-12-31 대표가 바꿈. 올인원 = 기본형 times 번 값·인원이고 bonus 는 전부 덤. 진행 기간은 적지 않고 상담 때 안내(2026-12-31 대표)
     instagram: {
-      lead: '단품은 크리에이터만, 세트는 영상 6개월 사용과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
+      lead: '기본형은 크리에이터만, 올인원은 영상 6개월 사용과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
       plan: {
         base: ['크리에이터 릴스', '팔로워 1만~5만, 평소 조회수를 보고 고릅니다'], unit: '명',
         single: { price: 100, qty: 3 }, set: { price: 500, qty: 15, times: 5 },
@@ -25,7 +25,7 @@
       terms: [['두 상품 모두 포함', '섭외, 가이드, 검수, 결과 보고서'], ['브랜드에서 준비할 것', '제품과 배송비'], ['연출컷', 'AI로 제작합니다.']],
     },
     youtube: {
-      lead: '단품은 영상 속 소개만, 세트는 광고용 제품 영상과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
+      lead: '기본형은 영상 속 소개만, 올인원은 광고용 제품 영상과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
       plan: {
         base: ['영상 속 소개(PPL)', '구독자 3만~5만, 긴 영상에서 1~3분 소개'], unit: '명',
         single: { price: 200, qty: 1 }, set: { price: 600, qty: 3, times: 3 },
@@ -34,7 +34,7 @@
       terms: [['두 상품 모두 포함', '섭외, 가이드, 검수, 결과 보고서'], ['브랜드에서 준비할 것', '제품과 배송비'], ['제품 영상·연출컷', 'AI로 제작합니다.'], ['따로 견적', '유튜버 영상을 광고에 쓰거나 브랜디드 영상, 뷰티·패션 채널을 원하시면 따로 견적을 드립니다.']],
     },
   }
-  // 첫 화면 목록에 쓰는 시작 금액: 단품·세트 상품은 단품 값, 나머지는 구성 합계
+  // 첫 화면 목록에 쓰는 시작 금액: 기본형·올인원 상품은 기본형 값, 나머지는 구성 합계
   window.PKG_TOTAL = k => { const P = window.PKG_ITEMS[k]; return P.plan ? P.plan.single.price : P.rows.reduce((s, x) => s + x[2], 0) }
 
   window.PKG_FILL = function () {
@@ -53,8 +53,8 @@
   </section>`
     const sumTable = (p, P) => `<div class="ptab"><div class="r h"><span>구성</span><span>수량</span><span style="text-align:right">시작 금액</span></div>${P.rows.map(r => `<div class="r"><b>${r[0]}</b><em>${r[1]}</em><strong>${from(r[2])}</strong></div>`).join('')}<div class="r pk-sum"><b>합계</b><em>부가세 별도</em><strong>${from(window.PKG_TOTAL(p.k))}</strong></div></div>`
     const planTable = ({ base, unit, single, set, bonus }) => `<div><div class="pk-plan">
-        <div class="h"><span></span><div><span>단품</span><strong>${single.price}만 원</strong></div><div class="s"><span>세트 <i>추천</i></span><strong>${set.price}만 원</strong><em>단품 ${set.times}번 값에 나머지는 전부 덤</em></div></div>
-        <div><div><b>${base[0]}</b><em>${base[1]}</em></div><p>${single.qty}${unit}</p><div class="s"><p>${set.qty}${unit}</p><em>단품 ${set.times}번과 같은 인원</em></div></div>
+        <div class="h"><span></span><div><span>기본형</span><strong>${single.price}만 원</strong></div><div class="s"><span>올인원 <i>추천</i></span><strong>${set.price}만 원</strong><em>기본형 ${set.times}번 값에 나머지는 전부 덤</em></div></div>
+        <div><div><b>${base[0]}</b><em>${base[1]}</em></div><p>${single.qty}${unit}</p><div class="s"><p>${set.qty}${unit}</p><em>기본형 ${set.times}번과 같은 인원</em></div></div>
         <div class="cut"><span></span><span></span><p class="s">여기서부터 전부 덤입니다</p></div>
         ${bonus.map(b => `<div><div><b>${b[0]}</b><em>${b[1]}</em></div><p class="no">없음</p><div class="s"><p>+ ${b[2]}</p></div></div>`).join('')}
       </div><p class="pnote">금액은 부가세 별도입니다.</p></div>`
