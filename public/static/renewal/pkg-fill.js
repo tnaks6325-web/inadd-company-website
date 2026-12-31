@@ -1,5 +1,5 @@
 // 광고 패키지 페이지(/package) 본문(2026-12-23 대표 신설) — 서버 미리 채우기(scripts/renewal-home-prerender.mjs)만 읽는다. 화면 움직임은 pkg.js.
-// 금액은 이미 공개된 시작 금액(src/routes/svc-terms.tsx)을 더한 값이고 할인은 없다. 릴스만 구독 견적 단품가(src/lib/subscription-estimate.ts). 합계는 여기서 더한다.
+// 런칭·인지 금액은 이미 공개된 시작 금액(src/routes/svc-terms.tsx)을 더한 값이고 할인은 없다. 합계는 여기서 더한다.
 // 런칭에 랜딩페이지는 넣지 않는다(2026-12-23 대표: 유형 제품은 랜딩페이지가 필요 없는 경우가 많음).
 // '언론 바이럴(기사)'·'단순 리뷰'는 구독의 '언론기사 작성·송출'·'구매후기 체험단'과 다른 작업이다(2026-12-23 대표) — 이름을 섞어 쓰지 말 것.
 (() => {
@@ -14,23 +14,32 @@
       rows: [['커뮤니티 바이럴', '5건', 50], ['카페 바이럴', '10건', 30], ['언론 바이럴(기사)', '3건', 30]],
       terms: [['첫 반응', '게시 후 48~72시간 안에 초기 반응을 확인하고 검색량 변화는 보통 2~4주 안에 나타납니다.'], ['보고', '게시 링크와 반응은 실시간 공유 시트로 확인합니다.']],
     },
+    // 인스타·유튜브는 인플루언서 상품표(2026-12-28 대표 제공 PDF) 그대로 — 단품·세트 두 가지, 확정 금액. 세트 = 단품 times 번 값·인원이고 bonus 는 전부 덤. 진행 기간은 적지 않고 상담 때 안내(2026-12-31 대표)
     instagram: {
-      lead: '인스타그램에서 검색해도 게시물이 없는 브랜드를 위한 구성입니다. 체험단 피드와 인플루언서, 릴스를 함께 올립니다.',
-      rows: [['인스타그램 체험단 · 일반 피드', '10명', 20], ['인스타그램 체험단 · 특화 타깃', '10명', 50], ['마이크로 인플루언서', '5명', 25], ['릴스 소재 제작', '1편', 30]],
-      terms: [['진행 기간', '기획·섭외·제작·게시까지 보통 3~6주 걸립니다.'], ['따로 드는 비용', '인플루언서 대행 수수료, 체험단·인플루언서에게 보내는 제품·배송비'], ['보고', '게시 후 7일 동안의 조회·반응을 정리한 성과 리포트를 드립니다.']],
+      lead: '단품은 크리에이터만, 세트는 영상 6개월 사용과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
+      plan: {
+        base: ['크리에이터 릴스', '팔로워 1만~5만, 평소 조회수를 보고 고릅니다'], unit: '명',
+        single: { price: 100, qty: 3 }, set: { price: 500, qty: 15, times: 5 },
+        bonus: [['릴스 영상 사용', '올린 날부터 광고와 상세페이지에 쓸 수 있습니다', '15개 전부, 6개월 사용'], ['맞춤 연출컷', '제품의 소구포인트에 맞춰 제작', '5컷'], ['검색 후기', '영상을 보고 검색한 고객이 보는 글', '블로그 후기 10명, 언론 기사 1건'], ['조회수 미달 지원', '평소 조회수보다 적게 나오면', '릴스 1명 더 진행']],
+      },
+      terms: [['두 상품 모두 포함', '섭외, 가이드, 검수, 결과 보고서'], ['브랜드에서 준비할 것', '제품과 배송비'], ['연출컷', 'AI로 제작합니다.']],
     },
     youtube: {
-      lead: '글과 사진만으로 설명하기 어려운 제품을 위한 구성입니다. 크리에이터 영상을 만들고 커뮤니티로 퍼뜨립니다.',
-      rows: [['유튜브 크리에이터 섭외', '상담 후 결정', null], ['쇼츠', '상담 후 결정', null], ['커뮤니티 바이럴', '5건', 50]],
-      terms: [['금액', '크리에이터마다 출연료가 달라 후보와 함께 견적을 드립니다.'], ['진행 기간', '기획·섭외·제작·게시까지 보통 3~6주 걸립니다.'], ['보고', '게시 후 7일 동안의 조회·반응을 정리한 성과 리포트를 드립니다.']],
+      lead: '단품은 영상 속 소개만, 세트는 광고용 제품 영상과 검색 후기까지 들어 있습니다.<br />둘 중 하나만 고르시면 됩니다.',
+      plan: {
+        base: ['영상 속 소개(PPL)', '구독자 3만~5만, 긴 영상에서 1~3분 소개'], unit: '명',
+        single: { price: 200, qty: 1 }, set: { price: 600, qty: 3, times: 3 },
+        bonus: [['광고용 제품 영상', '광고에 바로 쓰는 15초 영상, AI로 제작', '1편'], ['맞춤 연출컷', '제품의 소구포인트에 맞춰 제작', '7컷'], ['검색 후기', '영상을 보고 검색한 고객이 보는 글', '블로그 후기 10명, 언론 기사 1건'], ['조회수 미달 지원', '평소 조회수보다 적게 나오면', '쇼츠 1명 더 진행']],
+      },
+      terms: [['두 상품 모두 포함', '섭외, 가이드, 검수, 결과 보고서'], ['브랜드에서 준비할 것', '제품과 배송비'], ['제품 영상·연출컷', 'AI로 제작합니다.'], ['따로 견적', '유튜버 영상을 광고에 쓰거나 브랜디드 영상, 뷰티·패션 채널을 원하시면 따로 견적을 드립니다.']],
     },
   }
-  // 금액을 모르는 항목이 하나라도 있으면 합계를 내지 않는다
-  window.PKG_TOTAL = k => { const r = window.PKG_ITEMS[k].rows; return r.some(x => x[2] === null) ? null : r.reduce((s, x) => s + x[2], 0) }
+  // 첫 화면 목록에 쓰는 시작 금액: 단품·세트 상품은 단품 값, 나머지는 구성 합계
+  window.PKG_TOTAL = k => { const P = window.PKG_ITEMS[k]; return P.plan ? P.plan.single.price : P.rows.reduce((s, x) => s + x[2], 0) }
 
   window.PKG_FILL = function () {
     const D = window.INAD, ARROW = window.SITE.ARROW
-    const from = n => n === null ? '상담 후 견적' : `${n}만 원부터`
+    const from = n => `${n}만 원부터`
     const no = i => String(i + 1).padStart(2, '0')
     const idx = [...D.packages.map(p => ({ href: '#' + p.k, name: p.name, line: p.line, price: from(window.PKG_TOTAL(p.k)) })),
       { href: '/marketing/subscription', name: '마케팅팀 구독', line: '여러 채널을 매달 이어 가는 브랜드', price: '월 200만 원' }]
@@ -42,13 +51,20 @@
     </div>
     <div class="pk-idx" data-hero-fade>${idx.map(x => `<a href="${x.href}"><b>${x.name}</b><em>${x.line}</em><strong>${x.price}</strong></a>`).join('')}<p>금액은 모두 부가세 별도입니다.</p></div>
   </section>`
+    const sumTable = (p, P) => `<div class="ptab"><div class="r h"><span>구성</span><span>수량</span><span style="text-align:right">시작 금액</span></div>${P.rows.map(r => `<div class="r"><b>${r[0]}</b><em>${r[1]}</em><strong>${from(r[2])}</strong></div>`).join('')}<div class="r pk-sum"><b>합계</b><em>부가세 별도</em><strong>${from(window.PKG_TOTAL(p.k))}</strong></div></div>`
+    const planTable = ({ base, unit, single, set, bonus }) => `<div><div class="pk-plan">
+        <div class="h"><span></span><div><span>단품</span><strong>${single.price}만 원</strong></div><div class="s"><span>세트 <i>추천</i></span><strong>${set.price}만 원</strong><em>단품 ${set.times}번 값에 나머지는 전부 덤</em></div></div>
+        <div><div><b>${base[0]}</b><em>${base[1]}</em></div><p>${single.qty}${unit}</p><div class="s"><p>${set.qty}${unit}</p><em>단품 ${set.times}번과 같은 인원</em></div></div>
+        <div class="cut"><span></span><span></span><p class="s">여기서부터 전부 덤입니다</p></div>
+        ${bonus.map(b => `<div><div><b>${b[0]}</b><em>${b[1]}</em></div><p class="no">없음</p><div class="s"><p>+ ${b[2]}</p></div></div>`).join('')}
+      </div><p class="pnote">금액은 부가세 별도입니다.</p></div>`
     const secs = D.packages.map((p, i) => {
       const P = window.PKG_ITEMS[p.k]
       return `
   <section class="sec wrap pk-sec" id="${p.k}" data-bg="${i % 2 ? 'ink' : 'paper'}">
     <div class="sec-h"><span class="mono">( ${no(i)} ) ${p.en}</span><div><h2 data-reveal>${p.name}</h2><p>${P.lead}</p></div></div>
     <div class="price">
-      <div class="ptab"><div class="r h"><span>구성</span><span>수량</span><span style="text-align:right">시작 금액</span></div>${P.rows.map(r => `<div class="r"><b>${r[0]}</b><em>${r[1]}</em><strong>${from(r[2])}</strong></div>`).join('')}<div class="r pk-sum"><b>합계</b><em>부가세 별도</em><strong>${from(window.PKG_TOTAL(p.k))}</strong></div></div>
+      ${P.plan ? planTable(P.plan) : sumTable(p, P)}
       <div><dl class="terms">${P.terms.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl><a class="btn pk-btn" href="/contact" data-qc-pick="${p.name}">${p.name} 문의하기 ${ARROW}</a></div>
     </div>
   </section>`

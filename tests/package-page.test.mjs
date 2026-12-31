@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { generate, PAGES } from '../scripts/renewal-home-prerender.mjs'
-import { ESTIMATE_ITEMS, PACKAGE_PRICE } from '../src/lib/subscription-estimate.ts'
+import { PACKAGE_PRICE } from '../src/lib/subscription-estimate.ts'
 import { OFFERS, pageSchema } from '../src/lib/page-schema.ts'
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
@@ -23,16 +23,32 @@ test('패키지 페이지 미리 채운 HTML이 최신이고, 메뉴가 가리�
   }
 })
 
-test('합계: 런칭 80 · 인지 110 · 인스타 125, 유튜브는 금액을 내지 않는다', () => {
-  assert.deepEqual(['launch', 'awareness', 'instagram', 'youtube'].map(k => ctx.PKG_TOTAL(k)), [80, 110, 125, null])
+test('시작 금액: 런칭 80 · 인지 110 · 인스타 100 · 유튜브 200', () => {
+  assert.deepEqual(['launch', 'awareness', 'instagram', 'youtube'].map(k => ctx.PKG_TOTAL(k)), [80, 110, 100, 200])
+})
+
+test('인스타·유튜브 세트는 단품 N번 값·인원과 정확히 같고, 상품표 금액이 화면과 AI 안내 글에 나온다', () => {
+  const llms = read('public/llms.txt')
+  const want = { instagram: [100, 3, 500, 15], youtube: [200, 1, 600, 3] }
+  for (const [k, w] of Object.entries(want)) {
+    const { single, set, bonus } = items[k].plan
+    assert.deepEqual([single.price, single.qty, set.price, set.qty], w)
+    assert.equal(set.price, single.price * set.times, k + ' 값')
+    assert.equal(set.qty, single.qty * set.times, k + ' 인원')
+    const sec = html.slice(html.indexOf(`<section class="sec wrap pk-sec" id="${k}"`)).split('</section>')[0]
+    for (const v of [`${single.price}만 원`, `${set.price}만 원`, ...bonus.map(b => '+ ' + b[2])]) assert.ok(sec.includes(v), `${k} ${v}`)
+    assert.ok(!/진행 기간|3~6주/.test(sec), k + ' 기간 약속 없음')
+    assert.ok(llms.includes(`단품 ${single.price}만 원`) && llms.includes(`세트 ${set.price}만 원`), k + ' llms')
+  }
+  assert.ok(!/125만 원|상담 후 견적/.test(html.slice(html.indexOf('data-pkg'), html.indexOf('data-site-end'))))
 })
 
 test('런칭에 랜딩페이지가 없고, 구독 전용 상품 이름을 구성에 쓰지 않는다', () => {
   assert.ok(!items.launch.rows.some(r => /랜딩/.test(r[0])))
-  for (const p of Object.values(items)) for (const r of p.rows) assert.ok(!/구매후기 체험단|언론기사 작성/.test(r[0]), r[0])
+  for (const p of Object.values(items)) for (const r of p.rows || p.plan.bonus) assert.ok(!/구매후기 체험단|언론기사 작성/.test(r[0]), r[0])
 })
 
-test('구성 금액이 서비스 페이지 시작 금액·구독 단품가와 같다', () => {
+test('런칭·인지 구성 금액이 서비스 페이지 시작 금액과 같다', () => {
   const terms = read('src/routes/svc-terms.tsx')
   const pub = (item, unit) => { const m = terms.match(new RegExp(`item: '${item.replace(/[()]/g, '\\$&')}', unit: '${unit}', price: '(\\d+)만 원부터'`)); assert.ok(m, item); return Number(m[1]) }
   const price = (k, name) => items[k].rows.find(r => r[0] === name)[2]
@@ -42,10 +58,6 @@ test('구성 금액이 서비스 페이지 시작 금액·구독 단품가와 �
   assert.equal(price('launch', '언론 바이럴(기사)'), pub('언론 바이럴(기사)', '1건'))
   assert.equal(price('awareness', '커뮤니티 바이럴'), pub('커뮤니티 바이럴', '5건'))
   assert.equal(price('awareness', '언론 바이럴(기사)'), pub('언론 바이럴(기사)', '1건') * 3)
-  assert.equal(price('instagram', '인스타그램 체험단 · 일반 피드'), pub('인스타그램 · 일반 피드', '10명'))
-  assert.equal(price('instagram', '인스타그램 체험단 · 특화 타깃'), pub('인스타그램 · 특화 타깃', '10명'))
-  assert.equal(price('instagram', '마이크로 인플루언서'), pub('마이크로 인플루언서', '1명') * 5)
-  assert.equal(price('instagram', '릴스 소재 제작'), ESTIMATE_ITEMS.find(x => x.id === 'reels').price)
 })
 
 test('구독은 서비스 펼침 메뉴에서 빠지고 패키지 메뉴 맨 위에 있다', () => {
