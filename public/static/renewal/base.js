@@ -206,6 +206,7 @@ window.FILMS_KEEP = (() => {
       gsap.set(P.el, { visibility: 'visible' });
       gsap.to(P.el, { clipPath: 'inset(0 0 0% 0)', duration: name === 'mega' ? .7 : .45, ease: 'power3.inOut', overwrite: true });
       if (name === 'mega') {
+        hd.classList.add('is-mega');
         if (mshown < 0) mshow(mdef()); else mplay(mshown);
         gsap.fromTo('.mg .mono, .mg a, .mega-view, .mega-foot', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .03, ease: 'power3.out', delay: .2, overwrite: true });
       }
@@ -213,7 +214,7 @@ window.FILMS_KEEP = (() => {
     function closeP(name, now) {
       const P = panels[name]; if (!P.open) return; P.open = false;
       P.t.classList.remove('is-open');
-      gsap.to(P.el, { clipPath: 'inset(0 0 100% 0)', duration: now ? .25 : .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(P.el, { visibility: 'hidden' }); if (name === 'mega') mvids.forEach(K.leave); } });
+      gsap.to(P.el, { clipPath: 'inset(0 0 100% 0)', duration: now ? .25 : .45, ease: 'power3.inOut', overwrite: true, onComplete: () => { gsap.set(P.el, { visibility: 'hidden' }); if (name === 'mega') { hd.classList.remove('is-mega'); mvids.forEach(K.leave); } } });
     }
     const later = () => { clearTimeout(closeTimer); closeTimer = setTimeout(closeAll, 180); };
     if (matchMedia('(hover:hover)').matches) {
@@ -230,10 +231,20 @@ window.FILMS_KEEP = (() => {
     lenis.on('scroll', ({ scroll, direction }) => {
       if (Math.abs(scroll - openAt) > 60) closeAll();
       const hide = scroll > 160 && direction === 1;
-      if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { yPercent: hide ? -110 : 0, duration: .5, ease: 'power3.out', overwrite: true }); }
+      // 숨고 나타나는 움직임은 화면의 점 단위로 맞춤(snap) — 소수점 위치에서 색이 바뀌면 크롬이 줄을 어긋나게 그린 채 두어, 아래 가장자리에 뒤가 비치는 가는 선이 남음. 80px 은 줄 높이(73px)보다 조금 더
+      if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { y: hide ? -80 : 0, snap: { y: 1 / (devicePixelRatio || 1) }, duration: .5, ease: 'power3.out', overwrite: true }); }
     });
-    // 맨 위가 아니면 머리 메뉴 바탕을 칠함(휴대폰에서만 보임 — base.css .hd.is-solid). 맨 위 첫 화면은 예전처럼 투명
-    const hdSolid = () => hd.classList.toggle('is-solid', scrollY > 8);
+    // 맨 위가 아니면 머리 메뉴 바탕을 칠함(휴대폰 is-solid, PC is-plain·is-bar — base.css). 맨 위 첫 화면은 예전처럼 투명.
+    // PC는 글자색을 먼저 맞춘 뒤 바탕을 켜고, 끌 때는 바탕이 다 사라진 뒤 반전 섞기로 돌아가 글자가 깜빡이지 않게 함
+    let hdOn = false, hdT;
+    const hdSolid = () => {
+      const on = scrollY > 8;
+      if (on === hdOn) return; hdOn = on;
+      hd.classList.toggle('is-solid', on);
+      clearTimeout(hdT);
+      if (on) { hd.classList.add('is-plain'); void hd.offsetWidth; hd.classList.add('is-bar'); }
+      else { hd.classList.remove('is-bar'); hdT = setTimeout(() => hd.classList.remove('is-plain'), 260); }
+    };
     addEventListener('scroll', hdSolid, { passive: true });
     hdSolid();
     // 휴대폰 전체 메뉴
