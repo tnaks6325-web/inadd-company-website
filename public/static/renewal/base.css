@@ -36,6 +36,14 @@ img,video{display:block;max-width:100%}
    버튼 색은 구역 바탕의 반대(어두운 구역 = 흰 버튼, 밝은 구역 = 검은 버튼) — 바탕색 전환이 넣어 주는 --fg(글자색)·--pg(바탕색)를 씀 */
 .hd .cta{transition:background .3s,color .3s,opacity .4s}
 .hd.fc-on .cta{opacity:0;pointer-events:none}
+/* PC: 맨 위가 아니면 머리 메뉴에 지금 구역 바탕색(--pg)을 깔아 본문 글자와 겹치지 않게(2026-12-31). 휴대폰은 아래 .hd.is-solid 그대로.
+   is-plain = 반전 섞기를 끄고 글자색만 바로 맞춤, is-bar = 바탕이 서서히 켜짐, is-mega = 어두운 서비스 펼침 판이 열린 동안 줄도 어둡게 */
+@media (min-width:861px){
+  .hd.is-plain{mix-blend-mode:normal;color:var(--fg);transition:background-color .25s}
+  .hd.is-plain.is-bar{background-color:var(--pg);transition:background-color .25s,color .25s}
+  .hd.is-plain.is-mega{background-color:var(--ink);color:var(--white)}
+  .hd.is-plain ~ .mini{top:73px} /* 회사소개·패키지 작은 판: 바탕이 깔린 줄에 위쪽 여백이 가려지지 않게 줄 바로 아래에서 시작 */
+}
 .fcta{position:fixed;right:14vw;bottom:calc(36px + calc(4 * var(--vh)));z-index:85;display:flex;padding:22px 34px;border-radius:2px;background:var(--fg);color:var(--pg);
   outline:1.5px solid transparent;outline-offset:0;box-shadow:0 0 0 1px rgba(11,12,16,.12),0 18px 40px -18px rgba(11,12,16,.5);opacity:0;transform:translateY(24px);pointer-events:none;
   transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),background .35s,color .3s,outline-offset .4s,outline-color .4s}
