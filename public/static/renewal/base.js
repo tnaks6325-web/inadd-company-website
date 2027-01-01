@@ -231,8 +231,8 @@ window.FILMS_KEEP = (() => {
     lenis.on('scroll', ({ scroll, direction }) => {
       if (Math.abs(scroll - openAt) > 60) closeAll();
       const hide = scroll > 160 && direction === 1;
-      // 숨고 나타나는 움직임은 화면의 점 단위로 맞춤(snap) — 소수점 위치에서 색이 바뀌면 크롬이 줄을 어긋나게 그린 채 두어, 아래 가장자리에 뒤가 비치는 가는 선이 남음. 80px 은 줄 높이(73px)보다 조금 더
-      if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { y: hide ? -80 : 0, snap: { y: 1 / (devicePixelRatio || 1) }, duration: .5, ease: 'power3.out', overwrite: true }); }
+      // 숨고 나타나는 움직임은 화면의 점 단위로 맞춤(snap) — 소수점 위치에서 색이 바뀌면 크롬이 줄을 어긋나게 그린 채 두어, 아래 가장자리에 뒤가 비치는 가는 선이 남음. 숨는 거리는 줄 높이의 1.1배를 올림한 정수
+      if (hide !== hdHidden) { hdHidden = hide; gsap.to(hd, { y: hide ? -Math.ceil(hd.offsetHeight * 1.1) : 0, snap: { y: 1 / (devicePixelRatio || 1) }, duration: .5, ease: 'power3.out', overwrite: true }); }
     });
     // 맨 위가 아니면 머리 메뉴 바탕을 칠함(휴대폰 is-solid, PC is-plain·is-bar — base.css). 맨 위 첫 화면은 예전처럼 투명.
     // PC는 글자색을 먼저 맞춘 뒤 바탕을 켜고, 끌 때는 바탕이 다 사라진 뒤 반전 섞기로 돌아가 글자가 깜빡이지 않게 함
